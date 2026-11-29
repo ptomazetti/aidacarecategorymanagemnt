@@ -2333,7 +2333,7 @@ const EXCELJS_SRC = "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/excelj
 let excelLoading = null;
 function loadExcel(){
   if(window.ExcelJS) return Promise.resolve(window.ExcelJS);
-  if(!excelLoading) excelLoading = new Promise((res, rej)=>{ const s=document.createElement("script"); s.src=EXCELJS_SRC; s.onload=()=>window.ExcelJS ? res(window.ExcelJS) : rej(new Error("load")); s.onerror=()=>{ excelLoading=null; rej(new Error("load")); }; document.head.appendChild(s); });
+  if(!excelLoading) excelLoading = new Promise((res, rej)=>{ const s=document.createElement("script"); s.src=EXCELJS_SRC; s.integrity="sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz"; s.crossOrigin="anonymous"; s.onload=()=>window.ExcelJS ? res(window.ExcelJS) : rej(new Error("load")); s.onerror=()=>{ excelLoading=null; rej(new Error("load")); }; document.head.appendChild(s); });
   return excelLoading;
 }
 const XC = {coal:"FF394A58", graphite:"FF4C4C4E", teal:"FF007C92", tealInk:"FF005A6B", line:"FFD3D8DC", line2:"FFEBEEF0", sunk:"FFF4F5F6", tealTint:"FFE3F1F4", sunk2:"FFEFF1F2", lime:"FFBED600", white:"FFFFFFFF"};
