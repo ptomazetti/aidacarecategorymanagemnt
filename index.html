@@ -862,6 +862,10 @@ details.dfold > summary .chev{transition:transform .15s ease;font-size:20px}
 </div>
 <div class="overlay" id="ovSites" role="dialog" aria-modal="true" aria-labelledby="sitesTitle">
   <div class="sheet" style="width:min(560px,100%)">
+    <div class="sec" id="loginSec" hidden><h3>Team logins</h3>
+      <p class="small" style="margin-top:4px">A team member can create a login only after you open sign-up for them. It stays open for 30 minutes and closes once they use it.</p>
+      <div id="loginForm" style="display:grid;gap:8px;margin-top:10px"></div><span class="small" id="loginMsg" aria-live="polite"></span>
+    </div>
     <div class="sec"><h3>Visible to sales</h3>
       <p class="small" style="margin-top:4px">People who are not signed in see only the ticked sections. Products, specs and our LIST always show. Cost, margin, sales and our net prices to retailers are always team only. Only Paula changes these. A tick saves straight away.</p>
       <div id="visForm" style="display:grid;gap:8px;margin-top:10px"></div><span class="small" id="visMsg" aria-live="polite"></span>
@@ -1523,6 +1527,33 @@ function cmpPick(p){
   const cur = S.cmp && S.cmp.pid===p.id ? S.cmp.k : "";
   return `<label class="cmpsel"><span>Compare with</span><select id="cmpSel"><option value="">Choose a product</option>${cs.length?`<optgroup label="Competitors">${cs.map(x=>`<option value="c:${x.i}" ${cur==="c:"+x.i?"selected":""}>${esc(x.c.name)}</option>`).join("")}</optgroup>`:""}${ours.length?`<optgroup label="Our range">${ours.map(o=>`<option value="p:${esc(o.id)}" ${cur==="p:"+o.id?"selected":""}>${esc(o.name)}</option>`).join("")}</optgroup>`:""}</select></label>`;
 }
+/* Why people buy in Compare (Paula, 27 Nov 2026): the reasons, so the team has them to hand when someone asks. */
+/* A comparison row belongs to the board competitor whose name it starts with (the longest match wins), e.g.
+   "Karma Ergo Lite Deluxe Transit (for AP)" belongs to "Karma Ergo Lite Deluxe", never to "Karma Ergo Lite 2". */
+const lc = s => String(s||"").trim().toLowerCase();
+function compOfRow(rowName, names){
+  const r = lc(rowName).replace(/\s*\(.*\)\s*$/,"");
+  const hits = names.filter(n=>{ const b = lc(n).replace(/\s*\(.*\)\s*$/,""); return r===b || r.startsWith(b+" "); });
+  return hits.sort((a,b)=>b.length-a.length)[0] || null;
+}
+function cmpWhy(q){
+  const rs = ((q.wpb && q.wpb.reasons) || []).slice().sort((a,b)=>a.no-b.no);
+  if(!rs.length) return `<span class="small">Not filled in yet</span>`;
+  return `<ol>${rs.map(r=>`<li><b>${esc(r.title)}</b>${r.status!=="Confirmed"?` <span class="tag sno" style="margin:0">Proposed</span>`:""}<span class="small" style="display:block">${esc(r.need)}</span></li>`).join("")}</ol>`;
+}
+function cmpWhyRows(p, compName){
+  const rs = ((p.wpb && p.wpb.reasons) || []).slice().sort((a,b)=>a.no-b.no);
+  if(!rs.length) return [["Why people buy", `<span class="small">Not filled in yet</span>`, ""]];
+  return rs.map(r=>{
+    const names = compsOf(p).map(c=>c.name);
+    const rows = r.comps.filter(c=>compOfRow(c.comp, names)===compName);
+    const label = `${r.no}. ${esc(r.title)}${r.status!=="Confirmed"?` <span class="tag sno" style="margin:0">Proposed</span>`:""}<span class="small" style="display:block;font-weight:400">${esc(r.need)}</span><span class="small" style="display:block;font-weight:400">Measure: ${esc(r.measure)}</span>`;
+    if(!rows.length) return [label, `<span class="small">Not compared yet</span>`, ""];
+    const ours = rows.map(c=>`<div>${rows.length>1?`<span class="small">${esc(c.comp)}: </span>`:""}${esc(c.ours||"Not found")}</div>`).join("");
+    const theirs = rows.map(c=>`<div>${c.result?`<span class="tag ${WPB_RES[c.result]||"sno"}" style="margin:0 6px 0 0">${esc(c.result)}</span>`:""}${esc(c.theirs||"Not found")}${c.note?`<span class="small" style="display:block">${esc(c.note)}</span>`:""}</div>`).join("");
+    return [label, ours, theirs];
+  });
+}
 function cmpBox(p){
   if(!S.cmp || S.cmp.pid!==p.id || !S.cmp.k) return "";
   const a = info(p), k = S.cmp.k, units = q => { const s=q.sales; if(!s||s.units==null) return "n/a"; const ch=unitChg(q); return s.units.toLocaleString("en-AU")+(ch!=null?` <span class="small">(${pct(ch)} on last year)</span>`:""); };
@@ -1541,6 +1572,7 @@ function cmpBox(p){
       ...(S.team ? [["Units, last 12 months", units(p), units(b)], ["GM%", gmv(p), gmv(b)]] : []),
       ["Spec", esc(p.spec.join(" · "))||"n/a", esc(b.spec.join(" · "))||"n/a"],
       ["Selling points", why(p), why(b)],
+      ...(vis("why_buy") ? [["Why people buy", cmpWhy(p), cmpWhy(b)]] : []),
       ["Decision", actPill(actionOf(p).k,p), actPill(actionOf(b).k,b)]];
   } else {
     const c = compsOf(p)[+k.slice(2)]; if(!c) return ""; title = c.name;
@@ -1551,7 +1583,8 @@ function cmpBox(p){
       ["Price range", "", v.length>1?money(Math.min(...v))+" to "+money(Math.max(...v)):(v.length?money(v[0]):"n/a")],
       ["Websites", "", st.map(s=>`<div>${esc(s.site)} ${money(num(s.p))}${safeUrl(s.url)?` <a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">Open page</a>`:""}</div>`).join("")],
       ["Spec", esc(p.spec.join(" · "))||"n/a", `<span class="small">Not on the board yet</span>`],
-      ["Selling points", why(p), `<span class="small">Not on the board</span>`]];
+      ["Selling points", why(p), `<span class="small">Not on the board</span>`],
+      ...(vis("why_buy") ? cmpWhyRows(p, c.name) : [])];
   }
   return `<section class="cmpw" aria-labelledby="cmpH"><div class="row" style="justify-content:space-between;align-items:center"><h3 id="cmpH">${esc(p.name)} vs ${esc(title)}</h3><button type="button" class="btn" id="cmpX">Close comparison</button></div><table class="cmpt"><tbody>${rows.map(([l,x,y],ri)=>`<tr${ri===0?' class="hd"':""}><th scope="row">${l}</th><td>${x}</td><td>${y}</td></tr>`).join("")}</tbody></table></section>`;
 }
@@ -2186,7 +2219,7 @@ const XLSX_SRC = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.m
 let xlsxLoading = null;
 function loadXLSX(){
   if(window.XLSX) return Promise.resolve(window.XLSX);
-  if(!xlsxLoading) xlsxLoading = new Promise((res, rej)=>{ const s=document.createElement("script"); s.src=XLSX_SRC; s.onload=()=>window.XLSX ? res(window.XLSX) : rej(new Error("load")); s.onerror=()=>{ xlsxLoading=null; rej(new Error("load")); }; document.head.appendChild(s); });
+  if(!xlsxLoading) xlsxLoading = new Promise((res, rej)=>{ const s=document.createElement("script"); s.src=XLSX_SRC; s.integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw"; s.crossOrigin="anonymous"; s.onload=()=>window.XLSX ? res(window.XLSX) : rej(new Error("load")); s.onerror=()=>{ xlsxLoading=null; rej(new Error("load")); }; document.head.appendChild(s); });
   return xlsxLoading;
 }
 function catSheetRows(c){
@@ -2676,7 +2709,19 @@ function openSites(){
   $("#sitesCancel").textContent = S.canWrite ? "Cancel" : "Close";
   $("#visForm").innerHTML = SECTIONS.length ? SECTIONS.map(x=>`<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-sec="${esc(x.id)}" ${x.visible?"checked":""} ${S.canWrite?"":"disabled"} style="margin-top:3px"><span><b>${esc(x.name)}</b>${x.desc?`<span class="small" style="display:block">${esc(x.desc)}</span>`:""}</span></label>`).join("") : `<p class="small">Sections could not be loaded.</p>`;
   $("#visMsg").textContent = "";
+  renderLogins();
   $("#ovSites").classList.add("open");
+}
+/* Team logins (Paula only): who has a login, and open sign-up for one person for 30 minutes. */
+async function renderLogins(){
+  const sec = $("#loginSec"), box = $("#loginForm");
+  if(!S.canWrite || !(window.CPB && CPB.isAdmin && CPB.isAdmin())){ sec.hidden = true; return; }
+  sec.hidden = false; box.innerHTML = `<p class="small">Loading…</p>`; $("#loginMsg").textContent = "";
+  try{
+    const rows = await CPB.teamLogins();
+    const t = d => new Date(d).toLocaleTimeString("en-AU",{hour:"numeric", minute:"2-digit"});
+    box.innerHTML = rows.map(r=>`<div class="row" style="justify-content:space-between;gap:10px"><span><b>${esc(r.name||"")}</b> <span class="small">${r.has_login ? "Has a login" : r.signup_open_until ? "Sign-up open until "+esc(t(r.signup_open_until)) : "No login yet"}</span></span>${r.has_login ? "" : `<button type="button" class="btn" data-opensu="${esc(r.email)}">${r.signup_open_until ? "Open again" : "Open sign-up"}</button>`}</div>`).join("") || `<p class="small">No team members.</p>`;
+  }catch(e){ box.innerHTML = `<p class="small">Team logins could not be loaded. Close this and try again.</p>`; }
 }
 async function saveSites(){
   if(!S.db) return;
@@ -2806,6 +2851,7 @@ document.addEventListener("click", e=>{
   if(hit("#edSave")){ saveEditor(); return; }
   if(hit("#sitesCancel") || t.id==="ovSites"){ $("#ovSites").classList.remove("open"); return; }
   if(hit("#sitesSave")){ saveSites(); return; }
+  { const ob = hit("[data-opensu]"); if(ob){ ob.disabled = true; CPB.openSignup(ob.dataset.opensu).then(()=>{ renderLogins().then(()=>{ $("#loginMsg").textContent = "Open for 30 minutes. Tell them to click Category team login, then Create login."; }); }).catch(err=>{ ob.disabled = false; $("#loginMsg").textContent = /already has a login/i.test(err.message||"") ? "This person already has a login." : "Could not open sign-up. Try again."; }); return; } }
 });
 
 function setState(v){ S.state = STATES.includes(v) ? v : null; try{ localStorage.setItem("cpb-state", S.state||""); }catch(_){} render(); }

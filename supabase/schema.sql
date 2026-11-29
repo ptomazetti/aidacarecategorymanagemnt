@@ -1202,3 +1202,54 @@ create trigger data_uploads_history after insert or update or delete on public.d
 -- ---------- old storage ----------
 -- legacy_docs and legacy_docs_history hold the data as it was before 27 Nov 2026 (one table of bundled records).
 -- Kept as a backup only, with no access through the API. Safe to delete once the new tables are confirmed.
+
+-- ============================================================
+-- Security fixes (Paula, 29 Nov 2026).
+-- 1. A team email can create a login only while Paula has opened sign-up for that person (30 minutes, one use).
+alter table public.members add column if not exists signup_open_until timestamptz;
+
+create or replace function public.only_team_signups()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.email is null or not exists (
+       select 1 from public.members m
+       where lower(m.email) = lower(new.email)
+         and m.signup_open_until is not null and m.signup_open_until > now()) then
+    raise exception 'Sign-up for this email is not open. Ask Paula to open it.';
+  end if;
+  update public.members set signup_open_until = null where lower(email) = lower(new.email);
+  return new;
+end $$;
+
+-- Paula opens sign-up for one team member.
+create or replace function public.open_signup(p_email text, p_minutes int default 30)
+returns timestamptz language plpgsql security definer set search_path = public as $$
+declare t timestamptz;
+begin
+  if not public.is_admin() then raise exception 'Only Paula can open sign-up.' using errcode = '42501'; end if;
+  if not exists (select 1 from public.members where lower(email) = lower(p_email)) then raise exception 'This email is not on the team list.'; end if;
+  if exists (select 1 from auth.users where lower(email) = lower(p_email)) then raise exception 'This person already has a login.'; end if;
+  t := now() + make_interval(mins => least(greatest(coalesce(p_minutes,30),5),60));
+  update public.members set signup_open_until = t where lower(email) = lower(p_email);
+  return t;
+end $$;
+
+-- Paula sees who has a login, and whose sign-up is open.
+create or replace function public.team_logins()
+returns table(email text, name text, has_login boolean, signup_open_until timestamptz)
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Only Paula can see this.' using errcode = '42501'; end if;
+  return query select m.email, m.name,
+    exists (select 1 from auth.users u where lower(u.email) = lower(m.email)),
+    case when m.signup_open_until > now() then m.signup_open_until end
+  from public.members m order by m.name;
+end $$;
+
+revoke all on function public.open_signup(text, int) from public, anon;
+revoke all on function public.team_logins() from public, anon;
+grant execute on function public.open_signup(text, int) to authenticated;
+grant execute on function public.team_logins() to authenticated;
+
+-- 2. Fixed search path (Supabase advisor).
+alter function public.my_email() set search_path = public;
