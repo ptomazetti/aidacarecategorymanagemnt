@@ -1259,3 +1259,6 @@ alter function public.my_email() set search_path = public;
 -- Tables swot_entries and swot_points, reviewer flag members.swot_reviewer (Paula and Luke), section 'swot' (starts off),
 -- functions my_name, swot_item_ok, save_swot_point, set_swot_status, and my_role now returns swot_reviewer.
 -- Read: team always; visitors only reviewed SWOTs while the section is on. Writes only through the two functions.
+-- Category SWOT (29 Nov 2026), migration swot_category: table swot_competitors (scope, item_id, row_no 1 to 4, company, website,
+-- product, reason_1 to reason_3), function save_swot_competitor, and set_swot_status also requires our best seller and one
+-- competitor product for a category. Same read rules as the other SWOT tables.
