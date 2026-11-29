@@ -825,6 +825,15 @@ details.dfold > summary .chev{transition:transform .15s ease;font-size:20px}
   .qtop li{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}
   .qtop .qn{grid-column:1/-1;white-space:normal;overflow:visible}
 }
+/* Where we win / where they win */
+.wlbox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 6px}
+.wlc{border:1px solid var(--line);border-left:5px solid var(--wl,var(--line));border-radius:var(--r);padding:10px 12px;background:var(--surface);min-width:0}
+.wlc.win{--wl:var(--dkgreen)} .wlc.lose{--wl:var(--mist)}
+.wlc h4{margin:0 0 6px;font:700 14px/1.2 var(--display);color:var(--ink)}
+.wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.wl li{display:flex;flex-direction:column;gap:1px;font-size:13px;color:var(--ink)}
+.wlf{grid-column:1/-1;margin:0}
+@media (max-width:700px){ .wlbox{grid-template-columns:1fr} }
 [hidden]{display:none!important}
 </style>
 </head>
@@ -1541,10 +1550,39 @@ function cmpWhy(q){
   if(!rs.length) return `<span class="small">Not filled in yet</span>`;
   return `<ol>${rs.map(r=>`<li><b>${esc(r.title)}</b>${r.status!=="Confirmed"?` <span class="tag sno" style="margin:0">Proposed</span>`:""}<span class="small" style="display:block">${esc(r.need)}</span></li>`).join("")}</ol>`;
 }
+/* Where we win / where they win (David's ask, Paula 29 Nov 2026): read straight from the Why people buy results.
+   Better = we win, Worse = they win. Same, Not proven and Not found are counted as still to check. Nothing is invented. */
+const baseComp = n => String(n||"").replace(/\s*\(.*\)\s*$/,"").trim();
+function winLose(p, compName){
+  const rs = ((p.wpb && p.wpb.reasons) || []).slice().sort((a,b)=>a.no-b.no), names = compsOf(p).map(c=>c.name);
+  const win = [], lose = []; let same = 0, open = 0;
+  rs.forEach(r=>{
+    const rows = r.comps.filter(c=> compName ? compOfRow(c.comp, names)===compName : true);
+    const W = rows.filter(c=>c.result==="Better"), L = rows.filter(c=>c.result==="Worse");
+    same += rows.filter(c=>c.result==="Same").length; open += rows.filter(c=>c.result==="Not proven"||c.result==="Not found").length;
+    const who = list => [...new Set(list.map(c=>compOfRow(c.comp, names) || baseComp(c.comp)))];
+    if(W.length) win.push({r, who:who(W), rows:W});
+    if(L.length) lose.push({r, who:who(L), rows:L});
+  });
+  return {win, lose, same, open, any: rs.length>0};
+}
+function wlList(items, compName, emptyTxt){
+  if(!items.length) return `<p class="small" style="margin:0">${emptyTxt}</p>`;
+  return `<ul class="wl">${items.map(x=>`<li><b>${esc(x.r.title)}</b>${compName
+    ? [...new Set(x.rows.map(c=>`Us: ${c.ours||"Not found"}. Them: ${c.theirs||"Not found"}.`))].map((t,i,a)=>`<span class="small">${a.length>1?esc(x.rows[i].comp)+": ":""}${esc(t)}</span>`).join("")
+    : `<span class="small">${x.r.no}. Against ${esc(x.who.join(", "))}</span>`}</li>`).join("")}</ul>`;
+}
+function wlBox(p){
+  const w = winLose(p); if(!w.any) return "";
+  return `<div class="wlbox"><div class="wlc win"><h4>Where we win</h4>${wlList(w.win, null, "No clear win proven yet.")}</div><div class="wlc lose"><h4>Where they win</h4>${wlList(w.lose, null, "None found so far.")}</div>
+    <p class="small wlf">${w.same} the same, ${w.open} not proven or not found yet${w.open && wpbOf(p).checks.length?". See the open checks below":""}. Taken from the comparisons under each reason.</p></div>`;
+}
 function cmpWhyRows(p, compName){
   const rs = ((p.wpb && p.wpb.reasons) || []).slice().sort((a,b)=>a.no-b.no);
   if(!rs.length) return [["Why people buy", `<span class="small">Not filled in yet</span>`, ""]];
-  return rs.map(r=>{
+  const w = winLose(p, compName);
+  const wl = ["Where we win and where they win", `<span class="small" style="display:block;font-weight:700">Where we win</span>${wlList(w.win, compName, "No clear win proven yet.")}`, `<span class="small" style="display:block;font-weight:700">Where they win</span>${wlList(w.lose, compName, "None found so far.")}`];
+  return [wl].concat(rs.map(r=>{
     const names = compsOf(p).map(c=>c.name);
     const rows = r.comps.filter(c=>compOfRow(c.comp, names)===compName);
     const label = `${r.no}. ${esc(r.title)}${r.status!=="Confirmed"?` <span class="tag sno" style="margin:0">Proposed</span>`:""}<span class="small" style="display:block;font-weight:400">${esc(r.need)}</span><span class="small" style="display:block;font-weight:400">Measure: ${esc(r.measure)}</span>`;
@@ -1552,7 +1590,7 @@ function cmpWhyRows(p, compName){
     const ours = rows.map(c=>`<div>${rows.length>1?`<span class="small">${esc(c.comp)}: </span>`:""}${esc(c.ours||"Not found")}</div>`).join("");
     const theirs = rows.map(c=>`<div>${c.result?`<span class="tag ${WPB_RES[c.result]||"sno"}" style="margin:0 6px 0 0">${esc(c.result)}</span>`:""}${esc(c.theirs||"Not found")}${c.note?`<span class="small" style="display:block">${esc(c.note)}</span>`:""}</div>`).join("");
     return [label, ours, theirs];
-  });
+  }));
 }
 function cmpBox(p){
   if(!S.cmp || S.cmp.pid!==p.id || !S.cmp.k) return "";
@@ -1646,7 +1684,7 @@ function wpbBox(p){
   const head = `<div class="row" style="justify-content:space-between;align-items:baseline"><h3>Why people buy${teamTag("why_buy")}</h3><span class="small">${reasons.length?(reasons.every(r=>r.status==="Confirmed")?"Confirmed":"Proposed until the category manager confirms"):""}</span></div>`;
   if(!reasons.length && !w.checks.length) return `<div class="szbox">${head}<p class="small" style="margin:0">${w.progress==="Skipped" ? "Skipped"+(w.skipWhy?": "+esc(w.skipWhy):".") : "Not filled in yet."}</p></div>`;
   const msg = S.wpbMsg && S.wpbMsg.pid===p.id ? esc(S.wpbMsg.t) : "";
-  const body = reasons.map(r => ed && ed.rid===r.id ? wpbForm(p, r, ed) : wpbView(r)).join("");
+  const body = wlBox(p) + reasons.map(r => ed && ed.rid===r.id ? wpbForm(p, r, ed) : wpbView(r)).join("");
   const checks = w.checks.length ? `<div style="display:flex;flex-direction:column;gap:6px"><h3 style="margin:0;font-size:14px">Open checks</h3>${w.checks.map(c=>`<div class="wpbck">
       <label class="small" style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-size:13px"><input type="checkbox" data-wpbck="${esc(c.id)}" ${c.resolved?"checked":""} ${S.canWrite?"":"disabled"} aria-label="Resolved"><span>${c.resolved?`<span class="tag sst" style="margin:0 6px 0 0">Resolved</span>`:""}${esc(c.issue)}</span></label>
       ${c.urls.length?`<span class="small">${c.urls.map((u,i)=>srcLink(u,"","Source "+(i+1))).filter(Boolean).join(" · ")}</span>`:""}
