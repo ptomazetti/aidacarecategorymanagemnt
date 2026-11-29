@@ -1,4 +1,6 @@
-# Aidacare Category Pricing Board
+# Aidacare Category Management
+
+Direction (Paula, 29 Nov 2026): this started as a pricing board and is now the category management platform, the "bible" for every product. The team analyses each product here. Each product page holds everything about it, in sections: Price and position, Overview, Competitors, Why people buy (with Where we win / Where they win), Review, Internal (team only), History. Planned next, in this order: SWOT for each category and for each product (Paula and Luke review; once reviewed it is visible to everyone), then Actions and projects kept in the platform (not Wrike) and created from decisions and the SWOT, then Documents (ARTG, warranty, manuals, spec sheets). Internal data waits for the Cadence and GP reports.
 
 Repo ptomazetti/aidacarecategorymanagemnt. Front end on GitHub Pages, database in Supabase.
 

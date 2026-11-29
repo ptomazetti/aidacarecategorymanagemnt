@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Category Pricing Board</title>
+<title>Aidacare Category Management</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
@@ -866,6 +866,10 @@ button.qcard:hover{box-shadow:inset 0 0 0 2px var(--teal)}
   .jump::-webkit-scrollbar{display:none}
   .jbtn{flex:none}
 }
+/* product page as labelled sections (Aidacare Category Management, 29 Nov 2026) */
+.dsec{display:flex;flex-direction:column;gap:12px;scroll-margin-top:130px}
+.dsh{font:700 16px/1.2 var(--display);color:var(--ink);margin:0;padding-bottom:6px;border-bottom:2px solid var(--line2)}
+@media (max-width:1023px){ .dsec{scroll-margin-top:170px} }
 [hidden]{display:none!important}
 </style>
 </head>
@@ -873,14 +877,14 @@ button.qcard:hover{box-shadow:inset 0 0 0 2px var(--teal)}
 <a class="skip" href="#app">Skip to content</a>
 <header class="bar" id="bar">
   <div class="bar-in">
-    <a class="brand" href="#home" aria-label="Category Pricing Board home"><img src="img/aspire-logo-primary.png" alt="Aspire" width="110" height="32"><span>Category Pricing Board</span></a>
+    <a class="brand" href="#home" aria-label="Aidacare Category Management home"><img src="img/aspire-logo-primary.png" alt="Aspire" width="110" height="32"><span>Category Management</span></a>
     <button type="button" class="btn menubtn" id="menuBtn" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav class="main" id="nav" aria-label="Main"></nav>
   </div>
 </header>
 <header class="top" id="top">
   <button type="button" class="pback" id="pback" data-back="1" aria-label="Back" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <p class="ptitle" id="ptitle" aria-hidden="true">Category Pricing Board</p>
+  <p class="ptitle" id="ptitle" aria-hidden="true">Category Management</p>
   <button type="button" class="pback srchbtn" id="srchBtn" aria-label="Search products or websites" aria-expanded="false" aria-controls="gq"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   <div class="gsearch" role="search">
     <label for="gq" class="sr">Search all products</label>
@@ -1219,7 +1223,7 @@ function pageTitle(r){
   if(r.v==="cat"){ const c=catOf(r.cat); return c?c.name:"Categories"; }
   if(r.v==="grp"){ const g=grpOf(r.grp); return g?g.name:"Categories"; }
   if(r.v==="mgr"){ const m=mgrOf(r.mgr); return m?m.name:"Categories"; }
-  return {home:"Home", table:"Summary", report:"Report", summary:"Decisions", slots:"GBB", discontinued:"Discontinued", detail:"Price detail", coverage:"Coverage"}[r.v] || "Category Pricing Board";
+  return {home:"Home", table:"Summary", report:"Report", summary:"Decisions", slots:"GBB", discontinued:"Discontinued", detail:"Price detail", coverage:"Coverage"}[r.v] || "Category Management";
 }
 function catPanel(r){
   return MGRS.map(m=>{ const es = mgrEntries(m.id).filter(e=>e.g || e.c.type!=="list" || prodsIn(e.c.id).length);
@@ -1404,7 +1408,7 @@ function renderHome(){
   const sCard = (cls, n, k, sub, tf) => `<button type="button" class="qcard ${cls}" data-gotf="${tf}"><span class="qk">${k}</span><span class="qv">${n}</span><span class="qs">${sub}</span></button>`;
   const strip = `<section class="hsec" aria-labelledby="nowH"><div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px"><h2 id="nowH">Where we stand</h2><span class="small">${plural(live.length,"current product")}. Tap a box to see the products.</span></div>
     <div class="qcards">${sCard("below", T.below, "Below market", `more than ${band()}% under`, "below")}${sCard("inline", T.inline, "In line", `within ${band()}%`, "inline")}${sCard("above", T.above, "Above market", `more than ${band()}% over`, "above")}${sCard("none", T.none, "No market price", "no competitor price yet", "nocomp")}</div></section>`;
-  return `<h1 class="sr">Category Pricing Board</h1>
+  return `<h1 class="sr">Aidacare Category Management</h1>
   ${strip}
   <section class="hsec" aria-labelledby="mgrH"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 id="mgrH">By category manager</h2><span class="legend"><i class="above"></i>Above <i class="inline"></i>In line <i class="below"></i>Below <i class="none"></i>No market price</span></div><div class="mgrs">${mgrs}</div></section>
   ${gapHtml}
@@ -2134,7 +2138,7 @@ function foldWrap(id, label, html){ if(!html || !html.trim()) return ""; S.fold 
 const secWrap = (id, html) => html && html.trim() ? `<div id="${id}" class="dsec">${html}</div>` : "";
 function jumpNav(p){
   const lv = isLeave(p), has = f => { try{ const h=f(); return !!(h && h.trim()); }catch(_){ return false; } };
-  const items = [["sec-prices","Prices",true],["sec-comps","Competitors",vis("competitor_prices")],["sec-why","Why people buy",!lv && has(()=>wpbBox(p))],["sec-review","Review",!lv && has(()=>crBox(p))],["sec-history","History",!lv && has(()=>histBox(p))]].filter(x=>x[2]);
+  const items = [["sec-prices","Price",true],["sec-overview","Overview",true],["sec-comps","Competitors",vis("competitor_prices")],["sec-why","Why people buy",!lv && has(()=>wpbBox(p))],["sec-review","Review",!lv && has(()=>crBox(p))],["sec-internal","Internal",has(()=>internalBox(p))],["sec-history","History",!lv && has(()=>histBox(p))]].filter(x=>x[2]);
   return items.length>1 ? `<nav class="jump" aria-label="Sections of this product">${items.map(([id,l])=>`<button type="button" class="jbtn" data-jump="${id}">${l}</button>`).join("")}</nav>` : "";
 }
 function detail(p){
@@ -2178,10 +2182,8 @@ function detail(p){
   const listS = i.propC!=null ? LL("Proposed")+" "+money0(i.propC)+(i.m.avg!=null?", "+Math.abs(gapOf(i.propC,i.m.avg)).toFixed(1)+"% "+(gapOf(i.propC,i.m.avg)<0?"below":"above")+" market":"") : "";
   return `<div class="dhead"><h2 id="dName" tabindex="-1">${esc(p.name)}</h2>${(()=>{ const ii=info(p); return ii.gap!=null ? `<span class="dpos">${gapPill(ii.gap)}</span>` : ""; })()}<span class="small" id="dMsg" aria-live="polite"></span><button type="button" class="btn" data-export="${esc(p.id)}">${S.dl?"Export to Excel":"Copy for Excel"}</button>${S.canWrite?`<button type="button" class="btn primary" data-edit="${esc(p.id)}">Edit prices</button>`:""}${jumpNav(p)}<button type="button" class="xbtn" id="dClose" aria-label="Close details"><span class="xi" aria-hidden="true">×</span><svg class="bi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
   <div class="dbody">${cmpBox(p)}<div class="dcol">
-    <div class="dtop">${thumb(p)}<div style="display:flex;flex-direction:column;gap:8px;min-width:0">${(places||p.placements.length)?`<div class="row">${gbbChips(p)}${places}</div>`:""}${p.spec.length?`<span class="small">${esc(p.spec.join(" · "))}</span>`:""}${codesOf(p).length?`<details class="codes"><summary>Product codes (${codesOf(p).length})</summary><span class="small">${esc(codesOf(p).join(", "))}</span></details>`:""}${(p.flyers||[]).length?`<span class="row" style="gap:8px">${flyLinks(p)}</span>`:""}${reasonsOf(p)?`<div class="why"><span class="lb">Selling points${teamTag("why_buy")}</span><ol>${reasonsOf(p).map(r=>`<li>${esc(r)}</li>`).join("")}</ol></div>`:""}</div></div>
-    ${cmpPick(p)}
-    ${p.compFlag?`<div class="actbox" style="--c:var(--lime)"><div class="row"><span class="act a-watch">Check comparison</span></div><p>${esc(p.compFlag)}</p></div>`:""}
-    <div class="stats" id="sec-prices">
+    <section class="dsec" id="sec-prices" aria-labelledby="dsh-p"><h3 class="dsh" id="dsh-p">Price and position</h3>
+    <div class="stats">
       <div><span class="k">${LL(i.sz ? basisWord(i) : "Our LIST")}</span><span class="v">${i.listC!=null?money0(i.listC):"Not set"}</span><span class="s">${p.listSrc?esc(p.listSrc)+" ":""}${p.price.listNote?esc(p.price.listNote)+" ":""}${exS}${listS || (i.gapL!=null && i.basis==="online" ? "LIST "+(gapClass(i.gapL)==="inline"?"in line with market":Math.abs(i.gapL).toFixed(1)+"% "+(i.gapL<0?"below":"above")+" market") : "")}</span></div>
       ${isLeave(p)||!vis("online_prices")||!i.o.n?"":`<div><span class="k">Online average${teamTag("online_prices")}</span><span class="v">${i.o.n?money0(i.o.avg):"n/a"}</span><span class="s">${i.o.n?(i.o.n>1?"Average of "+i.o.n+" websites, "+money(i.o.low)+" to "+money(i.o.high):"1 website"):(p.online.sites.some(x=>num(x.p)!=null) && i.sz ? "No "+esc((SZ[i.sz]||i.sz).toLowerCase())+" online price. Our online prices are for other "+((p.sizes||{}).kind==="type"?"types":"sizes")+"." : "No online price yet")}</span></div>`}
       <div><span class="k">Market average</span><span class="v">${money0(i.m.avg)}</span><span class="s">${i.m.n?"Average of "+i.m.c+" competitor"+(i.m.c>1?"s":"")+(i.sz?", "+szName(i.sz, i.szLow)+" only":"")+", each counted once. "+i.m.n+" price"+(i.m.n>1?"s":"")+", "+money(i.m.low)+" to "+money(i.m.high):"No competitor prices"}</span></div>
@@ -2190,13 +2192,18 @@ function detail(p){
         return `<div><span class="k">Average sell price</span><span class="v">${money0(nv)}</span><span class="s">${ne?"End customers only, no wholesale, NP or intercompany. ":""}${lr!=null?Math.abs((nv/lr-1)*100).toFixed(0)+"% "+(nv<lr?"below":"above")+" LIST"+(i.sku?" ("+esc(SZ[(p.sizes||{}).ref]||"main")+")":"")+". ":""}${esc([ne ? Number(ne[1]).toLocaleString("en-AU")+" units" : s.units!=null ? Number(s.units).toLocaleString("en-AU")+" units" : "", ne ? "Nov 2025 to Oct 2026" : (s.netPeriod||s.period||"")].filter(Boolean).join(", "))}</span></div>`; })()}
       ${gmTile?`<div><span class="k">${gmTile[0]}</span><span class="v">${gmTile[1]}</span><span class="s">${gmTile[2]}</span></div>`:""}
     </div>
+    ${p.compFlag?`<div class="actbox" style="--c:var(--lime)"><div class="row"><span class="act a-watch">Check comparison</span></div><p>${esc(p.compFlag)}</p></div>`:""}
     ${actBox(p)}
-    ${internalBox(p)}
-  </div><div class="dcol">
-    ${isLeave(p) ? "" : changeBox(p)}
     ${ours}
     ${sizeBox(p, i)}
-    ${vis("competitor_prices")?foldWrap("sec-comps", "Competitor prices ("+compsOf(p).length+")", `<div style="display:flex;flex-direction:column;gap:10px"><div class="row" style="justify-content:space-between"><h3>Competitor prices${teamTag("competitor_prices")}</h3><span class="small">${dates?"Checked "+esc(dates):""}</span></div>${isLeave(p)?"":deliveredLine(p)}${lanes}${comps||`<p class="small">No competitors listed.</p>`}</div>`):""}
+    </section>
+    <section class="dsec" id="sec-overview" aria-labelledby="dsh-o"><h3 class="dsh" id="dsh-o">Overview</h3>
+    <div class="dtop">${thumb(p)}<div style="display:flex;flex-direction:column;gap:8px;min-width:0">${(places||p.placements.length)?`<div class="row">${gbbChips(p)}${places}</div>`:""}${p.spec.length?`<span class="small">${esc(p.spec.join(" · "))}</span>`:""}${codesOf(p).length?`<details class="codes"><summary>Product codes (${codesOf(p).length})</summary><span class="small">${esc(codesOf(p).join(", "))}</span></details>`:""}${(p.flyers||[]).length?`<span class="row" style="gap:8px">${flyLinks(p)}</span>`:""}${reasonsOf(p)?`<div class="why"><span class="lb">Selling points${teamTag("why_buy")}</span><ol>${reasonsOf(p).map(r=>`<li>${esc(r)}</li>`).join("")}</ol></div>`:""}</div></div>
+    </section>
+    ${secWrap("sec-internal", internalBox(p))}
+  </div><div class="dcol">
+    ${isLeave(p) ? "" : changeBox(p)}
+    ${vis("competitor_prices")?foldWrap("sec-comps", "Competitors ("+compsOf(p).length+")", `<div style="display:flex;flex-direction:column;gap:10px">${cmpPick(p)}<div class="row" style="justify-content:space-between"><h3>Competitor prices${teamTag("competitor_prices")}</h3><span class="small">${dates?"Checked "+esc(dates):""}</span></div>${isLeave(p)?"":deliveredLine(p)}${lanes}${comps||`<p class="small">No competitors listed.</p>`}</div>`):""}
     ${secWrap("sec-why", isLeave(p) ? "" : wpbBox(p))}
     ${secWrap("sec-review", isLeave(p) ? "" : crBox(p))}
     ${foldWrap("sec-history", "History", isLeave(p) ? "" : histBox(p))}
@@ -2461,7 +2468,7 @@ function xSheet(wb, name, title, aoa){
 let logoB64 = null;
 async function logoData(){ if(logoB64!==null) return logoB64; try{ const r = await fetch("img/aspire-logo-primary.png"); const b = new Uint8Array(await r.arrayBuffer()); let s=""; b.forEach(x=>s+=String.fromCharCode(x)); logoB64 = btoa(s); }catch(_){ logoB64 = ""; } return logoB64; }
 async function brandBook(sheets){
-  const E = await loadExcel(), wb = new E.Workbook(); wb.creator = "Category Pricing Board"; wb.created = new Date();
+  const E = await loadExcel(), wb = new E.Workbook(); wb.creator = "Aidacare Category Management"; wb.created = new Date();
   const lg = await logoData(), logoId = lg ? wb.addImage({base64:lg, extension:"png"}) : null;
   const used = new Set();
   sheets.forEach(sh=>{ let name = String(sh.name||"Sheet").replace(/[\[\]:*?\/\\]/g," ").slice(0,31), k=2; while(used.has(name)) name = name.slice(0,28)+" "+(k++); used.add(name); const ws = xSheet(wb, name, sh.title||sh.name, sh.aoa);
