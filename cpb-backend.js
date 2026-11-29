@@ -432,7 +432,7 @@
         const r = await sb.auth.signInWithPassword({email: f.email.value.trim(), password: f.pw.value});
         if(r.error) throw r.error;
         msg.className = "msg ok"; msg.textContent = "Signed in. Loading the board…"; location.reload();
-      }catch(err){ b.disabled = false; const m = err.message || ""; msg.textContent = /invalid login/i.test(m) ? "Email or password is wrong." : /database error saving new user|not on the team list|signups? not allowed/i.test(m) ? "This email isn't on the team list. Ask Paula to add it." : (m || "Something went wrong. Try again."); }
+      }catch(err){ b.disabled = false; const m = err.message || ""; msg.textContent = /invalid login/i.test(m) ? "Email or password is wrong." : /database error saving new user|not on the team list|not open|signups? not allowed/i.test(m) ? "This email can't create a login yet. Ask Paula to open sign-up for you, then try again within 30 minutes." : (m || "Something went wrong. Try again."); }
     });
     dlg.showModal(); const first = f.querySelector("input"); if(first) first.focus();
   }
@@ -442,6 +442,9 @@
     ready,
     isTeam: () => team,
     isAdmin: () => admin,
+    /* Sign-up is closed for every team email until Paula opens it for that person (30 minutes, one use). */
+    teamLogins: async () => { const r = await sb.rpc("team_logins"); if(r.error) throw r.error; return r.data || []; },
+    openSignup: async email => { const r = await sb.rpc("open_signup", {p_email: email, p_minutes: 30}); if(r.error) throw r.error; return r.data; },
     signedIn: () => !!(session && session.user),
     email: () => (session && session.user && session.user.email) || "",
     note: () => authNote,
