@@ -932,6 +932,33 @@ button.qcard:hover{box-shadow:inset 0 0 0 2px var(--teal)}
 .swwait ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
 .card .swcard{margin-top:2px}
 @media (max-width:700px){ .swq{grid-template-columns:1fr} }
+/* Actions and projects */
+.actbx{display:flex;flex-direction:column;gap:10px}
+.actl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.actr{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:var(--surface)}
+.actr.done{background:var(--sunk)} .actr.done b{text-decoration:line-through;color:var(--muted)}
+.actm{display:flex;flex-direction:column;gap:4px;min-width:0}
+.actm b{color:var(--ink);font-size:14px}
+.actc{display:flex;flex-wrap:wrap;gap:4px}
+.actc .tag{margin:0}
+.tag.aq{background:var(--warn-tint);color:var(--coal);border:1px solid var(--amber-line)}
+.tag.alate{background:var(--coal);color:var(--on-dark)}
+.acts2{display:flex;gap:6px;align-items:center;flex:none}
+.acts2 select{min-height:40px;border:1px solid var(--field);border-radius:8px;padding:0 6px;background:var(--surface);color:var(--ink)}
+.acts2 .btn{min-height:40px;padding:0 12px}
+.actf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--sunk)}
+.actf .fld{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--graphite)}
+.actf .fld input,.actf .fld select{min-height:44px;border:1px solid var(--field);border-radius:8px;padding:0 10px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:400}
+.actf .w2{grid-column:1/-1}
+.actg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.actgb{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:var(--surface);border-top:5px solid var(--ag,var(--line))}
+.actgb h4{margin:0 0 8px;font:700 15px/1.2 var(--display);color:var(--ink)}
+.at-0{--ag:var(--green)} .at-1{--ag:var(--teal)} .at-2{--ag:var(--dkgreen)} .at-3{--ag:var(--lime)} .at-4{--ag:var(--coal);grid-column:1/-1}
+.swmk{display:block;margin:2px 0 0;font-size:12px}
+.myal{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.myal li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
+.myal a{font-weight:700}
+@media (max-width:700px){ .actr{flex-direction:column} .actf{grid-template-columns:1fr} .actg{grid-template-columns:1fr} .at-4{grid-column:auto} }
 [hidden]{display:none!important}
 </style>
 </head>
@@ -958,6 +985,7 @@ button.qcard:hover{box-shadow:inset 0 0 0 2px var(--teal)}
 </header>
 <main class="wrap" id="app" tabindex="-1"><div class="msg" id="status" role="status">Loading saved products…</div><div class="skel" aria-hidden="true"><span class="sk skh"></span><span class="sk skt"></span><span class="sk skt"></span><span class="sk skt"></span><span class="sk skt"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span></div></main>
 <nav class="tabbar" id="tabbar" aria-label="Sections"></nav>
+<datalist id="teamNames"><option value="Paula Tomazetti"><option value="Josh Lee"><option value="Anthony Mason"><option value="Luke Sedgwick"><option value="David Owen"></datalist>
 <div class="csbg" id="csbg" hidden></div>
 <div class="csheet" id="csheet" role="dialog" aria-modal="true" aria-label="Categories" hidden></div>
 
@@ -1472,6 +1500,7 @@ function renderHome(){
     <div class="qcards">${sCard("below", T.below, "Below market", `more than ${band()}% under`, "below")}${sCard("inline", T.inline, "In line", `within ${band()}%`, "inline")}${sCard("above", T.above, "Above market", `more than ${band()}% over`, "above")}${sCard("none", T.none, "No market price", "no competitor price yet", "nocomp")}</div></section>`;
   return `<h1 class="sr">Aidacare Category Management</h1>
   ${strip}
+  ${myActions()}
   ${swotHome()}
   <section class="hsec" aria-labelledby="mgrH"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 id="mgrH">By category manager</h2><span class="legend"><i class="above"></i>Above <i class="inline"></i>In line <i class="below"></i>Below <i class="none"></i>No market price</span></div><div class="mgrs">${mgrs}</div></section>
   ${gapHtml}
@@ -1488,7 +1517,7 @@ function catMatch(p){ const q=S.q.trim().toLowerCase(); return matchFilter(p,S.f
 function placeOk(p){ if(isLeave(p) || (!S.need && !S.tiers.size)) return true; return p.placements.some(pl=>(!S.need || pl.need===S.need) && (!S.tiers.size || S.tiers.has(pl.tier))); }
 function renderCat(cid){
   const cat = catOf(cid), list = prodsIn(cid), lc = lastCheck(list);
-  const views = cat.type==="list" ? [] : [["products","Products"]].concat((cat.needs||[]).length?[["gbb","GBB"]]:[], [["position","Position"]], vis("swot") && (S.team || (cat.swot && cat.swot.status==="reviewed")) ? [["swot","SWOT"]] : []);
+  const views = cat.type==="list" ? [] : [["products","Products"]].concat((cat.needs||[]).length?[["gbb","GBB"]]:[], [["position","Position"]], vis("swot") && (S.team || (cat.swot && cat.swot.status==="reviewed")) ? [["swot","SWOT"]] : [], vis("actions") ? [["actions","Actions"]] : []);
   const cv = views.some(v=>v[0]===S.cv) ? S.cv : "products";
   const tabs = views.length>1 ? `<div class="vtabs" role="group" aria-label="View">${views.map(([k,l])=>`<button type="button" class="vtab" data-cv="${k}" aria-pressed="${cv===k}">${l}</button>`).join("")}</div>` : "";
   const live = list.filter(p=>!isLeave(p)), nA = live.filter(isAspire).length, nO = live.length - nA;
@@ -1496,6 +1525,7 @@ function renderCat(cid){
   if(!(nA && nO)) S.ours = null;
   const head = `<div class="ph"><div>${backBtn()}<h1>${esc(cat.name)}</h1>${cat.note?`<p class="sub">${esc(cat.note)}</p>`:""}${cat.pricesPending && !lc ? "" : `<p class="sub">${esc(!lc && cat.compsChecked ? "No competitor prices online, checked "+fmtDate(cat.compsChecked) : checkedTxt(lc))}</p>`}</div><div class="row"><span class="small" id="catMsg" aria-live="polite"></span>${cv==="gbb" ? `<span class="small" id="gbbMsg" aria-live="polite"></span>`+(S.dl?`<button type="button" class="btn primary" id="dlGbb">Export GBB to Excel</button>`:`<button type="button" class="btn" id="copyGbb" data-cat="${esc(cid)}">Copy for Excel</button>`) : `<button type="button" class="btn primary" id="dlCat" data-cat="${esc(cid)}">${S.dl?"Export to Excel":"Copy for Excel"}</button>`}</div></div>${(tabs||seg)?`<div class="row" style="gap:12px;flex-wrap:wrap">${tabs}${seg}</div>`:""}`;
   if(cv==="gbb") return head + gbbTable(cat, "cat") + (catMgr(cat)==="paula" ? reviewBox(cat) : "");
+  if(cv==="actions") return head + `<div class="dsec" id="sec-catact">${catActions(cid)}</div>`;
   if(cv==="swot") return head + `<div class="dsec" id="sec-catswot">${swotBox(swT("c:"+cid))}</div>`;
   if(cv==="position") return head + posChart(reportRows().filter(x=>x.p.cat===cid && brandOk(x.p)), "cat", false);
   const shown = list.filter(p=>catMatch(p) && placeOk(p));
@@ -2257,7 +2287,7 @@ function swotCompSee(d){
 }
 function swotSee(T, d){
   return `${T.scope==="category" ? swotCompSee(d) : ""}${T.scope==="category"?`<h4 class="swsub">SWOT</h4>`:""}<div class="swgrid">${SWOT_BOX.map(([k,name,hint])=>{ const L = d.pts[k].filter(x=>x.t.trim());
-    return `<div class="swb sw-${k}"><div class="swh"><b>${k} ${name}</b><span>${esc(hint.split(". ")[0])}.</span></div><ol class="swl">${L.length?L.map(x=>`<li>${esc(x.t)}${x.src?`<span class="small"> ${esc(x.src)}</span>`:""}</li>`).join(""):`<li class="small" style="list-style:none">No points yet.</li>`}</ol></div>`; }).join("")}</div>`;
+    return `<div class="swb sw-${k}"><div class="swh"><b>${k} ${name}</b><span>${esc(hint.split(". ")[0])}.</span></div><ol class="swl">${L.length?L.map(x=>{ const n = d.pts[k].indexOf(x); return `<li>${esc(x.t)}${x.src?`<span class="small"> ${esc(x.src)}</span>`:""}${S.team && vis("actions") && k!=="S" ? `<button type="button" class="linkbtn swmk" data-actmk="${esc(T.key)}|${k}|${n}">Make an action</button>`:""}</li>`; }).join(""):`<li class="small" style="list-style:none">No points yet.</li>`}</ol></div>`; }).join("")}</div>`;
 }
 function swotCompFill(T, d){
   const k = esc(T.key), inp = (i, f, val, ph, label) => `<label class="sr" for="swc-${T.dom}-${i}-${f}">${label}</label><input id="swc-${T.dom}-${i}-${f}" data-swc="${i}|${f}" data-swp="${k}" maxlength="300" value="${esc(val)}" placeholder="${ph}">`;
@@ -2367,6 +2397,107 @@ document.addEventListener("click", async e=>{
     catch(err){ t.disabled = false; S.swMsg = {key, t: (err && err.message) || "Could not change the status. Try again."}; swotRefresh(key, S.swMsg.t); }
     return; }
 });
+/* ---------- Actions and projects (Paula, 29 Nov 2026) ----------
+   Kept in the platform, for a product or a category. Any team member adds or updates; nothing is deleted (cancel instead).
+   An item with no owner or no date is an open question, not an action (Paula's QBR rule). */
+const ACT_TYPES = ["Range change","Price and promotion","Category action","Decision needed","NPD project"];
+const ACT_STATUS = ["Not started","In progress","Waiting","Done","Cancelled"];
+const ACT_PRI = ["Very High","High","Medium","Low","Not set"];
+const TEAM_NAMES = ["Paula Tomazetti","Josh Lee","Anthony Mason","Luke Sedgwick","David Owen"];
+const actOpen = a => a.status!=="Done" && a.status!=="Cancelled";
+const actLate = a => actOpen(a) && a.due && a.due < today();
+const actQ = a => actOpen(a) && (!a.owner || !a.due);
+function actRow(a, T, label){
+  const k = esc(T.key), late = actLate(a);
+  return `<li class="actr${actOpen(a)?"":" done"}">
+    <div class="actm"><b>${label?`<span class="small">${esc(label)}: </span>`:""}${esc(a.title)}</b>
+      <span class="actc"><span class="tag sno">${esc(a.type)}</span>${a.priority&&a.priority!=="Not set"?`<span class="tag sno">${esc(a.priority)} priority</span>`:""}${actQ(a)?`<span class="tag aq">Open question: ${!a.owner&&!a.due?"no owner or date":!a.owner?"no owner":"no date"}</span>`:""}${late?`<span class="tag alate">Overdue</span>`:""}</span>
+      <span class="small">${a.owner?esc(a.owner):"No owner"} · ${a.due?(late?"Was due ":"Due ")+esc(fmtDate(a.due)):"No date"}${a.next?` · Next: ${esc(a.next)}`:""}${a.source?` · From ${esc(a.source)}`:""}</span></div>
+    <div class="acts2">${S.team?`<label class="sr" for="ast-${a.id}">Status of ${esc(a.title)}</label><select id="ast-${a.id}" data-actst="${a.id}" data-actk="${k}">${ACT_STATUS.map(x=>`<option ${x===a.status?"selected":""}>${x}</option>`).join("")}</select><button type="button" class="btn" data-actedit="${a.id}" data-actk="${k}">Edit</button>`:`<span class="swst">${esc(a.status)}</span>`}</div></li>`;
+}
+function actForm(T, a){
+  const k = esc(T.key), v = a || {}, id = v.id || "";
+  const sel = (nm, opts, cur, lab) => `<label class="fld"><span>${lab}</span><select name="${nm}">${opts.map(o=>`<option ${o===cur?"selected":""}>${o}</option>`).join("")}</select></label>`;
+  return `<form class="actf" data-actform="${k}" data-actid="${esc(id)}">
+    <label class="fld w2"><span>What needs to happen</span><input name="title" required minlength="3" maxlength="200" value="${esc(v.title||"")}" placeholder="Start with a verb, e.g. Confirm VIDA weight without anti-tippers with Aspire"></label>
+    ${sel("action_type", ACT_TYPES, v.type||"Category action", "Type")}${sel("priority", ACT_PRI, v.priority||"Not set", "Priority")}
+    <label class="fld"><span>Owner</span><input name="owner" list="teamNames" maxlength="80" value="${esc(v.owner||"")}" placeholder="Name"></label>
+    <label class="fld"><span>Due date</span><input name="due_date" type="date" value="${esc(v.due||"")}"></label>
+    ${sel("status", ACT_STATUS, v.status||"Not started", "Status")}
+    <label class="fld w2"><span>Next step</span><input name="next_step" maxlength="400" value="${esc(v.next||"")}" placeholder="One short sentence"></label>
+    <input type="hidden" name="source" value="${esc(v.source||"")}">
+    ${v.source?`<p class="small w2" style="margin:0">From ${esc(v.source)}</p>`:""}
+    <p class="small w2" style="margin:0">No owner or no date makes it an open question, not an action.</p>
+    <div class="row w2" style="gap:8px"><button type="submit" class="btn primary">${id?"Save changes":"Add action"}</button><button type="button" class="btn" data-actcancel="${k}">Cancel</button><span class="small" data-actmsg aria-live="polite"></span></div></form>`;
+}
+function actionsBox(T, extra){
+  if(!T || !vis("actions")) return "";
+  const own = (T.o.actions||[]).map(a=>({a, T, label:""})), all = own.concat(extra||[]);
+  if(!S.team && !all.length) return "";
+  const open = all.filter(x=>actOpen(x.a)).sort((x,y)=>(x.a.due||"9999").localeCompare(y.a.due||"9999")), closed = all.filter(x=>!actOpen(x.a));
+  const f = S.actForm && S.actForm.key===T.key ? S.actForm : null, editing = f && f.id ? all.find(x=>String(x.a.id)===String(f.id)) : null;
+  const showDone = S.actDone && S.actDone[T.key];
+  return `<div class="szbox actbx" id="act-${swDom(T.key)}"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Actions and projects${teamTag("actions")}</h3>${S.team&&!f?`<button type="button" class="btn primary" data-actnew="${esc(T.key)}">Add action</button>`:""}</div>
+    ${f ? actForm(editing ? editing.T : T, editing ? editing.a : f.pre) : ""}
+    ${open.length ? `<ul class="actl">${open.map(x=>actRow(x.a, x.T, x.label)).join("")}</ul>` : `<p class="small" style="margin:0">No open actions${S.team?". Add one, or use Make an action on a SWOT point.":"."}</p>`}
+    ${closed.length ? `<button type="button" class="linkbtn" data-actdone="${esc(T.key)}" aria-expanded="${!!showDone}">${showDone?"Hide":"Show"} done and cancelled (${closed.length})</button>${showDone?`<ul class="actl">${closed.map(x=>actRow(x.a, x.T, x.label)).join("")}</ul>`:""}` : ""}
+  </div>`;
+}
+/* Category tab: actions grouped like the QBR (Range changes, Price and promotion, Current category actions, Decisions needed, NPD projects). */
+function catActions(cid){
+  const c = catOf(cid), T = swT("c:"+cid); if(!T || !vis("actions")) return "";
+  const items = (c.actions||[]).map(a=>({a, T, label:""})).concat(prodsIn(cid).filter(p=>!isLeave(p)).flatMap(p=>(p.actions||[]).map(a=>({a, T:swT("p:"+p.id), label:p.name}))));
+  const f = S.actForm && S.actForm.key===T.key ? S.actForm : (S.actForm && items.some(x=>x.T.key===S.actForm.key) ? S.actForm : null);
+  const editing = f && f.id ? items.find(x=>String(x.a.id)===String(f.id)) : null;
+  const groups = [["Range change","Range changes"],["Price and promotion","Price and promotion"],["Category action","Current category actions"],["Decision needed","Decisions needed"],["NPD project","NPD projects"]];
+  const open = items.filter(x=>actOpen(x.a)), closed = items.filter(x=>!actOpen(x.a)), showDone = S.actDone && S.actDone[T.key];
+  const late = open.filter(x=>actLate(x.a)).length, q = open.filter(x=>actQ(x.a)).length;
+  return `<div class="szbox actbx" id="act-${swDom(T.key)}"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Actions and projects${teamTag("actions")}</h3>${S.team&&!f?`<button type="button" class="btn primary" data-actnew="${esc(T.key)}">Add a category action</button>`:""}</div>
+    <p class="small" style="margin:0">${open.length} open${late?` · ${late} overdue`:""}${q?` · ${q} open question${q>1?"s":""} (no owner or date)`:""}. Includes the actions on each product in ${esc(c.name)}.</p>
+    ${f ? actForm(editing ? editing.T : T, editing ? editing.a : f.pre) : ""}
+    <div class="actg">${groups.map(([t,h])=>{ const L = open.filter(x=>x.a.type===t).sort((x,y)=>(x.a.due||"9999").localeCompare(y.a.due||"9999")); return `<section class="actgb at-${ACT_TYPES.indexOf(t)}"><h4>${h} <span class="small">(${L.length})</span></h4>${L.length?`<ul class="actl">${L.map(x=>actRow(x.a, x.T, x.label)).join("")}</ul>`:`<p class="small" style="margin:0">None.</p>`}</section>`; }).join("")}</div>
+    ${closed.length ? `<button type="button" class="linkbtn" data-actdone="${esc(T.key)}" aria-expanded="${!!showDone}">${showDone?"Hide":"Show"} done and cancelled (${closed.length})</button>${showDone?`<ul class="actl">${closed.map(x=>actRow(x.a, x.T, x.label)).join("")}</ul>`:""}` : ""}
+  </div>`;
+}
+/* Home: my open actions. */
+function myActions(){
+  if(!S.team || !vis("actions")) return "";
+  const me = (ROLE().name||"").trim(); if(!me) return "";
+  const items = S.cats.flatMap(c=>(c.actions||[]).map(a=>({a, T:swT("c:"+c.id), label:c.name+" (category)", h:"#cat/"+c.id})))
+    .concat([...S.prods.values()].filter(p=>!isLeave(p)).flatMap(p=>(p.actions||[]).map(a=>({a, T:swT("p:"+p.id), label:p.name, h:"#cat/"+p.cat+"/"+p.id}))))
+    .filter(x=>actOpen(x.a) && x.a.owner && x.a.owner.toLowerCase()===me.toLowerCase()).sort((x,y)=>(x.a.due||"9999").localeCompare(y.a.due||"9999"));
+  const late = items.filter(x=>actLate(x.a)).length;
+  return `<section class="hsec" aria-labelledby="myaH"><div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px"><h2 id="myaH">My actions</h2><span class="small">${items.length} open${late?`, ${late} overdue`:""}</span></div>
+    ${items.length?`<ul class="myal">${items.slice(0,12).map(x=>`<li><a href="${esc(x.h)}" ${x.T.scope==="category"?`data-actcv="1"`:""}>${esc(x.a.title)}</a><span class="small">${esc(x.label)} · ${x.a.due?(actLate(x.a)?"Was due ":"Due ")+esc(fmtDate(x.a.due)):"No date"} · ${esc(x.a.status)}</span>${actLate(x.a)?`<span class="tag alate">Overdue</span>`:""}</li>`).join("")}</ul>`:`<p class="small" style="margin:0">No open actions with your name.</p>`}</section>`;
+}
+document.addEventListener("click", async e=>{
+  const t = e.target.closest && e.target.closest("[data-actnew],[data-actedit],[data-actcancel],[data-actdone],[data-actmk],[data-actcv]"); if(!t) return;
+  if(t.dataset.actcv){ S.cv = "actions"; return; }
+  if(t.dataset.actnew){ S.actForm = {key:t.dataset.actnew, id:null, pre:null}; render(); focusAfter('form.actf input[name="title"]'); return; }
+  if(t.dataset.actedit){ S.actForm = {key:t.dataset.actk, id:t.dataset.actedit}; render(); focusAfter('form.actf input[name="title"]'); return; }
+  if(t.dataset.actcancel){ S.actForm = null; render(); return; }
+  if(t.dataset.actdone){ S.actDone = S.actDone || {}; S.actDone[t.dataset.actdone] = !S.actDone[t.dataset.actdone]; render(); return; }
+  if(t.dataset.actmk){ const [key, box, n] = t.dataset.actmk.split("|"), T = swT(key); if(!T) return; const d = swotData(T), x = d.pts[box][+n], nm = (SWOT_BOX.find(b=>b[0]===box)||[])[1]||box;
+    S.actForm = {key, id:null, pre:{title:x.t.slice(0,200), type: box==="O" ? "Range change" : "Category action", source:`SWOT ${({S:"strength",W:"weakness",O:"opportunity",T:"threat"})[box]} ${+n+1}`}};
+    S.swotTab = S.swotTab || {}; render(); setTimeout(()=>{ const el = document.querySelector("form.actf"); if(el){ el.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth", block:"center"}); const i = el.querySelector('input[name="title"]'); if(i) i.focus({preventScroll:true}); } }, 50); return; }
+});
+document.addEventListener("submit", async e=>{
+  const f = e.target.closest && e.target.closest("form.actf"); if(!f) return; e.preventDefault();
+  const T = swT(f.dataset.actform), id = f.dataset.actid, fd = new FormData(f), m = f.querySelector("[data-actmsg]"), b = f.querySelector('button[type="submit"]');
+  const a = {action_id: id || null, scope: T ? T.scope : null, item_id: T ? T.id : null}; ["title","action_type","priority","owner","due_date","status","next_step","source"].forEach(k=>a[k]=fd.get(k)||"");
+  if(id){ const own = [...S.prods.values(), ...S.cats].flatMap(o=>o.actions||[]).find(x=>String(x.id)===String(id)); if(own && own.source) a.source = own.source; }
+  b.disabled = true; if(m) m.textContent = "Saving…";
+  try{ await CPB.saveAction(a); S.actForm = null; render(); }
+  catch(err){ b.disabled = false; if(m) m.textContent = (err && err.message) ? "Not saved: "+err.message : "Not saved. Try again."; }
+});
+document.addEventListener("change", async e=>{
+  const sel = e.target.closest && e.target.closest("select[data-actst]"); if(!sel) return;
+  const all = [...S.prods.values(), ...S.cats].flatMap(o=>(o.actions||[]).map(a=>({a, o}))), hit = all.find(x=>String(x.a.id)===sel.dataset.actst); if(!hit) return;
+  const a = hit.a, T = swT(sel.dataset.actk); sel.disabled = true;
+  try{ await CPB.saveAction({action_id:a.id, title:a.title, action_type:a.type, priority:a.priority, owner:a.owner, due_date:a.due, status:sel.value, next_step:a.next, source:a.source}); a.status = sel.value; render(); focusAfter("#"+CSS.escape(sel.id)); return; }
+  catch(err){ sel.value = a.status; alert((err && err.message) || "Could not change the status."); }
+  sel.disabled = false;
+});
 /* Home: SWOT progress for the team (Not started, Draft, Ready for review, Reviewed), and what waits for Paula or Luke. */
 function swotHome(){
   if(!S.team) return "";
@@ -2391,7 +2522,7 @@ function foldWrap(id, label, html){ if(!html || !html.trim()) return ""; S.fold 
 const secWrap = (id, html) => html && html.trim() ? `<div id="${id}" class="dsec">${html}</div>` : "";
 function jumpNav(p){
   const lv = isLeave(p), has = f => { try{ const h=f(); return !!(h && h.trim()); }catch(_){ return false; } };
-  const items = [["sec-prices","Price",true],["sec-overview","Overview",true],["sec-comps","Competitors",vis("competitor_prices")],["sec-why","Why people buy",!lv && has(()=>wpbBox(p))],["sec-swot","SWOT",has(()=>swotBox(swT("p:"+p.id)))],["sec-review","Review",!lv && has(()=>crBox(p))],["sec-internal","Internal",has(()=>internalBox(p))],["sec-history","History",!lv && has(()=>histBox(p))]].filter(x=>x[2]);
+  const items = [["sec-prices","Price",true],["sec-overview","Overview",true],["sec-comps","Competitors",vis("competitor_prices")],["sec-why","Why people buy",!lv && has(()=>wpbBox(p))],["sec-swot","SWOT",has(()=>swotBox(swT("p:"+p.id)))],["sec-actions","Actions",!lv && has(()=>actionsBox(swT("p:"+p.id)))],["sec-review","Review",!lv && has(()=>crBox(p))],["sec-internal","Internal",has(()=>internalBox(p))],["sec-history","History",!lv && has(()=>histBox(p))]].filter(x=>x[2]);
   return items.length>1 ? `<nav class="jump" aria-label="Sections of this product">${items.map(([id,l])=>`<button type="button" class="jbtn" data-jump="${id}">${l}</button>`).join("")}</nav>` : "";
 }
 function detail(p){
@@ -2460,7 +2591,7 @@ function detail(p){
     ${secWrap("sec-why", isLeave(p) ? "" : wpbBox(p))}
     ${secWrap("sec-review", isLeave(p) ? "" : crBox(p))}
     ${foldWrap("sec-history", "History", isLeave(p) ? "" : histBox(p))}
-  </div>${(()=>{ const h = swotBox(swT("p:"+p.id)); return h ? `<div class="dwide">${secWrap("sec-swot", h)}</div>` : ""; })()}</div>`;
+  </div>${(()=>{ const h = swotBox(swT("p:"+p.id)), ac = isLeave(p) ? "" : actionsBox(swT("p:"+p.id)); return h||ac ? `<div class="dwide">${secWrap("sec-swot", h)}${secWrap("sec-actions", ac)}</div>` : ""; })()}</div>`;
 }
 
 /* ---------- price table ---------- */
