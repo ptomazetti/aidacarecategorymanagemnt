@@ -11,6 +11,7 @@ Follow these rules in every session.
 ## Design
 
 - Do not change the layout, colours or menus unless Paula asks. Add new things inside the current design.
+- Design refresh (Paula, 27 to 29 Nov 2026, direction A "Aidacare white"): computer has a left side menu, phone and tablet have a fixed header with page title, back arrow and a search magnifier, plus a bottom tab bar (Home, Categories, Summary, Report, Discontinued). Colours only from the Aidacare Brand Guide 2025, all as CSS variables on :root; no hard-coded hex in components. Price position: Below Teal, In line Lime, Above Coal, always with an arrow and a word. Montserrat for titles, product names and prices with tabular numbers. Prices on screen in whole dollars; exports keep cents. Report follows the QBR layout. Exports are branded .xlsx (Montserrat title, teal tag, Aptos body, Aspire logo, confidential footer). Approved Aspire logo: img/aspire-logo-primary.png. Text must pass WCAG AA (checked with axe).
 - The main view shows current products only. Discontinued products go on the Discontinued tab.
 - Organise by category manager, then category, then product.
 
