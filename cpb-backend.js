@@ -40,7 +40,7 @@
     "product_selling_points","product_flyers","product_competitors","competitor_prices","retailers","retailer_store_states","settings",
     "why_people_buy","why_people_buy_comparison","open_checks","why_people_buy_progress","competitor_price_history"];
   const TEAM = ["data_uploads","sales_by_sku","gp_item_prices","gp_price_levels","average_sell_prices","competitor_reviews","product_review_status","suggestions","product_costs","product_sales","product_internal","online_prices","product_reviews","product_review_competitors",
-    "category_reviews","retailer_sales_info","retailer_codes","retailer_net_prices","price_changes","swot_entries","swot_points","swot_competitors"];
+    "category_reviews","retailer_sales_info","retailer_codes","retailer_net_prices","price_changes","swot_entries","swot_points","swot_competitors","actions"];
   const KEYS = {
     sections:["sort_order"], data_uploads:["upload_id"], sales_by_sku:["row_id"], gp_item_prices:["row_id"], gp_price_levels:["row_id"], average_sell_prices:["row_id"], competitor_price_history:["product_id","history_id"], competitor_reviews:["product_id","competitor_no","site_no"], product_review_status:["product_id"], suggestions:["suggestion_id"],
     managers:["manager_id"], manager_categories_to_add:["manager_id","sort_order"], category_groups:["group_id"], categories:["category_id"],
@@ -54,7 +54,7 @@
     product_costs:["product_id"], product_sales:["product_id"], product_internal:["product_id"], online_prices:["product_id","site_no"],
     product_reviews:["product_id"], product_review_competitors:["product_id","sort_order"], category_reviews:["category_id"],
     retailer_sales_info:["info_id"], retailer_codes:["website","sort_order"], retailer_net_prices:["website","product_id"], price_changes:["change_id"],
-    swot_entries:["scope","item_id"], swot_points:["scope","item_id","box","line_no"], swot_competitors:["scope","item_id","row_no"]
+    swot_entries:["scope","item_id"], swot_points:["scope","item_id","box","line_no"], swot_competitors:["scope","item_id","row_no"], actions:["action_id"]
   };
   const PAGE = 1000;
   async function fetchAll(t){
@@ -84,7 +84,7 @@
     why_people_buy_progress:"why_buy", product_competitors:"competitor_prices", competitor_prices:"competitor_prices", competitor_price_history:"competitor_prices", product_flyers:"flyers",
     online_prices:"online_prices", product_internal:"decisions", price_changes:"price_changes", product_reviews:"review",
     product_review_competitors:"review", category_reviews:"review", competitor_reviews:"review", product_review_status:"review", suggestions:"review",
-    swot_entries:"swot", swot_points:"swot", swot_competitors:"swot"};
+    swot_entries:"swot", swot_points:"swot", swot_competitors:"swot", actions:"actions"};
   async function loadAll(){
     const secRows = await fetchAll("sections");
     const on = new Set(secRows.filter(x => x.visible_to_sales).map(x => x.section_id));
@@ -112,6 +112,9 @@
       return {status: e ? s(e.status) : "draft", updatedAt: e ? s(e.updated_at) : "", updatedBy: e ? s(e.updated_by) : "", reviewedAt: e ? s(e.reviewed_at) : "", reviewedBy: e ? s(e.reviewed_by) : "",
         pts: {S: box("S"), W: box("W"), O: box("O"), T: box("T")},
         comps: [1,2,3,4].map(nr => { const r = cs.find(x => Number(x.row_no)===nr) || {}; return {company:s(r.company), website:s(r.website), product:s(r.product), reason:[s(r.reason_1), s(r.reason_2), s(r.reason_3)]}; })}; };
+    const actG = group((T.actions||[]).map(x => Object.assign({k:x.scope+"|"+x.item_id}, x)), "k");
+    const actOf = (scope, item) => (actG.get(scope+"|"+item)||[]).map(x => ({id:x.action_id, title:s(x.title), type:s(x.action_type), priority:s(x.priority), status:s(x.status),
+      owner:s(x.owner), due:day(x.due_date), next:s(x.next_step), source:s(x.source), createdBy:s(x.created_by), createdAt:s(x.created_at), updatedBy:s(x.updated_by), updatedAt:s(x.updated_at), doneAt:s(x.done_at)}));
     const wpbR = group(T.why_people_buy, "product_id"), wpbC = group(T.why_people_buy_comparison, "reason_id"),
       wpbK = group(T.open_checks, "product_id"), wpbP = new Map(T.why_people_buy_progress.map(r => [r.product_id, r]));
     const one = (t, k) => new Map(T[t].map(r => [r[k], r]));
@@ -140,6 +143,7 @@
         slotComps:(G.category_gbb_competitors.get(id)||[]).map(x => ({need:x.need, tier:x.tier, name:x.competitor_name, note:s(x.note)})),
         mainCompsRef:s(c.main_competitors_source), mainCompsNote:s(c.main_competitors_note), note:s(c.note), pricesPending:!!c.prices_pending};
       d.swot = swotOf("category", id);
+      d.actions = actOf("category", id);
       const ex = G.category_range_extras.get(id); if(ex && ex.length) d.rangeExtra = ex.map(x => ({need:x.need, tier:x.tier, name:x.product_name, note:s(x.note)}));
       if(c.short_name) d.short = c.short_name;
       if(c.owner_name){ d.owner = c.owner_name; d.ownerFrom = day(c.owner_since); }
@@ -166,6 +170,7 @@
         progress:wpbP.has(id) ? s(wpbP.get(id).status) : "", skipWhy:wpbP.has(id) ? s(wpbP.get(id).reason_if_skipped) : ""};
       /* SWOT for this product (draft, review or reviewed). Visitors only receive reviewed ones. */
       p.swot = swotOf("product", id);
+      p.actions = actOf("product", id);
       /* Step 6: every weekly check by state, oldest first. Never overwritten. */
       p.stateHist = (ph.get(id)||[]).map(x => ({date:day(x.check_date), no:x.competitor_no, comp:s(x.competitor_product), site:s(x.website), url:s(x.url), state:s(x.state),
         postcode:s(x.postcode), price:n(x.product_price), freight:n(x.freight), delivered:n(x.delivered_price), found:x.found!==false, note:s(x.note)}));
@@ -336,6 +341,12 @@
     if(r.error){ const denied = r.error.code === "42501" || /not a draft|sign in/i.test(r.error.message || ""); throw mkErr(denied ? "invalid_argument" : "unavailable", r.error.message); }
     return r.data;
   }
+  async function saveAction(a){
+    if(!team) throw mkErr("invalid_argument", "Sign in with a team email to change actions.");
+    const r = await sb.rpc("save_action", {a});
+    if(r.error) throw mkErr(r.error.code === "42501" ? "invalid_argument" : "unavailable", r.error.message);
+    later(); return r.data;
+  }
   async function swotStatus(scope, item, status){
     if(!team) throw mkErr("invalid_argument", "Sign in with a team email.");
     const r = await sb.rpc("set_swot_status", {p_scope: scope, p_item: item, p_status: status});
@@ -485,6 +496,7 @@
     swotSave,
     swotComp,
     swotStatus,
+    saveAction,
     saveSections,
     review,
     role: () => Object.assign({team:false}, role, {team, admin}),

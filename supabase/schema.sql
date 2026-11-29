@@ -1262,3 +1262,5 @@ alter function public.my_email() set search_path = public;
 -- Category SWOT (29 Nov 2026), migration swot_category: table swot_competitors (scope, item_id, row_no 1 to 4, company, website,
 -- product, reason_1 to reason_3), function save_swot_competitor, and set_swot_status also requires our best seller and one
 -- competitor product for a category. Same read rules as the other SWOT tables.
+-- Actions and projects (29 Nov 2026), migration actions_and_projects: table actions, function save_action, section 'actions' (starts off).
+-- Read: team always, visitors only while the section is on. Writes only through save_action (team; fields checked).
