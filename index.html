@@ -926,6 +926,12 @@ button.qcard:hover{box-shadow:inset 0 0 0 2px var(--teal)}
   .swcr [role="cell"][data-l="Company"]::before{display:none}
   .swcr .swc-later{display:none}
 }
+/* SWOT progress on Home and status on cards */
+.swq{grid-template-columns:repeat(2,minmax(0,1fr))}
+.swwait{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--lime);border-radius:var(--r);padding:10px 14px}
+.swwait ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.card .swcard{margin-top:2px}
+@media (max-width:700px){ .swq{grid-template-columns:1fr} }
 [hidden]{display:none!important}
 </style>
 </head>
@@ -1466,6 +1472,7 @@ function renderHome(){
     <div class="qcards">${sCard("below", T.below, "Below market", `more than ${band()}% under`, "below")}${sCard("inline", T.inline, "In line", `within ${band()}%`, "inline")}${sCard("above", T.above, "Above market", `more than ${band()}% over`, "above")}${sCard("none", T.none, "No market price", "no competitor price yet", "nocomp")}</div></section>`;
   return `<h1 class="sr">Aidacare Category Management</h1>
   ${strip}
+  ${swotHome()}
   <section class="hsec" aria-labelledby="mgrH"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 id="mgrH">By category manager</h2><span class="legend"><i class="above"></i>Above <i class="inline"></i>In line <i class="below"></i>Below <i class="none"></i>No market price</span></div><div class="mgrs">${mgrs}</div></section>
   ${gapHtml}
   ${S.team?`<p class="foot"><a href="#coverage">Coverage</a> · <button type="button" class="linkbtn" id="editSites">Main competitors and settings</button></p>`:""}`;
@@ -1556,7 +1563,8 @@ function card(p, cid, leaving, open){
   const top = leaving
     ? `<span class="cinfo"><span class="kind">${esc(p.kind||"")}</span><span class="nm">${esc(p.name)}</span><span class="sp">${esc(p.status||"")}</span></span>`
     : `<span class="cinfo"><span class="nm">${esc(p.name)}</span><span class="sp">${esc(p.spec.slice(0,2).join(" · "))}</span>${p.flag||changeFlag(p)?`<span class="sp">${p.flag?`<span class="pill flag">${esc(p.flag)}</span> `:""}${changeFlag(p)}</span>`:""}</span>`;
-  return `<button type="button" class="card ${sel?"sel":""}" data-open="${esc(open || ("cat/"+cid+"/"+p.id))}" data-pid="${esc(p.id)}"><span class="ctop">${thumb(p)}${top}${k==="none"||leaving?"":`<span class="cact">${actPill(k,p)}</span>`}</span><span class="pr">${nums(priceCells(p,i,leaving))}${gl?`<span class="gl">${gl}</span>`:""}${p.compFlag?`<span class="cmpf">Check comparison</span>`:""}${reviewed(p)?`<span class="rvtag">Reviewed with David</span>`:""}</span></button>`;
+  const swc = S.team && !leaving ? (()=>{ const st = p.swot ? p.swot.status : "none"; return `<span class="small swcard">SWOT: <span class="swst st-${st}">${SWOT_ST[st]}</span></span>`; })() : "";
+  return `<button type="button" class="card ${sel?"sel":""}" data-open="${esc(open || ("cat/"+cid+"/"+p.id))}" data-pid="${esc(p.id)}"><span class="ctop">${thumb(p)}${top}${k==="none"||leaving?"":`<span class="cact">${actPill(k,p)}</span>`}</span><span class="pr">${nums(priceCells(p,i,leaving))}${gl?`<span class="gl">${gl}</span>`:""}${p.compFlag?`<span class="cmpf">Check comparison</span>`:""}${reviewed(p)?`<span class="rvtag">Reviewed with David</span>`:""}${swc}</span></button>`;
 }
 
 /* Top 3 reasons people buy (product_selling_points table), Paula's categories only. From aidacare.com.au, shop.aidacare.com.au, the ComfiMotion and Activ+ manuals and brochure drafts, and Paula's confirmed specs (26 Nov 2026). */
@@ -2310,9 +2318,15 @@ function swotQueue(key, field, delay){
       if(pend[field]===v) delete pend[field];
       const sw = swotLocal(T); sw.updatedAt = t || new Date().toISOString(); sw.updatedBy = ROLE().name || "";
       swotRefresh(key, "Saved.");
-    }catch(e){ swotRefresh(key, (e && e.message) ? "Not saved: "+e.message : "Not saved. Check your connection and try again."); }
+    }catch(e){
+      const again = !(e && e.code==="invalid_argument") && !(SW_RETRY[key+"#"+field]);
+      if(again){ SW_RETRY[key+"#"+field] = 1; swotRefresh(key, "Connection problem. Trying again…"); swotQueue(key, field, 4000); return; }
+      delete SW_RETRY[key+"#"+field];
+      swotRefresh(key, (e && e.message) ? "Not saved: "+e.message+" Your text is still here; edit it to try again." : "Not saved. Check your connection; your text is still here."); }
   }, delay);
 }
+const SW_RETRY = {};
+window.addEventListener("beforeunload", e=>{ const p = S.swotPend || {}; if(Object.values(p).some(x=>x && Object.keys(x).length)){ e.preventDefault(); e.returnValue = ""; } });
 /* Update the saved line, checks, progress, link button and amber sources without redrawing the inputs, so typing is never interrupted. */
 function swotRefresh(key, note){
   const T = swT(key); if(!T) return; const d = swotData(T), e = T.dom, root = $("#swot-"+e); if(!root) return;
@@ -2353,6 +2367,22 @@ document.addEventListener("click", async e=>{
     catch(err){ t.disabled = false; S.swMsg = {key, t: (err && err.message) || "Could not change the status. Try again."}; swotRefresh(key, S.swMsg.t); }
     return; }
 });
+/* Home: SWOT progress for the team (Not started, Draft, Ready for review, Reviewed), and what waits for Paula or Luke. */
+function swotHome(){
+  if(!S.team) return "";
+  const cats = S.cats.filter(c=>c.type!=="list"), prods = cats.flatMap(c=>prodsIn(c.id)).filter(p=>!isLeave(p));
+  const stOf = o => o.swot ? o.swot.status : "none";
+  const cnt = list => { const n = {none:0, draft:0, review:0, reviewed:0}; list.forEach(o=>n[stOf(o)]++); return n; };
+  const nc = cnt(cats), np = cnt(prods);
+  const waiting = cats.filter(c=>stOf(c)==="review").map(c=>({h:"#cat/"+c.id, name:c.name+" (category)", by:c.swot.updatedBy, cv:true, id:c.id}))
+    .concat(prods.filter(p=>stOf(p)==="review").map(p=>({h:"#cat/"+p.cat+"/"+p.id, name:p.name, by:p.swot.updatedBy})));
+  const box = (n, k, cls) => `<div class="qcard ${cls}"><span class="qk">${k}</span><span class="qv">${n.none+n.draft+n.review+n.reviewed?Math.round(n.reviewed/(n.none+n.draft+n.review+n.reviewed)*100):0}%</span><span class="qs">reviewed · ${n.reviewed} reviewed, ${n.review} ready for review, ${n.draft} draft, ${n.none} not started</span></div>`;
+  const rv = !!ROLE().swot_reviewer;
+  return `<section class="hsec" aria-labelledby="swH"><div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px"><h2 id="swH">SWOT progress</h2><span class="small">Team only</span></div>
+    <div class="qcards swq">${box(nc,"Categories","all")}${box(np,"Products","all")}</div>
+    ${waiting.length?`<div class="swwait"><b>${rv?"Waiting for your review":"Waiting for Paula or Luke"} (${waiting.length})</b><ul>${waiting.map(w=>`<li><a href="${esc(w.h)}" ${w.cv?`data-swcv="${esc(w.id)}"`:""}>${esc(w.name)}</a>${w.by?`<span class="small"> sent by ${esc(w.by)}</span>`:""}</li>`).join("")}</ul></div>`:`<p class="small" style="margin:0">Nothing waiting for review.</p>`}</section>`;
+}
+document.addEventListener("click", e=>{ const a = e.target.closest && e.target.closest("[data-swcv]"); if(a){ S.cv = "swot"; } }, true);
 /* Product detail: jump menu to each section (design refresh, 27 Nov 2026). */
 /* On the phone, Competitor prices and History start closed (no forms inside, so nothing typed is lost). */
 const isPhone = () => matchMedia("(max-width:1023px)").matches;
@@ -2630,6 +2660,8 @@ function productData(p){
   row("Who", "Website", "Price", "Note", "Checked", "Link");
   p.online.sites.filter(x=>x.site||num(x.p)!=null).forEach(x=>row("Aspire "+p.name, x.site, num(x.p), x.note||"", x.date||"", safeUrl(x.url)));
   compsOf(p).forEach(cp=>{ const rs=cp.sites.filter(x=>num(x.p)!=null); if(!rs.length) row(cp.name, "", null, "No price online"); rs.forEach(x=>row(cp.name, x.site, num(x.p), x.note||"", x.date||"", safeUrl(x.url))); });
+  if(p.swot){ const T = swT("p:"+p.id), d = swotData(T); R.push([]); row("SWOT", SWOT_ST[d.status], d.updatedBy ? "Saved by "+d.updatedBy : "", d.reviewedBy ? "Reviewed by "+d.reviewedBy : "");
+    SWOT_BOX.forEach(([k,name])=>d.pts[k].filter(x=>x.t.trim()).forEach((x,i)=>row(i?"":name, x.t, x.src||""))); }
   const h=histOf(p); if(h.length){ R.push([]); row("Price change", "Who", "Website", "Old", "New", "Change %"); h.forEach(ch=>row(ch.date, ch.who||"", ch.site||"", num(ch.old), num(ch.new), gapOf(num(ch.new),num(ch.old)))); }
   return R;
 }
