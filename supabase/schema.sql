@@ -1253,3 +1253,9 @@ grant execute on function public.team_logins() to authenticated;
 
 -- 2. Fixed search path (Supabase advisor).
 alter function public.my_email() set search_path = public;
+
+-- ============================================================
+-- SWOT for each product, and later each category (Paula, 29 Nov 2026). Applied as migration swot_per_product.
+-- Tables swot_entries and swot_points, reviewer flag members.swot_reviewer (Paula and Luke), section 'swot' (starts off),
+-- functions my_name, swot_item_ok, save_swot_point, set_swot_status, and my_role now returns swot_reviewer.
+-- Read: team always; visitors only reviewed SWOTs while the section is on. Writes only through the two functions.

@@ -19,7 +19,7 @@
   --accent:var(--dkgreen); --on-accent:var(--on-dark); --hl:var(--green); --link:var(--teal);
   /* Price position: our LIST against the market average. In line = within the band set in settings. */
   --pos-below:var(--teal); --on-below:var(--on-dark); --pos-inline:var(--lime); --on-inline:var(--coal); --pos-above:var(--coal); --on-above:var(--on-dark);
-  --danger:#B3261E; --danger-tint:#FDECEA; --teal-tint:#E3F1F4; --teal-ink:#005A6B; --green-tint:#E3F4EA; --green-ink:#00603F; --green-tint2:#EAF7EA; --warn-tint:#FFF6E0; --warn-line:#F2D38A; --teal-tint2:#EEF7F9; --row-tint:#FAFBFB;
+  --amber-line:#B7791F; --danger:#B3261E; --danger-tint:#FDECEA; --teal-tint:#E3F1F4; --teal-ink:#005A6B; --green-tint:#E3F4EA; --green-ink:#00603F; --green-tint2:#EAF7EA; --warn-tint:#FFF6E0; --warn-line:#F2D38A; --teal-tint2:#EEF7F9; --row-tint:#FAFBFB;
   --r:12px; --shadow:0 1px 3px rgba(57,74,88,.10); --shadow-up:0 8px 24px rgba(57,74,88,.14);
   --side-w:248px; --top-h:60px; --tab-h:64px;
   --display:"Montserrat","Segoe UI",Arial,sans-serif;
@@ -870,6 +870,38 @@ button.qcard:hover{box-shadow:inset 0 0 0 2px var(--teal)}
 .dsec{display:flex;flex-direction:column;gap:12px;scroll-margin-top:130px}
 .dsh{font:700 16px/1.2 var(--display);color:var(--ink);margin:0;padding-bottom:6px;border-bottom:2px solid var(--line2)}
 @media (max-width:1023px){ .dsec{scroll-margin-top:170px} }
+/* SWOT (Paula, 29 Nov 2026): box colours from her brief */
+.swot{display:flex;flex-direction:column;gap:10px}
+.swst{display:inline-flex;align-items:center;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;background:var(--sunk2);color:var(--ink)}
+.swst.st-review{background:var(--lime);color:var(--coal)} .swst.st-reviewed{background:var(--dkgreen);color:var(--on-dark)}
+.swtip{margin:0;font-size:13px;color:var(--ink);background:var(--sunk);border-radius:var(--r);padding:8px 10px}
+.swgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.swb{border:1px solid var(--line);border-radius:var(--r);margin:0;padding:0 0 10px;min-width:0;overflow:hidden;background:var(--surface)}
+.swh{display:flex;flex-direction:column;gap:2px;width:100%;box-sizing:border-box;padding:8px 10px;margin:0 0 8px;color:var(--on-dark);font-size:12px;line-height:1.35;float:left}
+.swh b{font:700 14px/1.2 var(--display)}
+.sw-S .swh{background:var(--dkgreen)} .sw-W .swh{background:var(--coal)} .sw-O .swh{background:var(--teal)} .sw-T .swh{background:var(--graphite)}
+.swline{clear:both;display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:6px;padding:0 10px 6px}
+.swline input,.swline select{min-height:40px;border:1px solid var(--field);border-radius:8px;padding:0 8px;background:var(--surface);color:var(--ink);min-width:0;font-size:13px}
+.swline select.amber{border-color:var(--amber-line);background:var(--warn-tint);color:var(--coal)}
+.swl{margin:0;padding:0 12px 0 30px;clear:both;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink)}
+.swl li .small{display:block}
+.swchk ul{list-style:none;margin:4px 0 8px;padding:0;display:grid;gap:2px;font-size:13px;color:var(--muted)}
+.swchk li span[aria-hidden]{display:inline-block;width:18px;font-weight:700}
+.swchk li.ok{color:var(--ink)} .swchk li.ok span[aria-hidden]{color:var(--dkgreen)}
+@media (max-width:700px){ .swgrid{grid-template-columns:1fr} .swline{grid-template-columns:1fr} }
+/* SWOT layout round 2 (design critique) */
+.dwide{grid-column:1/-1;min-width:0}
+.swline{grid-template-columns:minmax(0,1fr) 190px;align-items:start}
+.swline[hidden]{display:none}
+.swline:has(.swsrc[hidden]){grid-template-columns:minmax(0,1fr)}
+.swline textarea{min-height:44px;border:1px solid var(--field);border-radius:8px;padding:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;line-height:1.35;resize:vertical;min-width:0;width:100%;box-sizing:border-box}
+.swsrc select{width:100%;min-height:44px}
+.swsrc[hidden]{display:none}
+.swprog{display:flex;align-items:center;gap:10px}
+.swbar{display:block;width:140px;height:8px;border-radius:999px;background:var(--line2);overflow:hidden;flex:none}
+.swbar i{display:block;height:100%;background:var(--dkgreen)}
+.swtip b{font-weight:700}
+@media (max-width:700px){ .swline{grid-template-columns:1fr} }
 [hidden]{display:none!important}
 </style>
 </head>
@@ -1518,7 +1550,7 @@ function renderDrawer(r){
     return;
   }
   const d = $("#drawer"), keepScroll = was===p.id ? d.scrollTop : 0;
-  const ae = document.activeElement, kf = was===p.id && ae && d.contains(ae) && ae.closest("[data-prv],[data-wpbf],[data-wpbcm],[data-crp]")
+  const ae = document.activeElement, kf = was===p.id && ae && d.contains(ae) && ae.closest("[data-prv],[data-wpbf],[data-wpbcm],[data-crp],[data-swot]")
     ? { scope: ae.closest("form.prv") ? "form.prv " : "", sel: ae.id ? "#"+ae.id : ae.dataset.prk ? `[data-prc="${ae.dataset.prc}"][data-prk="${ae.dataset.prk}"]` : ae.dataset.prn!=null ? `[data-prn="${ae.dataset.prn}"]` : ae.dataset.crin ? `[data-crin="${CSS.escape(ae.dataset.crin)}"][data-crf="${ae.dataset.crf}"]` : ae.dataset.cradd ? `[data-cradd="${ae.dataset.cradd}"]` : ae.type==="submit" ? "button[type=submit]" : null, a: ae.selectionStart, b: ae.selectionEnd } : null;
   d.innerHTML = detail(p);
   d.scrollTop = keepScroll;
@@ -2130,6 +2162,128 @@ function sizeBox(p, i){
     <div class="sumwrap"><table class="szt"><thead><tr><th scope="col">${typ?"Type":"Size"}</th>${hasCode?`<th scope="col">Code</th>`:""}<th scope="col" class="num">${LL("Our LIST")}</th><th scope="col">Competitors ${typ?"of this type":"at this size"}</th><th scope="col" class="num">Vs market</th></tr></thead><tbody>${body}</tbody></table></div>
     ${sk.cfg.note?`<p class="small" style="margin:0">${esc(sk.cfg.note)}</p>`:""}</div>`;
 }
+/* ---------- SWOT for each product (Paula, 29 Nov 2026) ----------
+   Team fills it in while it is a Draft and it saves as they type. Send for review when all 5 checks are ticked.
+   Only Paula or Luke (members.swot_reviewer) mark it Reviewed; the database enforces every rule.
+   Visitors only see a reviewed SWOT, and only once Paula switches the SWOT section on. */
+const SWOT_BOX = [["S","Strengths","Good things about us. What do we do better than these competitors?"],
+  ["W","Weaknesses","Weak points about us. Where do we fall short or lose sales?"],
+  ["O","Opportunities","Good things in the market we can use, like gaps or new customers."],
+  ["T","Threats","Risks in the market. What could cost us sales or margin?"]];
+const SWOT_SRC = ["Sales data","Customer or showroom feedback","Competitor check","Our view"];
+const SWOT_ST = {none:"Not started", draft:"Draft", review:"Ready for review", reviewed:"Reviewed"};
+const swBlank = () => ({S:[0,1,2].map(()=>({t:"",src:""})), W:[0,1,2].map(()=>({t:"",src:""})), O:[0,1,2].map(()=>({t:"",src:""})), T:[0,1,2].map(()=>({t:"",src:""}))});
+function swotData(p){
+  const b = p.swot, d = {status: b ? b.status : "none", updatedAt: b ? b.updatedAt : "", updatedBy: b ? b.updatedBy : "", reviewedAt: b ? b.reviewedAt : "", reviewedBy: b ? b.reviewedBy : "", pts: swBlank()};
+  if(b) ["S","W","O","T"].forEach(k=>b.pts[k].forEach((x,i)=>{ d.pts[k][i] = {t:x.t, src:x.src}; }));
+  const pend = (S.swotPend||{})[p.id] || {};
+  Object.keys(pend).forEach(key=>{ const [k,i] = key.split("|"); d.pts[k][+i] = Object.assign({}, d.pts[k][+i], pend[key]); });
+  return d;
+}
+function swotChecks(d){
+  const has = k => d.pts[k].some(x=>x.t.trim()), allSrc = ["S","W","O","T"].every(k=>d.pts[k].every(x=>!x.t.trim() || x.src));
+  return [[has("S"),"At least one strength"],[has("W"),"At least one weakness"],[has("O"),"At least one opportunity"],[has("T"),"At least one threat"],[allSrc && ["S","W","O","T"].some(has),"Every point says where it comes from"]];
+}
+const fmtWhen = iso => { if(!iso) return ""; const t = new Date(iso); return isNaN(t) ? "" : t.toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"})+", "+t.toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"}); };
+function swotSaved(d){ return d.updatedAt ? `Saved ${esc(fmtWhen(d.updatedAt))}${d.updatedBy?" by "+esc(d.updatedBy):""}` : (d.status==="none" ? "Not started yet" : ""); }
+function swotChecksHtml(p, d){
+  const c = swotChecks(d), n = c.filter(x=>x[0]).length, rv = !!ROLE().swot_reviewer, st = d.status;
+  const acts = st==="none"||st==="draft"
+      ? `<button type="button" class="btn primary" data-swst="review" data-swp="${esc(p.id)}" ${n<5?"disabled":""}>Send for review</button>${n<5?`<span class="small">Tick all 5 checks to send it.</span>`:""}`
+    : st==="review"
+      ? (rv?`<button type="button" class="btn primary" data-swst="reviewed" data-swp="${esc(p.id)}">Mark as reviewed</button>`:`<span class="small">Waiting for Paula or Luke to review.</span>`)+`<button type="button" class="btn" data-swst="draft" data-swp="${esc(p.id)}">Back to draft</button>`
+      : (rv?`<button type="button" class="btn" data-swst="draft" data-swp="${esc(p.id)}">Reopen to edit</button>`:"");
+  return `<div class="swchk"><p class="small" style="margin:0"><b>${n} of 5 checks done</b></p><ul>${c.map(([ok,t])=>`<li class="${ok?"ok":""}"><span aria-hidden="true">${ok?"✓":"○"}</span>${esc(t)}<span class="sr">${ok?" (done)":" (not done)"}</span></li>`).join("")}</ul><div class="row" style="gap:8px">${acts}</div></div>`;
+}
+function swotProgress(p, d){ const n = swotChecks(d).filter(x=>x[0]).length; return `<div class="swprog" id="swprog-${esc(p.id)}"><span class="swbar" aria-hidden="true"><i style="width:${n*20}%"></i></span><span class="small"><b>${n} of 5 checks done</b>${n===5&&(d.status==="draft"||d.status==="none")?". Ready to send for review.":""}</span></div>`; }
+function swotSee(d){
+  return `<div class="swgrid">${SWOT_BOX.map(([k,name,hint])=>{ const L = d.pts[k].filter(x=>x.t.trim());
+    return `<div class="swb sw-${k}"><div class="swh"><b>${k} ${name}</b><span>${esc(hint.split(". ")[0])}.</span></div><ol class="swl">${L.length?L.map(x=>`<li>${esc(x.t)}${x.src?`<span class="small"> ${esc(x.src)}</span>`:""}</li>`).join(""):`<li class="small" style="list-style:none">No points yet.</li>`}</ol></div>`; }).join("")}</div>`;
+}
+function swotFill(p, d){
+  const w = winLose(p), canSuggest = (w.win.length && d.pts.S.some(x=>!x.t.trim())) || (w.lose.length && d.pts.W.some(x=>!x.t.trim()));
+  return `<p class="swtip"><b>Strengths and weaknesses</b> are about us. <b>Opportunities and threats</b> are about the market. One point per line, and pick where it comes from. Be specific: not "good price" but "cheaper than the ILS product at the same size".</p>
+  ${canSuggest?`<div class="row" style="gap:8px"><button type="button" class="btn" data-swsug="${esc(p.id)}">Start from Where we win and Where they win</button><span class="small">Fills empty strength and weakness lines. You can change them.</span></div>`:""}
+  <div class="swgrid">${SWOT_BOX.map(([k,name,hint])=>`<fieldset class="swb sw-${k}"><legend class="swh"><b>${k} ${name}</b><span>${esc(hint)}</span></legend>${d.pts[k].map((x,i)=>{ const id=`sw-${p.id}-${k}-${i}`;
+      const show = i===0 || x.t.trim() || d.pts[k][i-1].t.trim();
+      return `<div class="swline" data-swline="${k}|${i}" ${show?"":"hidden"}><label class="sr" for="${id}-t">${name} ${i+1}</label><textarea id="${id}-t" rows="2" data-swot="${k}|${i}" data-swf="t" data-swp="${esc(p.id)}" maxlength="400" placeholder="${i===0?"Type a point":"Another point (optional)"}">${esc(x.t)}</textarea>
+      <span class="swsrc" ${x.t.trim()||x.src?"":"hidden"}><label class="sr" for="${id}-s">Where ${name.toLowerCase()} ${i+1} comes from</label><select id="${id}-s" data-swot="${k}|${i}" data-swf="s" data-swp="${esc(p.id)}" class="${x.t.trim()&&!x.src?"amber":""}"><option value="">${x.t.trim()&&!x.src?"Pick a source":"Source"}</option>${SWOT_SRC.map(o=>`<option ${x.src===o?"selected":""}>${o}</option>`).join("")}</select></span></div>`; }).join("")}</fieldset>`).join("")}</div>`;
+}
+function swotBox(p){
+  if(!vis("swot") || isLeave(p)) return "";
+  const d = swotData(p);
+  if(!S.team && d.status!=="reviewed") return "";
+  const st = d.status, canFill = S.team && (st==="none" || st==="draft");
+  S.swotTab = S.swotTab || {};
+  const tab = canFill ? (S.swotTab[p.id] || "fill") : "see";
+  const tabs = S.team ? `<div class="vtabs" role="group" aria-label="SWOT view">${canFill?`<button type="button" class="vtab" data-swtab="fill" data-swp="${esc(p.id)}" aria-pressed="${tab==="fill"}">Fill in</button>`:""}<button type="button" class="vtab" data-swtab="see" data-swp="${esc(p.id)}" aria-pressed="${tab==="see"}">See SWOT</button></div>` : "";
+  const msg = S.swMsg && S.swMsg.pid===p.id ? esc(S.swMsg.t) : "";
+  return `<div class="szbox swot" id="swot-${esc(p.id)}">
+    <div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">SWOT${teamTag("swot")}</h3><span class="row" style="gap:8px"><span class="swst st-${st}">${SWOT_ST[st]}</span><button type="button" class="linkbtn" data-swcopy="${esc(p.id)}">Copy summary</button></span></div>
+    <p class="small" style="margin:0" id="swsv-${esc(p.id)}">${swotSaved(d)}${st==="reviewed"&&d.reviewedBy?` · Reviewed by ${esc(d.reviewedBy)}`:""}</p>
+    ${S.team ? swotProgress(p, d) : ""}
+    ${tabs}
+    ${tab==="fill" ? swotFill(p, d) : swotSee(d)}
+    ${S.team ? `<div id="swchk-${esc(p.id)}">${swotChecksHtml(p, d)}</div>` : ""}
+    <span class="small" id="swmsg-${esc(p.id)}" aria-live="polite">${msg}</span></div>`;
+}
+function swotSummary(p){
+  const d = swotData(p), c = catOf(p.cat);
+  return [`SWOT: ${p.name}${c?", "+c.name:""}. Status: ${SWOT_ST[d.status]}.`].concat(SWOT_BOX.map(([k,name])=>{ const L=d.pts[k].filter(x=>x.t.trim()); return `${name}:${L.length?"\n"+L.map((x,i)=>`${i+1}. ${x.t}${x.src?" ("+x.src+")":""}`).join("\n"):" none yet"}`; })).join("\n\n");
+}
+const SW_T = {};
+function swotQueue(pid, key, delay){
+  clearTimeout(SW_T[pid+"#"+key]);
+  SW_T[pid+"#"+key] = setTimeout(async ()=>{
+    delete SW_T[pid+"#"+key];
+    const p = S.prods.get(pid), pend = (S.swotPend||{})[pid]; if(!p || !pend || !pend[key]) return;
+    const [k,i] = key.split("|"), v = pend[key], d = swotData(p), cur = d.pts[k][+i];
+    const m = $("#swmsg-"+CSS.escape(pid)); if(m) m.textContent = "Saving…";
+    try{
+      const t = await CPB.swotSave("product", pid, k, +i+1, cur.t, cur.src);
+      if(!p.swot) p.swot = {status:"draft", updatedAt:"", updatedBy:"", reviewedAt:"", reviewedBy:"", pts:swBlank()};
+      if(pend[key]===v){ p.swot.pts[k][+i] = {t:cur.t, src:cur.src}; delete pend[key]; }
+      p.swot.updatedAt = t || new Date().toISOString(); p.swot.updatedBy = ROLE().name || "";
+      if(p.swot.status==="none") p.swot.status = "draft";
+      swotRefresh(pid, "Saved.");
+    }catch(e){ swotRefresh(pid, (e && e.message) ? "Not saved: "+e.message : "Not saved. Check your connection and try again."); }
+  }, delay);
+}
+/* Update the saved line, checks and amber sources without redrawing the inputs, so typing is never interrupted. */
+function swotRefresh(pid, note){
+  const p = S.prods.get(pid); if(!p) return; const d = swotData(p), e = CSS.escape(pid);
+  const sv = $("#swsv-"+e); if(sv) sv.innerHTML = swotSaved(d);
+  const ck = $("#swchk-"+e); if(ck) ck.innerHTML = swotChecksHtml(p, d);
+  document.querySelectorAll(`#swot-${e} select[data-swot]`).forEach(sel=>{ const [k,i] = sel.dataset.swot.split("|"), x = d.pts[k][+i]; const miss = !!(x.t.trim() && !x.src); sel.classList.toggle("amber", miss); if(sel.options[0]) sel.options[0].textContent = miss ? "Pick a source" : "Source"; const w = sel.closest(".swsrc"); if(w) w.hidden = !(x.t.trim() || x.src); });
+  document.querySelectorAll(`#swot-${e} [data-swline]`).forEach(row=>{ const [k,i] = row.dataset.swline.split("|"), n = +i, x = d.pts[k][n]; row.hidden = !(n===0 || x.t.trim() || d.pts[k][n-1].t.trim()); });
+  const pg = $("#swprog-"+e); if(pg) pg.outerHTML = swotProgress(p, d);
+  const st = $(`#swot-${e} .swst`); if(st){ st.className = "swst st-"+d.status; st.textContent = SWOT_ST[d.status]; }
+  const m = $("#swmsg-"+e); if(m && note) m.textContent = note;
+}
+function swotEdit(el){
+  const pid = el.dataset.swp, key = el.dataset.swot; S.swotPend = S.swotPend || {}; S.swotPend[pid] = S.swotPend[pid] || {};
+  const p = S.prods.get(pid), cur = swotData(p).pts[key.split("|")[0]][+key.split("|")[1]];
+  S.swotPend[pid][key] = Object.assign({}, cur, el.dataset.swf==="t" ? {t: el.value} : {src: el.value});
+  swotRefresh(pid);
+  swotQueue(pid, key, el.dataset.swf==="t" ? 700 : 0);
+}
+document.addEventListener("input", e=>{ const el = e.target.closest && e.target.closest("textarea[data-swot]"); if(el) swotEdit(el); });
+document.addEventListener("change", e=>{ const el = e.target.closest && e.target.closest("select[data-swot]"); if(el) swotEdit(el); });
+document.addEventListener("click", async e=>{
+  const t = e.target.closest && e.target.closest("[data-swtab],[data-swst],[data-swcopy],[data-swsug]"); if(!t) return;
+  const pid = t.dataset.swp || t.dataset.swcopy || t.dataset.swsug, p = S.prods.get(pid); if(!p) return;
+  if(t.dataset.swtab){ S.swotTab = S.swotTab || {}; S.swotTab[pid] = t.dataset.swtab; render(); focusAfter(`[data-swtab="${t.dataset.swtab}"][data-swp="${CSS.escape(pid)}"]`); return; }
+  if(t.dataset.swcopy){ const txt = swotSummary(p); try{ await navigator.clipboard.writeText(txt); S.swMsg = {pid, t:"Summary copied."}; }catch(_){ S.swMsg = {pid, t:"Could not copy. Select the text in See SWOT instead."}; } swotRefresh(pid, S.swMsg.t); return; }
+  if(t.dataset.swsug){ const w = winLose(p), d = swotData(p); S.swotPend = S.swotPend || {}; S.swotPend[pid] = S.swotPend[pid] || {};
+    [["S", w.win],["W", w.lose]].forEach(([k, items])=>{ let j = 0; d.pts[k].forEach((x,i)=>{ if(x.t.trim() || j>=items.length) return; const it = items[j++];
+      S.swotPend[pid][k+"|"+i] = {t: `${it.r.title}: against ${it.who.join(", ")}`, src:"Competitor check"}; swotQueue(pid, k+"|"+i, 50*(i+1)); }); });
+    render(); return; }
+  if(t.dataset.swst){ t.disabled = true; S.swMsg = {pid, t:"One moment…"}; swotRefresh(pid, S.swMsg.t);
+    const pend = (S.swotPend||{})[pid]; if(pend && Object.keys(pend).length){ S.swMsg = {pid, t:"Still saving your last change. Try again in a moment."}; t.disabled = false; swotRefresh(pid, S.swMsg.t); return; }
+    try{ await CPB.swotStatus("product", pid, t.dataset.swst); S.swMsg = {pid, t: t.dataset.swst==="review" ? "Sent for review. Paula or Luke will check it." : t.dataset.swst==="reviewed" ? "Marked as reviewed." : "Back to draft. You can edit it again."}; if(p.swot) p.swot.status = t.dataset.swst; S.swotTab = S.swotTab || {}; S.swotTab[pid] = t.dataset.swst==="draft" ? "fill" : "see"; render(); }
+    catch(err){ t.disabled = false; S.swMsg = {pid, t: (err && err.message) || "Could not change the status. Try again."}; swotRefresh(pid, S.swMsg.t); }
+    return; }
+});
 /* Product detail: jump menu to each section (design refresh, 27 Nov 2026). */
 /* On the phone, Competitor prices and History start closed (no forms inside, so nothing typed is lost). */
 const isPhone = () => matchMedia("(max-width:1023px)").matches;
@@ -2138,7 +2292,7 @@ function foldWrap(id, label, html){ if(!html || !html.trim()) return ""; S.fold 
 const secWrap = (id, html) => html && html.trim() ? `<div id="${id}" class="dsec">${html}</div>` : "";
 function jumpNav(p){
   const lv = isLeave(p), has = f => { try{ const h=f(); return !!(h && h.trim()); }catch(_){ return false; } };
-  const items = [["sec-prices","Price",true],["sec-overview","Overview",true],["sec-comps","Competitors",vis("competitor_prices")],["sec-why","Why people buy",!lv && has(()=>wpbBox(p))],["sec-review","Review",!lv && has(()=>crBox(p))],["sec-internal","Internal",has(()=>internalBox(p))],["sec-history","History",!lv && has(()=>histBox(p))]].filter(x=>x[2]);
+  const items = [["sec-prices","Price",true],["sec-overview","Overview",true],["sec-comps","Competitors",vis("competitor_prices")],["sec-why","Why people buy",!lv && has(()=>wpbBox(p))],["sec-swot","SWOT",has(()=>swotBox(p))],["sec-review","Review",!lv && has(()=>crBox(p))],["sec-internal","Internal",has(()=>internalBox(p))],["sec-history","History",!lv && has(()=>histBox(p))]].filter(x=>x[2]);
   return items.length>1 ? `<nav class="jump" aria-label="Sections of this product">${items.map(([id,l])=>`<button type="button" class="jbtn" data-jump="${id}">${l}</button>`).join("")}</nav>` : "";
 }
 function detail(p){
@@ -2207,7 +2361,7 @@ function detail(p){
     ${secWrap("sec-why", isLeave(p) ? "" : wpbBox(p))}
     ${secWrap("sec-review", isLeave(p) ? "" : crBox(p))}
     ${foldWrap("sec-history", "History", isLeave(p) ? "" : histBox(p))}
-  </div></div>`;
+  </div>${(()=>{ const h = swotBox(p); return h ? `<div class="dwide">${secWrap("sec-swot", h)}</div>` : ""; })()}</div>`;
 }
 
 /* ---------- price table ---------- */

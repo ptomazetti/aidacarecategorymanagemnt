@@ -40,7 +40,7 @@
     "product_selling_points","product_flyers","product_competitors","competitor_prices","retailers","retailer_store_states","settings",
     "why_people_buy","why_people_buy_comparison","open_checks","why_people_buy_progress","competitor_price_history"];
   const TEAM = ["data_uploads","sales_by_sku","gp_item_prices","gp_price_levels","average_sell_prices","competitor_reviews","product_review_status","suggestions","product_costs","product_sales","product_internal","online_prices","product_reviews","product_review_competitors",
-    "category_reviews","retailer_sales_info","retailer_codes","retailer_net_prices","price_changes"];
+    "category_reviews","retailer_sales_info","retailer_codes","retailer_net_prices","price_changes","swot_entries","swot_points"];
   const KEYS = {
     sections:["sort_order"], data_uploads:["upload_id"], sales_by_sku:["row_id"], gp_item_prices:["row_id"], gp_price_levels:["row_id"], average_sell_prices:["row_id"], competitor_price_history:["product_id","history_id"], competitor_reviews:["product_id","competitor_no","site_no"], product_review_status:["product_id"], suggestions:["suggestion_id"],
     managers:["manager_id"], manager_categories_to_add:["manager_id","sort_order"], category_groups:["group_id"], categories:["category_id"],
@@ -53,7 +53,8 @@
     open_checks:["product_id","check_id"], why_people_buy_progress:["product_id"],
     product_costs:["product_id"], product_sales:["product_id"], product_internal:["product_id"], online_prices:["product_id","site_no"],
     product_reviews:["product_id"], product_review_competitors:["product_id","sort_order"], category_reviews:["category_id"],
-    retailer_sales_info:["info_id"], retailer_codes:["website","sort_order"], retailer_net_prices:["website","product_id"], price_changes:["change_id"]
+    retailer_sales_info:["info_id"], retailer_codes:["website","sort_order"], retailer_net_prices:["website","product_id"], price_changes:["change_id"],
+    swot_entries:["scope","item_id"], swot_points:["scope","item_id","box","line_no"]
   };
   const PAGE = 1000;
   async function fetchAll(t){
@@ -82,7 +83,8 @@
   const SECTION_OF = {product_selling_points:"why_buy", why_people_buy:"why_buy", why_people_buy_comparison:"why_buy", open_checks:"why_buy",
     why_people_buy_progress:"why_buy", product_competitors:"competitor_prices", competitor_prices:"competitor_prices", competitor_price_history:"competitor_prices", product_flyers:"flyers",
     online_prices:"online_prices", product_internal:"decisions", price_changes:"price_changes", product_reviews:"review",
-    product_review_competitors:"review", category_reviews:"review", competitor_reviews:"review", product_review_status:"review", suggestions:"review"};
+    product_review_competitors:"review", category_reviews:"review", competitor_reviews:"review", product_review_status:"review", suggestions:"review",
+    swot_entries:"swot", swot_points:"swot"};
   async function loadAll(){
     const secRows = await fetchAll("sections");
     const on = new Set(secRows.filter(x => x.visible_to_sales).map(x => x.section_id));
@@ -103,6 +105,11 @@
     /* Step 3 competitor review: answers per competitor line, stage status, and suggestions waiting for Paula. */
     const ph = group(T.competitor_price_history, "product_id");
     const crL = group(T.competitor_reviews, "product_id"), crS = new Map(T.product_review_status.map(r => [r.product_id, r])), crG = group(T.suggestions, "product_id");
+    const swE = new Map((T.swot_entries||[]).map(x => [x.scope+"|"+x.item_id, x])), swP = group((T.swot_points||[]).map(x => Object.assign({k:x.scope+"|"+x.item_id}, x)), "k");
+    const swotOf = (scope, item) => { const k = scope+"|"+item, e = swE.get(k), pts = swP.get(k) || []; if(!e && !pts.length) return null;
+      const box = b => [1,2,3].map(n => { const r = pts.find(x => x.box===b && Number(x.line_no)===n); return {t: r ? s(r.point) : "", src: r ? s(r.source) : ""}; });
+      return {status: e ? s(e.status) : "draft", updatedAt: e ? s(e.updated_at) : "", updatedBy: e ? s(e.updated_by) : "", reviewedAt: e ? s(e.reviewed_at) : "", reviewedBy: e ? s(e.reviewed_by) : "",
+        pts: {S: box("S"), W: box("W"), O: box("O"), T: box("T")}}; };
     const wpbR = group(T.why_people_buy, "product_id"), wpbC = group(T.why_people_buy_comparison, "reason_id"),
       wpbK = group(T.open_checks, "product_id"), wpbP = new Map(T.why_people_buy_progress.map(r => [r.product_id, r]));
     const one = (t, k) => new Map(T[t].map(r => [r[k], r]));
@@ -154,6 +161,8 @@
             result:s(c.result), note:s(c.note), ourUrl:s(c.our_source_url), ourType:s(c.our_source_type), url:s(c.source_url), type:s(c.source_type), date:day(c.date_checked)}))})),
         checks:(wpbK.get(id)||[]).map(x => ({id:x.check_id, issue:s(x.issue), urls:s(x.source_urls).split(/\s+/).filter(Boolean), resolved:!!x.resolved, comment:s(x.comment), date:day(x.date_added)})),
         progress:wpbP.has(id) ? s(wpbP.get(id).status) : "", skipWhy:wpbP.has(id) ? s(wpbP.get(id).reason_if_skipped) : ""};
+      /* SWOT for this product (draft, review or reviewed). Visitors only receive reviewed ones. */
+      p.swot = swotOf("product", id);
       /* Step 6: every weekly check by state, oldest first. Never overwritten. */
       p.stateHist = (ph.get(id)||[]).map(x => ({date:day(x.check_date), no:x.competitor_no, comp:s(x.competitor_product), site:s(x.website), url:s(x.url), state:s(x.state),
         postcode:s(x.postcode), price:n(x.product_price), freight:n(x.freight), delivered:n(x.delivered_price), found:x.found!==false, note:s(x.note)}));
@@ -311,6 +320,19 @@
     later();
   }
 
+  /* SWOT: the team saves lines while the SWOT is a draft; the database checks status and reviewers. No reload while typing. */
+  async function swotSave(scope, item, box, line, point, source){
+    if(!team) throw mkErr("invalid_argument", "Sign in with a team email to edit a SWOT.");
+    const r = await sb.rpc("save_swot_point", {p_scope: scope, p_item: item, p_box: box, p_line: line, p_point: point || null, p_source: source || null});
+    if(r.error){ const denied = r.error.code === "42501" || /not a draft|sign in/i.test(r.error.message || ""); throw mkErr(denied ? "invalid_argument" : "unavailable", r.error.message); }
+    return r.data;
+  }
+  async function swotStatus(scope, item, status){
+    if(!team) throw mkErr("invalid_argument", "Sign in with a team email.");
+    const r = await sb.rpc("set_swot_status", {p_scope: scope, p_item: item, p_status: status});
+    if(r.error) throw mkErr("invalid_argument", r.error.message);
+    later(); return r.data;
+  }
   /* Only Paula (admin) switches sections on or off for sales (save_sections checks the login). */
   async function saveSections(items){
     if(!team || !admin) throw mkErr("invalid_argument", "Only Paula can change what sales see.");
@@ -451,6 +473,8 @@
     openSignIn: () => openAuth("signin"),
     wpbSave,
     wpbSaveReason,
+    swotSave,
+    swotStatus,
     saveSections,
     review,
     role: () => Object.assign({team:false}, role, {team, admin}),
