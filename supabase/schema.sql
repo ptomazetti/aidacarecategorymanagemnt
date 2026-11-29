@@ -1,4 +1,4 @@
--- Category Pricing Board: database setup (Supabase, Postgres).
+-- Aidacare Category Management: database setup (Supabase, Postgres).
 -- Plain tables with clear column names, so the data can move later to SharePoint or SQL Server.
 -- Every table exports to CSV as it is (Supabase Table Editor > Export, or any SQL client).
 --

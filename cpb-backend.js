@@ -1,4 +1,4 @@
-/* Category Pricing Board: data and sign-in through Supabase.
+/* Aidacare Category Management: data and sign-in through Supabase.
    The data sits in plain tables (see supabase/schema.sql). This file reads the tables, builds the product and
    category records the board works with, and saves changes back with save_product, save_category and save_settings.
    Two access levels on the same pages (David Owen's step 2, Paula 27 Nov 2026).

@@ -1,4 +1,6 @@
-# Aidacare Category Pricing Board
+# Aidacare Category Management
+
+Direction (Paula, 29 Nov 2026): this started as a pricing board and is now the category management platform, the "bible" for every product. The team analyses each product here. Each product page holds everything about it, in sections: Price and position, Overview, Competitors, Why people buy (with Where we win / Where they win), Review, Internal (team only), History. Planned next, in this order: SWOT for each category and for each product (Paula and Luke review; once reviewed it is visible to everyone), then Actions and projects kept in the platform (not Wrike) and created from decisions and the SWOT, then Documents (ARTG, warranty, manuals, spec sheets). Internal data waits for the Cadence and GP reports.
 
 Repo ptomazetti/aidacarecategorymanagemnt. Front end on GitHub Pages, database in Supabase.
 
@@ -11,7 +13,7 @@ Follow these rules in every session.
 ## Design
 
 - Do not change the layout, colours or menus unless Paula asks. Add new things inside the current design.
-- Design refresh (Paula, 27 to 29 Nov 2026, direction A "Aidacare white"): computer has a left side menu, phone and tablet have a fixed header with page title, back arrow and a search magnifier, plus a bottom tab bar (Home, Categories, Summary, Report, Discontinued). Colours only from the Aidacare Brand Guide 2025, all as CSS variables on :root; no hard-coded hex in components. Price position: Below Teal, In line Lime, Above Coal, always with an arrow and a word. Montserrat for titles, product names and prices with tabular numbers. Prices on screen in whole dollars; exports keep cents. Report follows the QBR layout. Exports are branded .xlsx (Montserrat title, teal tag, Aptos body, Aspire logo, confidential footer). Approved Aspire logo: img/aspire-logo-primary.png. Text must pass WCAG AA (checked with axe).
+- Design refresh (Paula, 27 to 29 Nov 2026, direction A "Aidacare white"): computer has a left side menu, phone and tablet have a fixed header with page title, back arrow and a search magnifier, plus a bottom tab bar (Home, Categories, Summary, Report, Discontinued). Colours only from the Aidacare Brand Guide 2025, all as CSS variables on :root; no hard-coded hex in components. Price position: Below Teal, In line Lime, Above Coal, always with an arrow and a word. Montserrat for titles, product names and prices with tabular numbers. Prices on screen in whole dollars; exports keep cents. Report follows the QBR layout. Exports are branded .xlsx (Montserrat title, teal tag, Aptos body, Aspire logo, confidential footer). Site and export logo: the Aidacare logo supplied by Paula on 29 Nov 2026, img/aidacare-logo.png (keep proportions, at least 100 px wide). The approved Aspire logo stays in img/aspire-logo-primary.png for Aspire product material. Text must pass WCAG AA (checked with axe).
 - The main view shows current products only. Discontinued products go on the Discontinued tab.
 - Organise by category manager, then category, then product.
 
