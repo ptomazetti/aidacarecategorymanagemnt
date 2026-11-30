@@ -1619,3 +1619,50 @@ begin
 end $$;
 revoke all on function public.save_swot_competitor(text, text, int, text, text) from public, anon;
 grant execute on function public.save_swot_competitor(text, text, int, text, text) to authenticated;
+
+-- ---------- Pricing by state (Paula, 30 Nov 2026) ----------
+-- The weekly search looks for the top websites in NSW, VIC and QLD. A website that is not on the board yet comes in as an
+-- "Add website" suggestion for that competitor product; it counts only after Paula approves it, which adds the website to
+-- that competitor product. Applied as migration suggestions_add_website.
+alter table public.suggestions drop constraint if exists suggestions_kind_check;
+alter table public.suggestions add constraint suggestions_kind_check
+  check (kind in ('Fix competitor','Fix website','Add competitor','Add website'));
+
+create or replace function public.decide_suggestion(d jsonb)
+returns void language plpgsql security definer set search_path = public as $$
+declare s suggestions; nm text := nullif(trim(d->>'name'),''); ws text := nullif(trim(d->>'website'),''); u text := nullif(trim(d->>'url'),''); nxt int;
+begin
+  if not public.is_admin() then raise exception 'Only Paula approves suggestions.' using errcode = '42501'; end if;
+  select * into s from suggestions where suggestion_id = (d->>'id')::bigint for update;
+  if not found then raise exception 'Unknown suggestion'; end if;
+  if s.status <> 'Pending' then raise exception 'This suggestion was already decided.'; end if;
+  if coalesce((d->>'approve')::boolean, false) then
+    if s.kind = 'Fix competitor' then
+      if nm is null then raise exception 'Give the competitor product name.'; end if;
+      update product_competitors set competitor_name = nm where product_id = s.product_id and competitor_no = s.competitor_no;
+    elsif s.kind = 'Fix website' then
+      update competitor_prices set website = coalesce(ws, website), url = coalesce(u, url),
+        note = concat_ws('. ', nullif(note,''), 'Website changed on review ' || to_char(current_date, 'DD Mon YYYY') || ', check the price')
+      where product_id = s.product_id and competitor_no = s.competitor_no and site_no = s.site_no;
+    elsif s.kind = 'Add website' then
+      if s.competitor_no is null then raise exception 'This suggestion has no competitor product.'; end if;
+      if coalesce(ws, s.suggested_website) is null then raise exception 'Give the website name.'; end if;
+      select coalesce(max(site_no), 0) + 1 into nxt from competitor_prices where product_id = s.product_id and competitor_no = s.competitor_no;
+      insert into competitor_prices(product_id, competitor_no, site_no, website, url, note)
+      values (s.product_id, s.competitor_no, nxt, coalesce(ws, s.suggested_website), coalesce(u, s.suggested_url), 'Added from the state price search, price to check');
+    else
+      if nm is null then raise exception 'Give the competitor product name.'; end if;
+      select coalesce(max(competitor_no), 0) + 1 into nxt from product_competitors where product_id = s.product_id;
+      insert into product_competitors(product_id, competitor_no, competitor_name) values (s.product_id, nxt, nm);
+      if ws is not null or u is not null then
+        insert into competitor_prices(product_id, competitor_no, site_no, website, url, note)
+        values (s.product_id, nxt, 1, coalesce(ws, ''), u, 'Added on review, price to check');
+      end if;
+    end if;
+  end if;
+  update suggestions set status = case when coalesce((d->>'approve')::boolean, false) then 'Approved' else 'Rejected' end,
+    decided_by = public.my_email(), decided_at = now(), decision_note = nullif(trim(d->>'note'),'')
+  where suggestion_id = s.suggestion_id;
+end $$;
+revoke all on function public.decide_suggestion(jsonb) from public, anon;
+grant execute on function public.decide_suggestion(jsonb) to authenticated;
