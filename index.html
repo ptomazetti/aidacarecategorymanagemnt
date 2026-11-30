@@ -961,6 +961,7 @@ button.qcard:hover{box-shadow:inset 0 0 0 2px var(--teal)}
 @media (max-width:700px){ .actr{flex-direction:column} .actf{grid-template-columns:1fr} .actg{grid-template-columns:1fr} .at-4{grid-column:auto} }
 /* phone: category view tabs wrap instead of pushing the page sideways */
 @media (max-width:700px){ .vtabs{flex-wrap:wrap} }
+.csheet a.csgbb{gap:10px} .csheet a.csgbb svg{width:20px;height:20px;flex:none}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -1144,7 +1145,8 @@ function suggest(p){
   if((ch!=null && ch<=-L.u) || Math.abs(i.gap)>=L.g) return {k:"investigate", why:f};
   return {k:"none", why:f};
 }
-function actionOf(p){ const a=p.action; if(a && a.pick && ACTS.some(x=>x[0]===a.pick)) return {k:a.pick, why:a.note||"", mine:true, date:a.date||""}; return Object.assign({mine:false}, suggest(p)); }
+/* Flags and decisions ("decisions" section) stay hidden from visitors unless Paula switches the section on (Paula, 30 Nov 2026). */
+function actionOf(p){ if(!vis("decisions")) return {k:"none", why:"", mine:false}; const a=p.action; if(a && a.pick && ACTS.some(x=>x[0]===a.pick)) return {k:a.pick, why:a.note||"", mine:true, date:a.date||""}; return Object.assign({mine:false}, suggest(p)); }
 /* Investigate is green when our LIST is above the market and red when it is below. */
 function actPill(k, p){ const m=actMeta(k); const st = k==="investigate" && p ? info(p).st : "", hi = st==="above", lo = st==="below";
   return `<span class="act a-${m[0]}${hi?" inv-hi":lo?" inv-lo":""}"${hi||lo?` title="${hi?"Our LIST is above the market":"Our LIST is below the market"}"`:""}>${hi?"▲ ":lo?"▼ ":""}${m[1]}${hi||lo?`<span class="sr">, our LIST is ${hi?"above":"below"} the market</span>`:""}</span>`; }
@@ -1295,7 +1297,7 @@ const pageStack = [];
 function pageKey(r){ return r.v==="detail" ? "detail/"+r.dpid : r.v==="cat" ? "cat/"+r.cat : r.v==="grp" ? "grp/"+r.grp : r.v==="mgr" ? "mgr/"+r.mgr : r.v; }
 function trackPage(r){ const k=pageKey(r); if(pageStack[pageStack.length-1]===k) return; if(pageStack[pageStack.length-2]===k) pageStack.pop(); else pageStack.push(k); }
 function backTarget(){ if(pageStack.length>1) return pageStack[pageStack.length-2]; const k=pageStack[0]||"", g=k.startsWith("cat/")?grpOfCat(k.slice(4)):null; return g ? "grp/"+g.id : "home"; }
-function backBtn(){ const t=backTarget(), c=t.startsWith("cat/")?catOf(t.slice(4)):null, g=t.startsWith("grp/")?grpOf(t.slice(4)):null; const lbl = t.startsWith("detail/")?"Price detail":t==="coverage"?"Coverage":g?g.name:t==="home"?"Home":t==="table"?"Summary":t==="report"?"Report":t==="summary"?"Decisions":t==="slots"?"GBB":t==="discontinued"?"Discontinued":t.startsWith("mgr/")&&mgrOf(t.slice(4))?mgrOf(t.slice(4)).name:(c?c.name:"Back"); return `<button type="button" class="back" data-back="1"><span aria-hidden="true">←</span> Back to ${esc(lbl)}</button>`; }
+function backBtn(){ const t=backTarget(), c=t.startsWith("cat/")?catOf(t.slice(4)):null, g=t.startsWith("grp/")?grpOf(t.slice(4)):null; const lbl = t.startsWith("detail/")?"Price detail":t==="coverage"?"Coverage":g?g.name:t==="home"?"Home":t==="table"?"Summary":t==="report"?"Report":t==="summary"?"Decisions":t==="slots"?"Good, Better, Best":t==="discontinued"?"Discontinued":t.startsWith("mgr/")&&mgrOf(t.slice(4))?mgrOf(t.slice(4)).name:(c?c.name:"Back"); return `<button type="button" class="back" data-back="1"><span aria-hidden="true">←</span> Back to ${esc(lbl)}</button>`; }
 function pLink(view, p){ return view==="cat" ? `#cat/${esc(p.cat)}/${esc(p.id)}` : `#${view}/p/${esc(p.id)}`; }
 
 /* ---------- render ---------- */
@@ -1306,6 +1308,7 @@ const ICON = {
   table:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   report:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/>',
   discontinued:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/>',
+  slots:'<rect x="3" y="14" width="5" height="7" rx="1"/><rect x="9.5" y="9" width="5" height="12" rx="1"/><rect x="16" y="3" width="5" height="18" rx="1"/>',
   down:'<path d="M12 5v14M6 13l6 6 6-6"/>', up:'<path d="M12 19V5M6 11l6-6 6 6"/>', eq:'<path d="M5 9h14M5 15h14"/>'
 };
 const ico = (k, w) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="${w||2}" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
@@ -1315,7 +1318,7 @@ function pageTitle(r){
   if(r.v==="cat"){ const c=catOf(r.cat); return c?c.name:"Categories"; }
   if(r.v==="grp"){ const g=grpOf(r.grp); return g?g.name:"Categories"; }
   if(r.v==="mgr"){ const m=mgrOf(r.mgr); return m?m.name:"Categories"; }
-  return {home:"Home", table:"Summary", report:"Report", summary:"Decisions", slots:"GBB", discontinued:"Discontinued", detail:"Price detail", coverage:"Coverage"}[r.v] || "Category Management";
+  return {home:"Home", table:"Summary", report:"Report", summary:"Decisions", slots:"Good, Better, Best", discontinued:"Discontinued", detail:"Price detail", coverage:"Coverage"}[r.v] || "Category Management";
 }
 function catPanel(r){
   return MGRS.map(m=>{ const es = mgrEntries(m.id).filter(e=>e.g || e.c.type!=="list" || prodsIn(e.c.id).length);
@@ -1329,13 +1332,14 @@ function renderNav(r){
   const inCats = ["mgr","cat","grp"].includes(r.v);
   const cats = `<div class="navdd${S.ddOpen?" open":""}"><button type="button" class="navddb" data-navdd="1" aria-expanded="${!!S.ddOpen}" aria-controls="navddp" ${inCats?'aria-current="page"':""}>${ico("cats")}<span>Categories</span> <span class="car" aria-hidden="true">${S.ddOpen?"▴":"▾"}</span></button><div class="navddp" id="navddp" ${S.ddOpen?"":"hidden"}>${catPanel(r)}</div></div>`;
   const inAcct = !!(window.CPB && CPB.signedIn());
-  $("#nav").innerHTML = link(["home","Home",r.v==="home"]) + cats + [["table","Summary",r.v==="table"],["report","Report",r.v==="report"],["discontinued","Discontinued",r.v==="discontinued"]].map(link).join("")
+  /* Good, Better, Best shortcut under Categories (Paula, 30 Nov 2026). */
+  $("#nav").innerHTML = link(["home","Home",r.v==="home"]) + cats + [["slots","Good, Better, Best",r.v==="slots"],["table","Summary",r.v==="table"],["report","Report",r.v==="report"],["discontinued","Discontinued",r.v==="discontinued"]].map(link).join("")
     + `<button type="button" class="navacct" data-acct="${inAcct?"out":"in"}">${inAcct?"Sign out":"Category team login"}</button>`;
   /* Phone and tablet: bottom tab bar with the same sections; Categories opens a sheet. */
   $("#tabbar").innerHTML = NAV_TABS.map(([k,l])=> k==="cats"
     ? `<button type="button" data-tabcats="1" aria-expanded="${!!S.csOpen}" aria-controls="csheet" ${inCats&&!S.csOpen?'aria-current="page"':""}>${ico("cats")}<span>${l}</span></button>`
     : `<a href="#${k}" ${r.v===k&&!S.csOpen?'aria-current="page"':""}>${ico(k)}<span>${l}</span></a>`).join("");
-  $("#csheet").innerHTML = `<div class="csh"><h2>Categories</h2><button type="button" class="xbtn" data-csx="1" aria-label="Close categories">×</button></div>${catPanel(r)}`;
+  $("#csheet").innerHTML = `<div class="csh"><h2>Categories</h2><button type="button" class="xbtn" data-csx="1" aria-label="Close categories">×</button></div><div class="ddg"><a class="ddm csgbb" href="#slots" ${r.v==="slots"?'aria-current="page"':""}>${ico("slots")}<span>Good, Better, Best</span></a></div>${catPanel(r)}`;
   $("#csheet").hidden = !S.csOpen; $("#csbg").hidden = !S.csOpen;
   /* Header: page title on the phone, back arrow everywhere except Home. */
   $("#ptitle").textContent = pageTitle(r);
@@ -1386,6 +1390,8 @@ function salesSum(list){
   return t;
 }
 const mUSD = n => n>=1e6 ? "$"+(n/1e6).toFixed(1)+"m" : "$"+Math.round(n/1e3)+"k";
+/* Our LIST, online average and market average on every row, so the columns line up with the header. */
+function decCells(x){ const c = priceCells(x.p, x.i, true); c.splice(1, 0, ["Online average", x.i.o.n ? money0(x.i.o.avg) : null]); return c; }
 function decisions(view, cats){
   const live = cats.filter(c=>c.type!=="list").flatMap(c=>prodsIn(c.id).map(p=>({p,c,i:info(p),a:actionOf(p)})));
   const rev = x => x.p.sales && x.p.sales.units!=null ? x.p.sales.units*(x.p.sales.net||0) : 0;
@@ -1394,7 +1400,7 @@ function decisions(view, cats){
     const m=actMeta(k), arr=live.filter(x=>x.a.k===k).sort((a,b)=>rev(b)-rev(a));
     if(!arr.length) return "";
     return `<details style="--c:var(${m[2]})"><summary>${actPill(k)}<span class="n">${plural(arr.length,"product")}</span><span class="chev" aria-hidden="true">›</span></summary>
-      <ul><li class="hd" aria-hidden="true"><span>Product</span><span class="v">${LL("Our LIST")}</span><span class="v">Online average</span><span class="v">Market avg</span><span>Reason</span></li>${arr.map(x=>`<li><a href="${pLink(view,x.p)}" data-pid="${esc(x.p.id)}">${esc(x.p.name)}</a>${priceCells(x.p,x.i,false).map(([k,v])=>`<span class="v"><small>${k}</small>${v==null?"n/a":v}</span>`).join("")}<span class="why">${esc(x.a.mine?(x.a.why||facts(x.p)):x.a.why)}${x.a.mine?` <span class="mine">Confirmed</span>`:""}</span></li>`).join("")}</ul></details>`;
+      <ul><li class="hd" aria-hidden="true"><span>Product</span><span class="v">${LL("Our LIST")}</span><span class="v">Online average</span><span class="v">Market avg</span><span>Reason</span></li>${arr.map(x=>`<li><a href="${pLink(view,x.p)}" data-pid="${esc(x.p.id)}">${esc(x.p.name)}</a>${decCells(x).map(([k,v])=>`<span class="v"><small>${k}</small>${v==null?"n/a":v}</span>`).join("")}<span class="why">${esc(x.a.mine?(x.a.why||facts(x.p)):x.a.why)}${x.a.mine?` <span class="mine">Confirmed</span>`:""}</span></li>`).join("")}</ul></details>`;
   }).join("");
   return html ? `<div class="acts">${html}</div>` : `<p class="msg">Nothing to review.</p>`;
 }
@@ -1517,10 +1523,10 @@ function renderMgr(id){
   const m = mgrOf(id), cats = mgrCats(id), view = "mgr/"+id;
   return `<div class="ph"><div>${backBtn()}<h1>${esc(m.name)}</h1></div>${cats.length ? `<div class="row"><span class="small" id="mgrMsg" aria-live="polite"></span>${S.dl?`<button type="button" class="btn primary" id="dlMgr" data-mgr="${esc(id)}">Export to Excel</button>`:`<button type="button" class="btn" id="copyMgr" data-mgr="${esc(id)}">Copy for Excel</button>`}</div>` : ""}</div>
   <section aria-labelledby="catH" style="display:flex;flex-direction:column;gap:10px"><h2 id="catH">Categories</h2>${cats.length?`<div class="cats">${mgrEntries(id).filter(e=>e.g||e.c.type!=="list"||prodsIn(e.c.id).length).map(e=>e.g?grpCard(e.g):catCard(e.c)).join("")}</div>`:(m.todo.length?"":`<p class="msg">No categories on the board yet.</p>`)}${m.todo.length?`<p class="small">Not on the board yet: ${m.todo.map(esc).join(", ")}</p>`:""}</section>
-  ${cats.some(c=>c.type!=="list")?`<section aria-labelledby="decH" style="display:flex;flex-direction:column;gap:10px"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 id="decH">To review</h2>${(()=>{ const n=summaryRows().length; return `<a href="#summary" class="tlink">${n?n+" decision"+(n>1?"s":"")+" saved":"Saved decisions"}</a>`; })()}</div>${decisions(view, cats)}</section>`:""}`;
+  ${vis("decisions") && cats.some(c=>c.type!=="list")?`<section aria-labelledby="decH" style="display:flex;flex-direction:column;gap:10px"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 id="decH">To review</h2>${(()=>{ const n=summaryRows().length; return `<a href="#summary" class="tlink">${n?n+" decision"+(n>1?"s":"")+" saved":"Saved decisions"}</a>`; })()}</div>${decisions(view, cats)}</section>`:""}`;
 }
 
-function catMatch(p){ const q=S.q.trim().toLowerCase(); return matchFilter(p,S.f) && brandOk(p) && (!S.act || actionOf(p).k===S.act) && (!S.brand || compsOf(p).some(c=>brandHit(c.name,S.brand))) && (!q || hay(p).includes(q)) && (!S.kind || p.kind===S.kind); }
+function catMatch(p){ const q=S.q.trim().toLowerCase(); return matchFilter(p,S.f) && brandOk(p) && (!S.act || !vis("decisions") || actionOf(p).k===S.act) && (!S.brand || compsOf(p).some(c=>brandHit(c.name,S.brand))) && (!q || hay(p).includes(q)) && (!S.kind || p.kind===S.kind); }
 function placeOk(p){ if(isLeave(p) || (!S.need && !S.tiers.size)) return true; return p.placements.some(pl=>(!S.need || pl.need===S.need) && (!S.tiers.size || S.tiers.has(pl.tier))); }
 function renderCat(cid){
   const cat = catOf(cid), list = prodsIn(cid), lc = lastCheck(list);
@@ -1563,7 +1569,7 @@ function priceKey(cat, list){
 }
 function actGroup(attr, list, cur){
   const used = ACTS.filter(a=>list.some(p=>actionOf(p).k===a[0]));
-  if(used.length<2 && !cur) return "";
+  if(!vis("decisions") || (used.length<2 && !cur)) return "";
   return `<div class="grp" role="group" aria-label="Action"><h3>Flag or decision</h3>${used.map(a=>{ const n=list.filter(p=>actionOf(p).k===a[0]).length;
     return `<button type="button" class="opt" ${attr}="${a[0]}" aria-pressed="${cur===a[0]}"><span><i style="--c:var(${a[2]})"></i>${a[1]}</span><span class="n">${n}</span></button>`; }).join("")}</div>`;
 }
@@ -1759,7 +1765,7 @@ function cmpBox(p){
       ["Spec", esc(p.spec.join(" · "))||"n/a", esc(b.spec.join(" · "))||"n/a"],
       ["Selling points", why(p), why(b)],
       ...(vis("why_buy") ? [["Why people buy", cmpWhy(p), cmpWhy(b)]] : []),
-      ["Decision", actPill(actionOf(p).k,p), actPill(actionOf(b).k,b)]];
+      ...(vis("decisions") ? [["Decision", actPill(actionOf(p).k,p), actPill(actionOf(b).k,b)]] : [])];
   } else {
     const c = compsOf(p)[+k.slice(2)]; if(!c) return ""; title = c.name;
     const st = c.sites.filter(s=>num(s.p)!=null), v = st.map(s=>num(s.p)), avg = v.length ? v.reduce((x,y)=>x+y,0)/v.length : null;
@@ -2616,7 +2622,7 @@ function rows(){
 }
 function tableCols(){
   const anyProp = current().some(p=>num(p.price.proposed)!=null);
-  const c = [["name","Product"],["action","Flag or decision"],["our",LL("LIST")]];
+  const c = [["name","Product"]].concat(vis("decisions") ? [["action","Flag or decision"]] : [], [["our",LL("LIST")]]);
   if(anyProp) c.push(["prop",LL("Proposed LIST")]);
   if(vis("online_prices")) c.push(["onl","Online average"]);
   c.push(["avg","Market average"],["gapL","LIST vs market"]);
@@ -2628,7 +2634,7 @@ function tableRows(){
   let r = rows();
   if(S.tcat!=="all") r = r.filter(x=>x.catId===S.tcat);
   if(S.tf!=="all") r = r.filter(x=>matchFilter(x.p,S.tf));
-  if(S.tact) r = r.filter(x=>x.action===S.tact);
+  if(S.tact && vis("decisions")) r = r.filter(x=>x.action===S.tact);
   const q=S.tq.trim().toLowerCase(); if(q) r = r.filter(x=>hay(x.p).includes(q));
   const k=S.sortKey, d=S.sortDir;
   r.sort((a,b)=>{ if(k==="cat") return (a.catOrder-b.catOrder)||(a.order-b.order);
@@ -2671,7 +2677,7 @@ function renderTable(){
       const col = c.type==="list" ? "var(--mist)" : (c.order===1?"var(--green)":"var(--teal)");
       body += `<tbody><tr class="grp"><th colspan="${cols.length}" class="stick" style="--c:${col}">${esc(c.name)}</th></tr>${g.map(line).join("")}</tbody>`; });
   } else body = `<tbody>${r.map(line).join("")}</tbody>`;
-  const active = (S.tf!=="all") + (S.tcat!=="all") + !!S.tq.trim() + !!S.tact;
+  const active = (S.tf!=="all") + (S.tcat!=="all") + !!S.tq.trim() + !!(S.tact && vis("decisions"));
   const sortOpts = [["cat","Category"]].concat(cols.filter(c=>c[0]!=="action"));
   const sortSel = `<label class="msort"><span>Sort by</span><select id="tsort">${sortOpts.map(([k,t])=>`<option value="${k}" ${S.sortKey===k?"selected":""}>${t}</option>`).join("")}</select></label>`;
   const mrow = x => { const i=info(x.p), lv=isLeave(x.p);
@@ -2690,7 +2696,7 @@ function tableData(r){
   const head = ["Product","Category","Action","Reason","Confirmed","Status",gstF()>1?"LIST ex GST":"LIST",gstF()>1?LL("LIST"):"LIST to compare",gstF()>1?"Proposed LIST ex GST":"Proposed LIST",gstF()>1?LL("Proposed LIST"):"Proposed LIST to compare","Online average","Online websites","Online low","Online high","Market average","Market low","Market high","Competitors","Competitor prices","Online vs market %","LIST vs market %","Online vs LIST %","Proposed vs market %","GM% at LIST","Units last 12 months","Units change %","Net price per unit","Actual GM%"];
   if(!S.team) head.length -= 5; /* margin and sales columns: team only */
   const f = v => v==null?"":(typeof v==="number"? (Math.round(v*100)/100) : String(v).replace(/[\t\n\r]/g," "));
-  return [head].concat(r.map(x=>[x.name,x.cat,actMeta(x.action)[1],x.actionWhy,x.actionBy,x.status,x.ourEx,x.our,x.propEx,x.prop,x.onl,x.onN,x.onLow,x.onHigh,x.avg,x.low,x.high,x.nc,x.n,x.gapO,x.gapL,x.oVsL,x.gapProp,x.gm,x.units,x.uchg,x.net,x.gma].map(f).slice(0, head.length)));
+  return [head].concat(r.map(x=>[x.name,x.cat,actMeta(x.action)[1],x.actionWhy,x.actionBy,x.status,x.ourEx,x.our,x.propEx,x.prop,x.onl,x.onN,x.onLow,x.onHigh,x.avg,x.low,x.high,x.nc,x.n,x.gapO,x.gapL,x.oVsL,x.gapProp,x.gm,x.units,x.uchg,x.net,x.gma].map(f).slice(0, head.length))).map(row=>vis("decisions") ? row : row.filter((_,j)=>j<2 || j>4));
 }
 /* Excel workbook for one manager: one tab per category. SheetJS loads only when asked. */
 const XLSX_SRC = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
@@ -2789,7 +2795,7 @@ function productData(p){
   row("Online average", i.o.n?i.o.avg:null, i.o.n ? i.o.n+" website"+(i.o.n>1?"s":"") : "No online price");
   row("Market average", i.m.n?i.m.avg:null, i.m.n ? i.m.c+" competitor"+(i.m.c>1?"s":"")+", "+i.m.n+" price"+(i.m.n>1?"s":"") : "No competitor prices");
   row(LL("LIST")+" vs market %", i.gapL); row("Online vs market %", i.gapO); row("Online vs "+LL("LIST")+" %", i.oVsL);
-  row("Flag or decision", actMeta(a.k)[1], a.why||"");
+  if(vis("decisions")) row("Flag or decision", actMeta(a.k)[1], a.why||"");
   if(p.compFlag) row("Check comparison", p.compFlag);
   if(p.notes) row("Notes", p.notes);
   R.push([]);
@@ -2948,7 +2954,7 @@ function renderReport(){
   return `<div class="ph"><div>${backBtn()}<h1>Pricing position</h1><span class="qtag">${esc(tag)}</span></div><div class="row">${S.team?`<a class="btn" href="#coverage">Coverage</a>`:""}${S.dl?`<button type="button" class="btn primary" id="dlReport">Export to Excel</button>`:`<button type="button" class="btn" id="copyReport">Copy for Excel</button>`}</div></div>
   <p class="small" id="repMsg" aria-live="polite"></p>
   ${qbr}
-  ${decisions}
+  ${vis("decisions") ? decisions : ""}
   <details class="rsec"><summary><h2 id="ch">Position by category</h2><span class="small">Every product against the market</span><span class="chev" aria-hidden="true">›</span></summary>${chart}</details>
   ${RT.length?`<details class="rsec"><summary><h2 id="rtH">Retailer prices</h2><span class="small">${retLine}</span><span class="chev" aria-hidden="true">›</span></summary><p class="small">Each website's price against our ${esc(LL("LIST"))}, furthest below first. Only the websites on the board. Open a website to see its products.</p>
     <div class="rtl">${RT.map(r=>`<details class="rt"><summary><span class="n">${esc(r.site)}</span><span class="c">${r.items.length} product${r.items.length>1?"s":""}</span><span class="g">${gapTxt(r.avg)}</span><span class="chev" aria-hidden="true">›</span></summary><ul>${r.items.map(x=>`<li><a href="${pLink("report",x.p)}" data-pid="${esc(x.p.id)}">${esc(x.p.name)}</a><span class="r">${money(x.v)} vs ${money0(x.list)} LIST</span><span class="r">${gapTxt(x.d)}</span><span></span>${x.note?`<span class="nt">${esc(x.note)}</span>`:""}${x.b?`<span class="nt">${esc(buyTxt(x.b,x.v))}</span>`:""}</li>`).join("")}</ul>${r.items.some(x=>x.b)?`<p class="small rtf">Our price to them: ${esc((S.retail&&S.retail.src)||"")}, customer code ${esc((r.items.find(x=>x.b).b.codes||[]).join(", "))}, matched by name. Please confirm the code.</p>`:""}</details>`).join("")}</div></details>`:""}
@@ -2996,6 +3002,7 @@ function renderStates(){
   </tbody></table></div><p class="small">Checked on retailer, NDIS Commission and directory sites, 27 Nov 2026.</p></section>`;
 }
 function renderSummary(){
+  if(!vis("decisions")) return `<div class="ph"><div>${backBtn()}<h1>Pricing decisions</h1></div></div><p class="msg">Decisions are for the category team. Sign in to see them.</p>`;
   const R = summaryRows(), [lc, lcHi] = checkRange();
   const open = liveProds().filter(p=>{ const a=actionOf(p); return !a.mine && a.k==="investigate"; });
   const uc = p => { const ch=unitChg(p); return ch==null ? "n/a" : pct(ch)+ucNote(p); };
@@ -3028,8 +3035,9 @@ function reportData(){
   const head=["Product","Category","Action","Compared on",LL("LIST"),"Online average","Online websites","Market average","Market low","Market high","Competitors","Competitor prices","Lowest competitor price","Lowest at","Gap %","Online vs LIST %","Units last 12 months","Units change %"];
   if(!S.team) head.length -= 2;
   const f = v => v==null?"":(typeof v==="number"? Math.round(v*100)/100 : v);
-  return [head].concat(R.map(x=>{ let lw=null; compsOf(x.p).forEach(c=>c.sites.forEach(s=>{ const v=num(s.p); if(v!=null && (!lw||v<lw.v)) lw={v,t:c.name+" at "+s.site}; })); const s=x.p.sales;
-    return [x.p.name,x.c.name,actMeta(actionOf(x.p).k)[1],x.i.basis==="online"?"Online price":"LIST",x.i.listC,x.i.o.avg,x.i.o.n||null,x.i.m.avg,x.i.m.low,x.i.m.high,x.i.m.c,x.i.m.n,lw?lw.v:null,lw?lw.t:"",x.i.gap,x.i.oVsL,s?s.units:null,unitChg(x.p)].map(f).slice(0, head.length); }))
+  const dec = vis("decisions"), noAct = row => dec ? row : row.filter((_,j)=>j!==2);
+  return [noAct(head)].concat(R.map(x=>{ let lw=null; compsOf(x.p).forEach(c=>c.sites.forEach(s=>{ const v=num(s.p); if(v!=null && (!lw||v<lw.v)) lw={v,t:c.name+" at "+s.site}; })); const s=x.p.sales;
+    return [x.p.name,x.c.name,actMeta(actionOf(x.p).k)[1],x.i.basis==="online"?"Online price":"LIST",x.i.listC,x.i.o.avg,x.i.o.n||null,x.i.m.avg,x.i.m.low,x.i.m.high,x.i.m.c,x.i.m.n,lw?lw.v:null,lw?lw.t:"",x.i.gap,x.i.oVsL,s?s.units:null,unitChg(x.p)].map(f).slice(0, head.length); }).map(noAct))
     .concat([[], ["Website","Product","Online price",LL("LIST"),"Online vs LIST %","Note",(S.settings.listGst==="free"?"Our net price to them":"Our net price to them ex GST"),"Units","Their margin %"]])
     .concat(retailers().flatMap(r=>r.items.map(x=>[r.site,x.p.name,x.v,x.list,x.d,x.note,x.b?x.b.net:null,x.b?x.b.qty:null,x.b?marginOf(x.v,x.b.net):null].map(f))));
 }
@@ -3069,7 +3077,7 @@ function renderSlots(){
     const n = needs.reduce((a,nd)=>a+TIERS.filter(([t])=>slotOf(c,nd,t).empty).length, 0);
     const table = gbbTable(c, "slots");
     return `<section class="scat" aria-labelledby="sl-${esc(c.id)}"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 id="sl-${esc(c.id)}">${esc(c.name)}</h2><span class="small">${n} of ${needs.length*3} empty</span></div>${c.slotNote?`<p class="small">${esc(c.slotNote)}</p>`:""}${table}${reviewBox(c)}</section>`; };
-  return `<div class="ph"><div>${backBtn()}<h1>GBB</h1></div><div class="row"><span class="small" id="gbbMsg" aria-live="polite"></span>${S.dl ? `<button type="button" class="btn primary" id="dlGbb">Export to Excel</button>` : `<button type="button" class="btn" id="copyGbb">Copy for Excel</button>`}</div></div>
+  return `<div class="ph"><div>${backBtn()}<h1>Good, Better, Best</h1></div><div class="row"><span class="small" id="gbbMsg" aria-live="polite"></span>${S.dl ? `<button type="button" class="btn primary" id="dlGbb">Export to Excel</button>` : `<button type="button" class="btn" id="copyGbb">Copy for Excel</button>`}</div></div>
   <div class="slots">${cats.map(sec).join("")}</div>`;
 }
 
