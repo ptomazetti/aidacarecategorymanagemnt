@@ -954,12 +954,8 @@ button.qcard:hover{box-shadow:inset 0 0 0 2px var(--teal)}
   .swcr [role="cell"][data-l="Company"]::before{display:none}
   .swcr .swc-later{display:none}
 }
-/* SWOT progress on Home and status on cards */
-.swq{grid-template-columns:repeat(2,minmax(0,1fr))}
-.swwait{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--lime);border-radius:var(--r);padding:10px 14px}
-.swwait ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+/* SWOT status on cards */
 .card .swcard{margin-top:2px}
-@media (max-width:700px){ .swq{grid-template-columns:1fr} }
 /* Actions and projects */
 .actbx{display:flex;flex-direction:column;gap:10px}
 .actl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -1022,7 +1018,7 @@ button.qcard:hover{box-shadow:inset 0 0 0 2px var(--teal)}
 /* Two levels: the tinted page and white panels on it. A third, raised level only for things that open. */
 body{background:var(--page-tint)}
 :root{--page:var(--page-tint);--shadow:var(--panel-shadow);--shadow-up:var(--raised-shadow)}
-.qcard,.mgr,.gx,.card,.catcard,.hgap,.side,.qpanel,.tablewrap,.slwrap,.chart,.rtl,.acts,.dec,.swwait,.mrow,.cols .box,.actgb,.swct,.swcc,details.rsec,.wrap > .dsec,.wrap > .sumwrap,.wrap .szbox > .sumwrap,.myal li,.pkey,.rvbox,.prv,.cmpw,.wrap > .msg:not(#status){background:var(--panel);border:1px solid var(--panel-line);border-radius:var(--panel-r);box-shadow:var(--panel-shadow)}
+.qcard,.mgr,.gx,.card,.catcard,.hgap,.side,.qpanel,.tablewrap,.slwrap,.chart,.rtl,.acts,.dec,.mrow,.cols .box,.actgb,.swct,.swcc,details.rsec,.wrap > .dsec,.wrap > .sumwrap,.wrap .szbox > .sumwrap,.myal li,.pkey,.rvbox,.prv,.cmpw,.wrap > .msg:not(#status){background:var(--panel);border:1px solid var(--panel-line);border-radius:var(--panel-r);box-shadow:var(--panel-shadow)}
 .card:hover,.catcard:hover,.hgap:hover,.mrow:hover{box-shadow:var(--panel-shadow-hover);border-color:var(--panel-line-hover)}
 .qcard{background:var(--panel)}
 button.qcard:hover{box-shadow:var(--panel-shadow-hover),inset 0 0 0 2px var(--teal)}
@@ -1335,6 +1331,99 @@ body.pop-open{overflow:hidden}
   .dtab{padding:0 8px;white-space:normal;line-height:1.2}
 }
 
+/* Pricing by state (Paula, 30 Nov 2026) */
+.ssec{display:flex;flex-direction:column;gap:12px;padding:22px;background:var(--panel);border:1px solid var(--panel-line);border-radius:var(--panel-r);box-shadow:var(--panel-shadow)}
+.ssec h3{font:700 18px/1.25 var(--display);color:var(--ink);margin:0;letter-spacing:0}
+.ssec .linkbtn{min-height:44px;display:inline-flex;align-items:center;font-weight:600}
+.stg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.stc{border:1px solid var(--line2);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.stc h4{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:700 16px/1.2 var(--display);color:var(--ink)}
+.stl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.stl li{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--line2)}
+.stl li:first-child{border-top:0}
+.stn{display:flex;flex-direction:column;gap:2px;min-width:0;color:var(--ink)}
+.stn a{color:var(--teal-ink)}
+.stn .tag{align-self:flex-start;margin:2px 0 0}
+.stp{flex:none;text-align:right;font:700 15px/1.2 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+.stp .small{display:block;font:400 12px/1.3 var(--body);color:var(--text);margin-top:2px}
+@media (max-width:600px){ .ssec{padding:16px} }
+
+/* Home, option A "cockpit" (Paula, 30 Nov 2026) */
+.band .hgreet{display:block;font:600 14px/1.3 var(--body);color:var(--band-soft);margin-bottom:6px;letter-spacing:0}
+.hquick{display:flex;flex-direction:column;gap:12px;margin-top:10px;max-width:760px}
+.hsrch{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 18px;border:0;border-radius:14px;background:var(--surface);color:var(--text);font:400 16px/1.2 var(--body);cursor:pointer;text-align:left}
+.hsrch svg{flex:none;color:var(--ink)}
+@media (min-width:1024px){ .hsrch{display:none} }
+.hsrch:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--on-band) 45%,transparent)}
+.hlinks{display:flex;flex-wrap:wrap;gap:8px}
+.hlinks a{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 14px;border:1px solid var(--band-soft);border-radius:999px;color:var(--on-band);text-decoration:none;font-size:14px;font-weight:600}
+.hlinks a:hover{background:var(--surface);color:var(--ink);border-color:var(--surface)}
+@media (max-width:1023px){
+  .hlinks{flex-wrap:nowrap;overflow-x:auto;padding:3px;margin:-3px;scrollbar-width:none}
+  .hlinks::-webkit-scrollbar{display:none}
+  .hlinks a{flex:none;white-space:nowrap}
+}
+#popRoot .poph4{margin:16px 0 8px;font:700 15px/1.3 var(--display);color:var(--ink)}
+.hwork,.hhealth,.hcard{background:var(--panel);border:1px solid var(--panel-line);border-radius:var(--panel-r);box-shadow:var(--panel-shadow)}
+.hwork{padding:22px;gap:14px}
+.hwork h2,.hhealth h2,.hhl h2{font:800 20px/1.2 var(--display);color:var(--ink);margin:0;letter-spacing:0}
+.hwgrid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.blk.hwt{min-height:0;box-shadow:none;border-color:var(--line2);gap:6px}
+.blk.hwt .bs.small{font-size:13px;color:var(--text)}
+.hbar{display:block;height:8px;border-radius:999px;background:var(--line2);overflow:hidden}
+.hbar i{display:block;height:100%;background:var(--dkgreen)}
+.hnote{margin:0;padding:12px 16px;border-radius:12px;background:var(--page-tint);color:var(--ink);font-size:14px}
+.hnote a{color:var(--teal-ink);font-weight:600}
+.hcols{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.hhealth{flex:999 1 560px;min-width:0;padding:22px;gap:12px}
+.hleg{display:flex;flex-wrap:wrap;gap:6px}
+.hlg{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;background:var(--surface);color:var(--ink);font:600 13px/1 var(--body);cursor:pointer}
+.hlg:hover{border-color:var(--panel-line-hover)}
+.hlg i{width:12px;height:12px;border-radius:3px}
+.hlg.below i{background:var(--pos-below)} .hlg.inline i{background:var(--pos-inline)} .hlg.above i{background:var(--pos-above)} .hlg.none i{background:var(--line)}
+.htab{display:flex;flex-direction:column}
+.hhd,.hrow{display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(120px,2fr);gap:14px;align-items:center}
+.htab.sw .hhd,.htab.sw .hrow{grid-template-columns:minmax(150px,1.3fr) minmax(120px,2fr) 110px}
+.htab.wb .hhd,.htab.wb .hrow{grid-template-columns:minmax(150px,1.3fr) minmax(120px,2fr) 110px}
+.htab.sw.wb .hhd,.htab.sw.wb .hrow{grid-template-columns:minmax(150px,1.3fr) minmax(120px,2fr) 110px 110px}
+.hhd{padding:8px 0;border-bottom:2px solid var(--line2);font-size:12px;font-weight:700;color:var(--text)}
+.hmg{display:flex;flex-direction:column}
+.hmh{padding:14px 0 4px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text);text-decoration:none}
+.hmh:hover{color:var(--teal-ink)}
+.hrow{padding:9px 0;border-bottom:1px solid var(--line2);color:var(--ink);text-decoration:none}
+.hrow:hover .hn{color:var(--teal-ink)}
+.hn{font-weight:700;color:var(--ink)}
+.hn .small{font-weight:400}
+.hp .pbar{height:12px;margin:0;border-radius:999px}
+.hs,.hw{font-size:13px;color:var(--text)}
+.hs.on{font-weight:600;color:var(--ink)}
+.hhl{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.hwin{background:var(--dkgreen);color:var(--on-dark);border-radius:var(--panel-r);padding:20px;display:flex;flex-direction:column;gap:10px}
+.hwin h2{color:var(--on-dark)}
+.hwn{font:800 26px/1 var(--display)}
+.hwi{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--on-dark) 55%,transparent);border-radius:12px;color:var(--on-dark);text-decoration:none;font-size:14px}
+.hwi:hover{box-shadow:inset 0 0 0 1px var(--on-dark)}
+.hwi b{font:700 15px/1.3 var(--display)}
+.hcard{padding:20px;display:flex;flex-direction:column;gap:8px}
+.hgk{font-size:12px;font-weight:700;color:var(--ink);padding-top:4px}
+.hgk.below{color:var(--teal-ink)}
+.hgl{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--text);text-decoration:none}
+.hgl:hover span{color:var(--teal-ink)}
+.hgl b{color:var(--ink);font-variant-numeric:tabular-nums}
+.hgl.below b{color:var(--teal-ink)}
+.hcard .linkbtn{align-self:flex-start;min-height:44px;font-weight:600}
+@media (max-width:600px){
+  .hwork,.hhealth,.hcard{padding:16px}
+  .hwgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hhd{display:none}
+  .hrow,.htab.sw .hrow,.htab.wb .hrow,.htab.sw.wb .hrow{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+  .hrow .hp{grid-column:1/-1;grid-row:2}
+  .hrow .hs,.hrow .hw{grid-row:3;font-size:12px}
+  .hrow .hs{grid-column:1} .hrow .hw{grid-column:2;text-align:right}
+  .hrow .hn{grid-column:1/-1}
+  .hsrch{font-size:15px}
+}
+
 /* Home blocks */
 .qcards.hblocks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .blk.hpos .bv{font-size:36px}
@@ -1353,6 +1442,7 @@ body.pop-open{overflow:hidden}
 #popRoot .prow .pim{width:48px;height:48px;border-radius:10px;background:var(--photo-tile);display:flex;align-items:center;justify-content:center;overflow:hidden}
 #popRoot .prow .pim img{max-width:88%;max-height:88%;object-fit:contain;mix-blend-mode:multiply}
 #popRoot .prow .pnm{display:flex;flex-direction:column;font-weight:700}
+#popRoot .prow:not(:has(.pim)){grid-template-columns:minmax(0,1fr) auto}
 #popRoot .prow .pgap{font:800 16px/1 var(--display);display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
 #popRoot .popmgr{border:0;box-shadow:none;padding:0;background:none}
 @media (max-width:900px){ .qcards.hblocks{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} }
@@ -1791,8 +1881,11 @@ function bandify(r){
     const live = S.cats.filter(c=>c.type!=="list").flatMap(c=>prodsIn(c.id)), nCats = S.cats.filter(c=>c.type!=="list").length;
     hd.className = "ph"; hd.removeAttribute("style");
     const t = document.createElement("div"); t.append(...hd.childNodes); hd.append(t);
-    t.insertAdjacentHTML("beforeend", bkeys([[nCats, nCats===1?"category":"categories"],[MGRS.length, MGRS.length===1?"category manager":"category managers"]]));
+    const keys = bkeys([[live.length, live.length===1?"current product":"current products"],[nCats, nCats===1?"category":"categories"],[MGRS.length, MGRS.length===1?"category manager":"category managers"]]);
+    const h2 = t.querySelector("h2"); if(h2) h2.insertAdjacentHTML("afterend", keys); else t.insertAdjacentHTML("beforeend", keys);
+    const sec = hd.parentElement;
     band.append(hd);
+    if(sec && sec.classList.contains("hstart") && !sec.children.length) sec.remove();
   } else {
     const ph = app.querySelector(":scope > .ph"); if(!ph) return;
     if(r.v==="cat"){ const c = catOf(r.cat), list = prodsIn(r.cat).filter(p=>!isLeave(p));
@@ -1805,7 +1898,7 @@ function bandify(r){
   const sr = app.querySelector(":scope > h1.sr"); if(sr) sr.after(band); else app.prepend(band);
   /* the band's bottom is overlapped only when a panel comes next */
   const nx2 = band.nextElementSibling;
-  if(nx2 && nx2.matches(".hsec:has(> .qcards:first-child),.layout,.cats,.slwrap,.chart,.gx,.qcards,.dsec,.sumwrap,.tablewrap,.leave,.rtl,.acts,.qcards")) band.classList.add("ov");
+  if(nx2 && nx2.matches(".hwork,.hcols,.hsec:has(> .qcards:first-child),.layout,.cats,.slwrap,.chart,.gx,.qcards,.dsec,.sumwrap,.tablewrap,.leave,.rtl,.acts,.qcards")) band.classList.add("ov");
 }
 function salesSum(list){
   const t={u:0,p:0,rev:0,gp:0,n:0};
@@ -1907,12 +2000,14 @@ function renderHome(){
      Products marked "Check comparison" are left out. */
   const nChk = live.filter(p=>p.compFlag && info(p).gap!=null).length;
   const gCats = MGRS.map(m=>({m, cs:mgrCats(m.id).filter(c=>c.type!=="list")})).filter(g=>g.cs.length);
-  const gPick = c => { const xs = prodsIn(c.id).map(p=>({p, i:info(p)})).filter(x=>x.i.gap!=null && !x.p.compFlag);
-    return {xs, up:xs.filter(x=>x.i.st==="above").sort((a,b)=>b.i.gap-a.i.gap)[0], dn:xs.filter(x=>x.i.st==="below").sort((a,b)=>a.i.gap-b.i.gap)[0]}; };
+  /* The biggest gap only counts products with 2 or more competitor prices (Paula, 30 Nov 2026); the panel still lists every compared product. */
+  const gPick = c => { const xs = prodsIn(c.id).map(p=>({p, i:info(p)})).filter(x=>x.i.gap!=null && !x.p.compFlag), ok = xs.filter(x=>x.i.m.n>=2);
+    return {xs, up:ok.filter(x=>x.i.st==="above").sort((a,b)=>b.i.gap-a.i.gap)[0], dn:ok.filter(x=>x.i.st==="below").sort((a,b)=>a.i.gap-b.i.gap)[0],
+      up1:xs.some(x=>x.i.st==="above" && x.i.m.n<2), dn1:xs.some(x=>x.i.st==="below" && x.i.m.n<2)}; };
   const gMax = Math.max(70, ...gCats.flatMap(g=>g.cs.map(c=>{ const k=gPick(c); return Math.max(k.up?Math.abs(k.up.i.gap):0, k.dn?Math.abs(k.dn.i.gap):0); })));
-  const gSide = (x, cls) => x
+  const gSide = (x, cls, one) => x
     ? `<div class="${cls}"><span class="gl"><a href="${pLink("cat",x.p)}" data-pid="${esc(x.p.id)}">${esc(x.p.name)}</a> <b>${Math.round(Math.abs(x.i.gap))}%</b></span><span class="gbar" style="width:${Math.round(Math.min(Math.abs(x.i.gap),gMax)/gMax*100)}%"></span></div>`
-    : `<div class="${cls}"><span class="gn">None</span></div>`;
+    : `<div class="${cls}"><span class="gn">${one?"None with 2 or more prices":"None"}</span></div>`;
   /* Click a category name to open every compared product in it on the same scale, most below first. */
   const gBar = (x, cls) => `<div class="${cls}${x.i.st==="inline"?" gi":""}"><span class="gl"><b>${x.i.st==="inline"?"In line, ":""}${Math.round(Math.abs(x.i.gap))}%</b></span><span class="gbar" style="width:${Math.max(1,Math.round(Math.min(Math.abs(x.i.gap),gMax)/gMax*100))}%"></span></div>`;
   const gPanel = (c, xs, ck) => {
@@ -1922,18 +2017,18 @@ function renderHome(){
     return `<div class="gp" id="gx-${esc(c.id)}"${S.gxOpen.has(c.id)?"":" hidden"}>${ys.map(x=>`<div class="gpn"><a href="${pLink("cat",x.p)}" data-pid="${esc(x.p.id)}">${esc(x.p.name)}</a><span class="gsub">${x.i.m.n} price${x.i.m.n>1?"s":""}</span></div>${x.i.gap<0?gBar(x,"gb"):`<div class="gb"></div>`}${x.i.gap<0?`<div class="ga"></div>`:gBar(x,"ga")}`).join("")}
       <div class="gpf">${ck.length?`<span>Check comparison, not shown: ${pl(ck)}</span>`:""}${none.length?`<span>No market price: ${pl(none)}</span>`:""}<a href="#cat/${esc(c.id)}">Open ${esc(c.name)}</a></div></div>`; };
   const gRows = gCats.map(({m, cs})=>({m, cs:cs.filter(c=>gPick(c).xs.length)})).filter(g=>g.cs.length).map(({m, cs})=>`<div class="gm">${esc(m.name)}</div>`+cs.map(c=>{
-      const {xs, up, dn} = gPick(c), g = grpOfCat(c.id), op = S.gxOpen.has(c.id);
+      const {xs, up, dn, up1, dn1} = gPick(c), g = grpOfCat(c.id), op = S.gxOpen.has(c.id);
       const ck = prodsIn(c.id).filter(p=>p.compFlag && info(p).gap!=null);
       const cl = xs.length
         ? `<div class="gc"><button type="button" class="gcb" data-gx="${esc(c.id)}" aria-expanded="${op}" aria-controls="gx-${esc(c.id)}"><span class="gcn">${esc(c.name)}<span class="chev" aria-hidden="true">›</span></span>${g?`<span class="gsub">${esc(g.name)}</span>`:""}</button></div>`
         : `<div class="gc"><a href="#cat/${esc(c.id)}">${esc(c.name)}</a>${g?`<span class="gsub">${esc(g.name)}</span>`:""}</div>`;
       if(!xs.length) return cl+`<div class="gs"><span>${ck.length?`Comparison to check: ${ck.map(p=>`<a href="${pLink("cat",p)}" data-pid="${esc(p.id)}">${esc(p.name)}</a>`).join(", ")}`:c.compsChecked?"No competitor prices online":"No market prices yet"}</span></div>`;
       const pn = gPanel(c, xs, ck);
-      if(!up && !dn) return cl+`<div class="gs">All in line with the market</div>`+pn;
-      return cl+gSide(dn,"gb")+gSide(up,"ga")+pn; }).join("")).join("");
-  const gapHtml = `<section class="hsec" aria-labelledby="gapH"><div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px"><h2 id="gapH">Biggest gaps by category</h2><span class="small">Click a category to see all its products.</span></div>
+      if(!up && !dn && !up1 && !dn1) return cl+`<div class="gs">All in line with the market</div>`+pn;
+      return cl+gSide(dn,"gb",dn1)+gSide(up,"ga",up1)+pn; }).join("")).join("");
+  const gapHtml = `<div class="hsec"><p class="small">Click a category to see all its products. The biggest gap only counts products with 2 or more competitor prices.</p>
     <div class="gx"><div class="gg"><div class="gh gh0">Category</div><div class="gh b">Most below market</div><div class="gh a">Most above market</div>${gRows}</div></div>
-    <p class="small">Our ${esc(LL("LIST"))} against the competitors' average online price. Within ${band()}% is not shown.</p></section>`;
+    <p class="small">Our ${esc(LL("LIST"))} against the competitors' average online price. Within ${band()}% is not shown.</p></div>`;
   /* Home as blocks (Paula, 30 Nov 2026): one number per block; the list opens in a pop-out. */
   const PP = {};
   const chev = `<svg class="bch" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
@@ -1943,27 +2038,69 @@ function renderHome(){
   pList("inline", "In line", `Within ${band()}% of the market.`, "inline", 1);
   pList("above", "Above market", `More than ${band()}% over the market. Furthest first.`, "above", -1);
   pList("none", "No market price yet", "No competitor price found online yet.", "nocomp", 1);
-  const pos = (st, n, label, sign) => `<button type="button" class="blk hpos ${st}" data-pop="${st}" aria-haspopup="dialog"><span class="bl"><span class="hsg ${st}" aria-hidden="true">${sign}</span>${chev}</span><span class="bv">${n}</span><span class="bs">${label}</span></button>`;
-  const strip = `<section class="hsec" aria-labelledby="nowH"><div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px"><h2 id="nowH">Where we stand</h2><span class="small">${plural(live.length,"current product")}. Tap a box to see the products.</span></div>
-    <div class="qcards hblocks">${pos("below", T.below, "Below market", "↓")}${pos("inline", T.inline, "In line", "=")}${pos("above", T.above, "Above market", "↑")}${pos("none", T.none, "No market price yet", "–")}</div></section>`;
-  /* Category managers: one block each; their categories open in a pop-out. */
-  const mBlocks = MGRS.map(m=>{ const list = mgrCats(m.id).filter(c=>c.type!=="list").flatMap(c=>prodsIn(c.id)), n = posCount(list), nc = mgrEntries(m.id).filter(e=>e.g || e.c.type!=="list").length;
-    PP["m:"+m.id] = {title:m.name, html:`<div class="mgr popmgr">${mgrRows[m.id]||`<p class="small">No categories on the board yet.</p>`}</div><a class="btn" href="#mgr/${m.id}">Open ${esc(m.name.split(" ")[0])}'s page</a>`};
-    return `<button type="button" class="blk hmgr" data-pop="m:${esc(m.id)}" aria-haspopup="dialog"><span class="bl"><span class="hmn">${esc(m.name)}</span>${chev}</span><span class="bs">${nc} ${nc===1?"category":"categories"}, ${plural(list.length,"product")}</span>${posBar(n)}${posWords(n)}</button>`; }).join("");
+  /* Home, option A "cockpit" (Paula, 30 Nov 2026): quick start in the band, then Work to do (team), Category health and Highlights. */
+  const allCats = S.cats.filter(c=>c.type!=="list");
   PP.gaps = {title:"Biggest gaps by category", html: gapHtml};
-  const sw = swotHome();
+  const sw = S.team ? swotPop() : "";
   if(sw) PP.swot = {title:"SWOT progress", html: sw};
+  const tileB = (key, label, value, sub, extra) => `<button type="button" class="blk hwt" data-pop="${key}" aria-haspopup="dialog"><span class="bl">${label}${chev}</span><span class="bv">${value}</span><span class="bs">${sub}</span>${extra||""}</button>`;
+  const bar = (n, of) => `<span class="hbar" aria-hidden="true"><i style="width:${of ? Math.round(n/of*100) : 0}%"></i></span>`;
+  let work = "";
+  if(S.team){
+    const wDone = live.filter(p=>wpbOf(p).progress==="Done").length;
+    const byCat = allCats.map(c=>{ const ps = prodsIn(c.id); return {c, n:ps.length, d:ps.filter(p=>wpbOf(p).progress==="Done").length}; }).filter(x=>x.n);
+    PP.wpb = {title:"Why people buy", html:`<p class="small">${wDone} of ${live.length} products done. Open a category to fill in the rest.</p><div class="rrows">${byCat.map(x=>`<a class="prow" href="#cat/${esc(x.c.id)}"><span class="pnm">${esc(x.c.name)}<span class="small">${esc((mgrOf(catMgr(x.c))||{}).name||"")}</span></span><span class="pv">${x.d} of ${x.n}</span></a>`).join("")}</div>`};
+    const acts = live.flatMap(p=>(p.actions||[]).map(a=>({a, name:p.name, href:pLink("cat",p), pid:p.id}))).concat(allCats.flatMap(c=>(c.actions||[]).map(a=>({a, name:c.name, href:"#cat/"+c.id})))).filter(x=>actOpen(x.a));
+    const q = acts.filter(x=>actQ(x.a)), going = acts.filter(x=>x.a.status==="In progress").length;
+    PP.acts = {title:"Actions", html:`<p class="small">${plural(acts.length,"open action")}. ${q.length} without an owner or a date.</p><div class="rrows">${acts.map(x=>`<a class="prow" href="${esc(x.href)}"${x.pid?` data-pid="${esc(x.pid)}"`:""}><span class="pnm">${esc(x.a.title)}<span class="small">${esc(x.name)} · ${esc(x.a.status)}${actQ(x.a)?" · needs an owner and a date":""}</span></span></a>`).join("") || `<p class="small">No open actions.</p>`}</div>`};
+    const swAll = live.map(p=>p.swot).concat(allCats.map(c=>c.swot)).filter(Boolean), nDraft = swAll.filter(x=>x.status==="draft").length, nRev = swAll.filter(x=>x.status==="review").length;
+    const chk = live.map(p=>({p, n:wpbOf(p).checks.filter(c=>!c.resolved).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n), nChk2 = chk.reduce((t,x)=>t+x.n,0);
+    PP.chk = {title:"To confirm", html:`<p class="small">${plural(nChk2,"fact")} where the sources disagree, in ${plural(chk.length,"product")}.</p><div class="rrows">${chk.map(x=>`<a class="prow" href="${pLink("cat",x.p)}" data-pid="${esc(x.p.id)}"><span class="pnm">${esc(x.p.name)}<span class="small">${esc((catOf(x.p.cat)||{}).name||"")}</span></span><span class="pv">${x.n}</span></a>`).join("") || `<p class="small">Nothing to confirm.</p>`}</div>`};
+    const conf = live.filter(crConfirmed).length, noSales = !live.some(p=>p.sales);
+    work = `<section class="hsec hwork" aria-labelledby="wtH"><div class="bsh"><h2 id="wtH">Work to do</h2><span class="small">For the whole team. Tap one to see the list.</span></div>
+      <div class="bgrid hwgrid">
+        ${tileB("wpb", "Why people buy", live.length - wDone, "products still to fill in", bar(wDone, live.length)+`<span class="bs small">${wDone} of ${live.length} done</span>`)}
+        ${vis("actions") ? tileB("acts", "Actions", q.length, "need an owner and a date", `<span class="bs small">${going ? going+" in progress" : "None in progress yet"}</span>`) : ""}
+        ${sw ? tileB("swot", "SWOT", nDraft, "drafts to finish and send for review", `<span class="bs small">${nRev} waiting for Paula or Luke</span>`) : ""}
+        ${tileB("chk", "To confirm", nChk2, "facts where sources disagree", `<span class="bs small">Across ${plural(chk.length,"product")}</span>`)}
+        <a class="blk hwt" href="#coverage"><span class="bl">Competitor review${chev}</span><span class="bv">${conf}</span><span class="bs">of ${live.length} products confirmed</span>${bar(conf, live.length)}<span class="bs small">Target: 70% of revenue</span></a>
+      </div>
+      ${noSales ? `<p class="hnote"><b>Sales data not loaded yet.</b> Load the Cadence report to see revenue, margin and coverage. <a href="https://github.com/ptomazetti/aidacarecategorymanagemnt/blob/main/docs/data-uploads.md" target="_blank" rel="noopener">How to load it</a></p>` : ""}</section>`;
+  }
+  /* Category health: every category under its manager, with the price position bar and, for the team, SWOT and Why people buy. */
+  const showSw = vis("swot") && S.team, showW = S.team;
+  const swWord = st => ({draft:"Draft", review:"Ready for review", reviewed:"Reviewed"})[st] || "Not started";
+  const hRow = (href, name, list, swSt) => { const n = posCount(list), d = list.filter(p=>wpbOf(p).progress==="Done").length;
+    return `<a class="hrow" href="${href}"><span class="hn">${esc(name)} <span class="small">${list.length}</span></span><span class="hp">${posBar(n)}</span>${showSw?`<span class="hs${swSt && swSt!=="none"?" on":""}">${swWord(swSt)}</span>`:""}${showW?`<span class="hw">${d} of ${list.length}</span>`:""}</a>`; };
+  const health = MGRS.map(m=>{ const rows = mgrEntries(m.id).filter(e=>e.g || (e.c.type!=="list" && prodsIn(e.c.id).length)).map(e=>{
+      if(e.g){ const cs = grpCats(e.g), st = cs.every(c=>c.swot && c.swot.status==="reviewed") ? "reviewed" : cs.some(c=>c.swot && c.swot.status!=="none") ? "draft" : "none"; return hRow("#grp/"+e.g.id, e.g.name, grpProds(e.g), st); }
+      return hRow("#cat/"+e.c.id, e.c.name, prodsIn(e.c.id), e.c.swot ? e.c.swot.status : "none"); }).join("");
+    return rows ? `<div class="hmg"><a class="hmh" href="#mgr/${esc(m.id)}">${esc(m.name)}</a>${rows}</div>` : ""; }).join("");
+  const legend = `<div class="hleg">${[["above","↑",T.above,"Above market"],["inline","=",T.inline,"In line"],["below","↓",T.below,"Below market"],["none","–",T.none,"No market price"]].map(([k,s,n,l])=>`<button type="button" class="hlg ${k}" data-pop="${k}" aria-haspopup="dialog"><i aria-hidden="true"></i>${n} ${l}</button>`).join("")}</div>`;
+  const healthSec = `<section class="hsec hhealth" aria-labelledby="chH"><div class="bsh"><h2 id="chH">Category health</h2>${legend}</div>
+    <div class="htab${showSw?" sw":""}${showW?" wb":""}"><div class="hhd" aria-hidden="true"><span>Category</span><span>Price position</span>${showSw?"<span>SWOT</span>":""}${showW?"<span>Why people buy</span>":""}</div>${health}</div></section>`;
+  /* Highlights: where we win, biggest gaps, this week. */
+  const wins = vis("why_buy") ? live.map(p=>({p, w:winLose(p)})).filter(x=>x.w.win.length) : [];
+  const gapsAll = live.map(p=>({p, i:info(p)})).filter(x=>x.i.gap!=null && !x.p.compFlag && x.i.m.n>=2);
+  const upG = gapsAll.filter(x=>x.i.st==="above").sort((a,b)=>b.i.gap-a.i.gap).slice(0,3), dnG = gapsAll.filter(x=>x.i.st==="below").sort((a,b)=>a.i.gap-b.i.gap).slice(0,3);
+  const gLine = (x, cls) => `<a class="hgl ${cls}" href="${pLink("cat",x.p)}" data-pid="${esc(x.p.id)}"><span>${esc(x.p.name)}<span class="small"> · ${esc((catOf(x.p.cat)||{}).name||"")}</span></span><b>${Math.round(Math.abs(x.i.gap))}%</b></a>`;
+  const chg = S.team && vis("price_changes") ? live.flatMap(p=>recentChanges(p).map(c=>({p, c}))) : null;
+  const coming = live.filter(p=>/launch/i.test(p.status||""));
+  const hl = `<aside class="hhl" aria-label="Highlights">
+    ${wins.length ? `<section class="hwin" aria-labelledby="hwH"><div class="bsh"><h2 id="hwH">Where we win</h2><b class="hwn">${wins.length}</b></div><span>${wins.length===1?"product":"products"} with a win against a competitor</span>${wins.slice(0,3).map(x=>`<a class="hwi" href="${pLink("cat",x.p)}" data-pid="${esc(x.p.id)}"><b>${esc(x.p.name)}</b><span>${esc(x.w.win[0].r.title)}</span></a>`).join("")}</section>` : ""}
+    ${upG.length || dnG.length ? `<section class="hcard" aria-labelledby="bgH"><h2 id="bgH">Biggest price gaps</h2><span class="small">Products with 2 or more competitor prices.</span>${upG.length?`<span class="hgk above">↑ Furthest above market</span>${upG.map(x=>gLine(x,"above")).join("")}`:""}${dnG.length?`<span class="hgk below">↓ Furthest below market</span>${dnG.map(x=>gLine(x,"below")).join("")}`:""}<button type="button" class="linkbtn" data-pop="gaps" aria-haspopup="dialog">Every category</button></section>` : ""}
+    ${chg || coming.length ? `<section class="hcard" aria-labelledby="twH"><h2 id="twH">This week</h2>${chg ? (chg.length ? chg.slice(0,4).map(x=>`<a class="hgl" href="${pLink("cat",x.p)}" data-pid="${esc(x.p.id)}"><span>${esc(x.p.name)}<span class="small"> · ${esc(x.c.type)}${x.c.site?", "+esc(x.c.site):""}</span></span></a>`).join("") : `<span class="small">No competitor price changes found in the last 8 days.</span>`) : ""}${coming.map(p=>`<span class="small">Coming: <a href="${pLink("cat",p)}" data-pid="${esc(p.id)}">${esc(p.name)}</a>, ${esc(p.status)}.</span>`).join("")}</section>` : ""}
+    ${sw && !S.team ? `<button type="button" class="blk" data-pop="swot" aria-haspopup="dialog"><span class="bl">SWOT progress${chev}</span><span class="bs">Reviewed categories</span></button>` : ""}
+  </aside>`;
   S.pagePopHtml = PP;
-  const nGap = gCats.reduce((t,g)=>t+g.cs.filter(c=>gPick(c).xs.length).length, 0);
-  const more = [
-    `<button type="button" class="blk" data-pop="gaps" aria-haspopup="dialog"><span class="bl">Biggest gaps${chev}</span><span class="bv">${nGap}</span><span class="bs">categories with prices, furthest product each side</span></button>`,
-    sw ? `<button type="button" class="blk" data-pop="swot" aria-haspopup="dialog"><span class="bl">SWOT progress${chev}</span><span class="bv">${(()=>{ const cats = S.cats.filter(c=>c.type!=="list"); const r = cats.filter(c=>c.swot && c.swot.status==="reviewed").length; return r+" of "+cats.length; })()}</span><span class="bs">categories reviewed</span></button>` : "",
-    S.team ? `<a class="blk" href="#coverage"><span class="bl">Coverage${chev}</span><span class="bv">Open</span><span class="bs">How much revenue and margin is checked. Target 70%.</span></a>` : ""
-  ].join("");
+  const nLeave = [...S.prods.values()].filter(isLeave).length;
+  const quick = `<div class="hquick"><button type="button" class="hsrch" data-hsearch="1"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search ${live.length} products, codes or websites</button>
+    <nav class="hlinks" aria-label="Shortcuts"><a href="#slots">Good, Better, Best</a><a href="#table">Summary of all prices</a><a href="#report">QBR report</a><a href="#discontinued">Discontinued (${nLeave})</a>${S.team?`<a href="#coverage">Coverage</a>`:""}</nav></div>`;
+  const greet = S.team && ROLE().name ? (()=>{ const h = new Date().getHours(); return (h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", "+String(ROLE().name).split(" ")[0]; })() : "";
   return `<h1 class="sr">Aidacare Category Management</h1>
-  ${strip}
-  <section class="hsec" aria-labelledby="mgrH"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 id="mgrH">By category manager</h2><span class="small">Tap a name to see the categories</span></div><div class="bgrid hmgrs">${mBlocks}</div></section>
-  <section class="hsec" aria-labelledby="moreH"><div class="row"><h2 id="moreH">More</h2></div><div class="bgrid">${more}</div></section>
+  <section class="hsec hstart"><div class="row"><h2>${greet?`<span class="hgreet">${esc(greet)}</span>`:""}Category Management</h2>${quick}</div></section>
+  ${work}
+  <div class="hcols">${healthSec}${hl}</div>
   ${S.team?`<p class="foot">${S.canWrite && window.CPB && CPB.isAdmin && CPB.isAdmin() ? `<button type="button" class="linkbtn" data-settings="logins">Team logins</button> · ` : ""}<button type="button" class="linkbtn" data-settings="visible">Visible to sales</button> · <button type="button" class="linkbtn" data-settings="settings">Price settings</button></p>`:""}`;
 }
 function renderMgr(id){
@@ -2176,7 +2313,7 @@ function wlBox(p){
   return `<div class="wlbox"><div class="wlc win"><h4>Where we win</h4>${wlList(w.win, null, "No clear win proven yet.")}</div><div class="wlc lose"><h4>Where they win</h4>${wlList(w.lose, null, "None found so far.")}</div>
     ${w.open?`<p class="small wlf">${w.open} not proven yet.</p>`:""}</div>`;
 }
-/* Our price against the market (Paula, 30 Nov 2026, product page option A): every competitor price as a dot on one
+/* Pricing overview (Paula, 30 Nov 2026, product page option A; renamed from "Our price against the market"): every competitor price as a dot on one
    line, lowest first, with our LIST and the market average marked. Prices not used in the average say so. */
 function priceSec(p, i){
   const pv = stView(p), sk = i.sku ? skuOf(pv) : null, showC = vis("competitor_prices");
@@ -2204,7 +2341,27 @@ function priceSec(p, i){
   const skR = i.sku ? skuOf(pv) : null, kind = (p.sizes||{}).kind==="type" ? "type" : "size", szr = skR ? skR.rows.filter(r=>r.k!=="?" && r.list!=null) : [];
   const side = `<aside class="pside" aria-labelledby="bh-list"><h3 id="bh-list">${szr.length>1?"Our LIST by "+kind:"Our LIST"}</h3>${szr.length>1 ? szr.map(r=>`<div class="psr"><span>${esc(SZ[r.k]||r.k)}${skR.b && r.k===skR.b.k?`<span class="small">Used to compare</span>`:""}</span><b>${money0(withGst(r.list))}</b></div>`).join("") : `<div class="psr"><span>${esc(ourLbl)}</span><b>${i.listC!=null?money0(i.listC):"Not set"}</b></div>`}
     <p class="small">${szr.length>1 ? "The market average uses competitor prices for the same "+kind+"." : "The market average counts each competitor once."}</p><button type="button" class="linkbtn" data-pop="price" aria-haspopup="dialog">How it is worked out</button></aside>`;
-  return `<section class="psec" aria-labelledby="bh-price"><div class="pmain"><h3 id="bh-price">${showC?"Our price against the market":"Our price"}${showC?teamTag("competitor_prices"):""}</h3>${showC ? (nComp ? list : `<p class="small">No competitor prices yet.</p>`)+foot : ""}</div>${side}</section>`;
+  return `<section class="psec" aria-labelledby="bh-price"><div class="pmain"><h3 id="bh-price">${showC?"Pricing overview":"Our price"}${showC?teamTag("competitor_prices"):""}</h3>${showC ? (nComp ? list : `<p class="small">No competitor prices yet.</p>`)+foot : ""}</div>${side}</section>`;
+}
+/* Pricing by state (Paula, 30 Nov 2026): the top websites a customer finds in NSW, VIC and QLD, cheapest delivered price
+   first, from the latest weekly search. A website that is not on the board yet comes in as an "Add website" suggestion:
+   the team sees it tagged, visitors do not, and it is left out of averages until Paula approves it. */
+const ST_SHOW = ["NSW","VIC","QLD"], ST_PC = {NSW:"Sydney 2001", VIC:"Melbourne 3001", QLD:"Brisbane 4001"};
+const onBoard = (p, x) => { const s = lc(x.site); return !!s && p.comps.some(c=>c.sites.some(y=>lc(y.site)===s)); };
+function stateSec(p, i){
+  if(!vis("competitor_prices")) return "";
+  const rows = stateLatest(p).filter(x=>S.team || onBoard(p, x));
+  const title = `<h3 id="bh-state">Pricing by state${teamTag("competitor_prices")}</h3>`;
+  if(!rows.length) return `<section class="ssec" aria-labelledby="bh-state">${title}<p class="small">No prices by state yet. The weekly search adds the top websites a customer finds in NSW, VIC and QLD, with freight to Sydney 2001, Melbourne 3001 and Brisbane 4001.</p></section>`;
+  const used = ST_SHOW.concat(STATES.filter(s=>!ST_SHOW.includes(s) && rows.some(x=>x.state===s)));
+  const key = x => x.found && x.delivered!=null ? x.delivered : Infinity;
+  const col = s => { const r = rows.filter(x=>x.state===s).sort((a,b)=>key(a)-key(b)), top = r.slice(0,5);
+    return `<div class="stc"><h4>${s}${ST_PC[s]?`<span class="small">${ST_PC[s]}</span>`:""}</h4>${top.length ? `<ol class="stl">${top.map(x=>{ const fr = x.freight==null ? "freight not found" : x.freight===0 ? "free freight" : money0(x.freight)+" freight";
+        return `<li><span class="stn"><b>${safeUrl(x.url)?`<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.site)}</a>`:esc(x.site)}</b><span class="small">${esc(x.comp)}</span>${onBoard(p, x)?"":`<span class="tag sno">New website, waiting for Paula</span>`}</span><span class="stp">${!x.found || x.price==null ? "Not found" : x.delivered!=null ? money0(x.delivered)+`<span class="small">${money0(x.price)} + ${fr}</span>` : money0(x.price)+`<span class="small">Freight not found</span>`}</span></li>`; }).join("")}</ol>${r.length>5?`<span class="small">${r.length-5} more on the detail page</span>`:""}` : `<p class="small">Not searched yet.</p>`}</div>`; };
+  const date = rows.map(x=>x.date).filter(Boolean).sort().pop();
+  return `<section class="ssec" aria-labelledby="bh-state"><div class="bsh">${title}<span class="small">Delivered price is the product price plus freight, cheapest first${date?". Checked "+esc(fmtDate(date)):""}.</span></div>
+    <div class="stg">${used.map(col).join("")}</div>
+    <div class="row" style="justify-content:space-between;gap:8px"><span class="small">${esc(i.sz ? basisWord(i) : "Our LIST")} ${i.listC!=null?money0(i.listC):"not set"}, before freight.</span><a class="linkbtn" href="#detail/${esc(p.id)}" data-detail="${esc(p.id)}">All prices by state and history</a></div></section>`;
 }
 /* Compare tab (Paula, 30 Nov 2026, option B): our product next to every competitor at once, plus one of ours if picked.
    Visitors see We win and They win only; the team also sees Same, Not proven and Not found, and the working notes. */
@@ -2483,7 +2640,8 @@ function crBox(p){
 function sugRow(p, x, withProduct){
   const pending = x.status==="Pending", admin = !!S.canWrite;
   const c = x.no ? p.comps[x.no-1] : null, site = c && x.site ? c.sites[x.site-1] : null;
-  const what = x.kind==="Add competitor" ? `Add ${esc(sugName(x)||"a competitor")}${x.website||x.url?" ("+esc([x.website,x.url].filter(Boolean).join(", "))+")":""}`
+  const what = x.kind==="Add website" ? `Add ${esc(x.website||"a website")} for ${esc((c&&c.name)||"this competitor")}${x.url?" ("+esc(x.url)+")":""}`
+    : x.kind==="Add competitor" ? `Add ${esc(sugName(x)||"a competitor")}${x.website||x.url?" ("+esc([x.website,x.url].filter(Boolean).join(", "))+")":""}`
     : x.kind==="Fix competitor" ? `${esc(x.current||(c&&c.name)||"")} should be ${esc(sugName(x)||"(see comment)")}`
     : `Website ${esc(x.current||"")} should be ${esc([x.website,x.url].filter(Boolean).join(" ")||"(see comment)")}`;
   const meta = `${esc(whoName(x.by))}, ${esc(fmtDate((x.at||"").slice(0,10)))}${x.comment?". "+esc(x.comment):""}`;
@@ -2492,7 +2650,7 @@ function sugRow(p, x, withProduct){
   const sid = esc(x.id);
   const nameVal = x.kind==="Fix competitor" ? (sugName(x) || (c&&c.name) || "") : sugName(x);
   const form = pending && admin ? `<div style="display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
-      ${x.kind!=="Fix website"?`<input data-sgin="${sid}" data-sgf="name" aria-label="Competitor product name" placeholder="Competitor product name" value="${esc(nameVal)}">`:""}
+      ${x.kind!=="Fix website" && x.kind!=="Add website"?`<input data-sgin="${sid}" data-sgf="name" aria-label="Competitor product name" placeholder="Competitor product name" value="${esc(nameVal)}">`:""}
       ${x.kind!=="Fix competitor"?`<input data-sgin="${sid}" data-sgf="website" aria-label="Website name" placeholder="Website name" value="${esc(x.website || (site&&site.site) || "")}"><input data-sgin="${sid}" data-sgf="url" aria-label="Product page link" placeholder="https://" value="${esc(x.url || (site&&site.url) || "")}">`:""}
       <input data-sgin="${sid}" data-sgf="note" aria-label="Note" placeholder="Note (optional)">
       <span class="row" style="gap:6px"><button type="button" class="btn primary" data-sgok="${sid}" data-sgp="${esc(p.id)}">Approve</button><button type="button" class="btn" data-sgno="${sid}" data-sgp="${esc(p.id)}">Reject</button></span></div>` : "";
@@ -2587,7 +2745,7 @@ function stateLatest(p){
 }
 /* National average delivered price: each competitor product counts once (its websites and states averaged first). */
 function deliveredAvg(p){
-  const rows = stateLatest(p).filter(x=>x.found && x.delivered!=null); if(!rows.length) return null;
+  const rows = stateLatest(p).filter(x=>x.found && x.delivered!=null && onBoard(p, x)); if(!rows.length) return null;
   const by = new Map(); rows.forEach(x=>{ if(!by.has(x.comp)) by.set(x.comp, []); by.get(x.comp).push(x.delivered); });
   const per = [...by.values()].map(v=>v.reduce((a,b)=>a+b,0)/v.length), vals = rows.map(x=>x.delivered);
   return {avg: per.reduce((a,b)=>a+b,0)/per.length, comps: per.length, n: rows.length, low: Math.min(...vals), high: Math.max(...vals),
@@ -2622,7 +2780,7 @@ function renderDetail(pid){
   const open = `<a href="${isLeave(p) ? "#discontinued/p/"+esc(p.id) : "#cat/"+esc(p.cat)+"/"+esc(p.id)}">Open the product</a>`;
   const head = `<div class="ph"><div>${backBtn()}<h1>${esc(p.name)}: prices by state</h1><p class="sub">Delivered price is the product price plus freight, GST-free, from the weekly price check. Postcodes: Sydney 2001, Melbourne 3001, Brisbane 4001. ${open}</p></div></div>`;
   if(!vis("competitor_prices")) return head + `<p class="msg">Competitor prices are not visible to sales.</p>`;
-  const rows = stateLatest(p);
+  const rows = stateLatest(p).filter(x=>S.team || onBoard(p, x));
   if(!rows.length) return head + `<p class="msg">No prices by state yet. The weekly price search adds them here, one row per product, competitor, website and state.</p>`;
   const d = deliveredAvg(p), i = info(p);
   const used = STATES.filter(s=>rows.some(x=>x.state===s));
@@ -3019,19 +3177,17 @@ document.addEventListener("change", async e=>{
   sel.disabled = false;
 });
 /* Home: SWOT progress for the team (Not started, Draft, Ready for review, Reviewed), and what waits for Paula or Luke. */
-function swotHome(){
-  if(!S.team) return "";
+/* Home SWOT pop-out (Paula, 30 Nov 2026): one line per SWOT waiting for review or still a draft, so the team can open it. */
+function swotPop(){
   const cats = S.cats.filter(c=>c.type!=="list"), prods = cats.flatMap(c=>prodsIn(c.id)).filter(p=>!isLeave(p));
   const stOf = o => o.swot ? o.swot.status : "none";
-  const cnt = list => { const n = {none:0, draft:0, review:0, reviewed:0}; list.forEach(o=>n[stOf(o)]++); return n; };
-  const nc = cnt(cats), np = cnt(prods);
-  const waiting = cats.filter(c=>stOf(c)==="review").map(c=>({h:"#cat/"+c.id, name:c.name+" (category)", by:c.swot.updatedBy, cv:true, id:c.id}))
-    .concat(prods.filter(p=>stOf(p)==="review").map(p=>({h:"#cat/"+p.cat+"/"+p.id, name:p.name, by:p.swot.updatedBy})));
-  const box = (n, k, cls) => `<div class="qcard ${cls}"><span class="qk">${k}</span><span class="qv">${n.none+n.draft+n.review+n.reviewed?Math.round(n.reviewed/(n.none+n.draft+n.review+n.reviewed)*100):0}%</span><span class="qs">${n.reviewed} of ${n.none+n.draft+n.review+n.reviewed} reviewed${n.review?`, ${n.review} ready for review`:""}</span></div>`;
-  const rv = !!ROLE().swot_reviewer;
-  return `<section class="hsec" aria-labelledby="swH"><div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px"><h2 id="swH">SWOT progress</h2><span class="small">Team only</span></div>
-    <div class="qcards swq">${box(nc,"Categories","all")}${box(np,"Products","all")}</div>
-    ${waiting.length?`<div class="swwait"><b>${rv?"Waiting for your review":"Waiting for Paula or Luke"} (${waiting.length})</b><ul>${waiting.map(w=>`<li><a href="${esc(w.h)}" ${w.cv?`data-swcv="${esc(w.id)}"`:""}>${esc(w.name)}</a>${w.by?`<span class="small"> sent by ${esc(w.by)}</span>`:""}</li>`).join("")}</ul></div>`:""}</section>`;
+  const row = (o, cat) => ({st:stOf(o), name:o.name, by:o.swot && o.swot.updatedBy, h: cat ? "#cat/"+o.id : pLink("cat",o), cv: cat ? o.id : "", pid: cat ? "" : o.id, sub: cat ? "Category SWOT" : ((catOf(o.cat)||{}).name||"")});
+  const rows = cats.map(c=>row(c, true)).concat(prods.map(p=>row(p, false)));
+  const nRc = cats.filter(c=>stOf(c)==="reviewed").length, nRp = prods.filter(p=>stOf(p)==="reviewed").length;
+  const list = (st, label) => { const xs = rows.filter(r=>r.st===st); return xs.length ? `<h4 class="poph4">${label} (${xs.length})</h4><div class="rrows">${xs.map(r=>`<a class="prow" href="${esc(r.h)}"${r.pid?` data-pid="${esc(r.pid)}"`:""}${r.cv?` data-swcv="${esc(r.cv)}"`:""}><span class="pnm">${esc(r.name)}<span class="small">${esc(r.sub)}${r.by ? (/^draft by /i.test(r.by) ? ` · ${esc(r.by)}, for you to check` : ` · saved by ${esc(r.by)}`) : ""}</span></span></a>`).join("")}</div>` : ""; };
+  const any = rows.some(r=>r.st==="draft" || r.st==="review");
+  return `<p class="small">Reviewed: ${nRc} of ${cats.length} categories and ${nRp} of ${prods.length} products.</p>
+    ${list("review", ROLE().swot_reviewer ? "Waiting for your review" : "Waiting for Paula or Luke")}${list("draft", "Drafts to finish and send for review")}${any ? "" : `<p class="small">No drafts and nothing waiting for review.</p>`}`;
 }
 document.addEventListener("click", e=>{ const a = e.target.closest && e.target.closest("[data-swcv]"); if(a){ S.cv = "swot"; } }, true);
 /* Product detail: jump menu to each section (design refresh, 27 Nov 2026). */
@@ -3151,6 +3307,7 @@ function detail(p){
   return `<div class="dhead${S.dMin?" min":""}"><span class="dtile${p.img?"":" none"}">${p.img?`<img src="${esc(p.img)}" alt="">`:"No photo yet"}</span><h2 id="dName" tabindex="-1">${esc(p.name)}</h2><div class="dkeys"><span class="dk"><small>${LL(i.sz ? basisWord(i) : "Our LIST")}</small><b>${i.listC!=null?money0(i.listC):"Not set"}</b></span><span class="dk"><small>Market average</small><b>${i.m.n?money0(i.m.avg):"n/a"}</b></span>${i.gap!=null ? `<span class="dpos">${gapPill(i.gap)}</span>` : ""}</div><div class="dacts"><span class="small" id="dMsg" aria-live="polite">${S.peSaved && S.peSaved.pid===p.id && Date.now()<S.peSaved.until ? "Saved. It's live now." : ""}</span><button type="button" class="btn" data-export="${esc(p.id)}">${S.dl?"Export to Excel":"Copy for Excel"}</button>${editBtns(p)}</div><button type="button" class="xbtn" id="dClose" aria-label="Close details"><span class="xi" aria-hidden="true">×</span><svg class="bi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>${tabs}</div>
   <div class="blocks" id="dpanel"${cmpT?` role="tabpanel" aria-labelledby="dt-${tab}"`:""}>${tab==="compare" ? cmpT.html : `
     ${priceSec(p, i)}
+    ${stateSec(p, i)}
     ${wlSec}
     ${why?`<section class="bsec" aria-labelledby="bh-why"><div class="bsh"><h3 id="bh-why">Why people buy it${teamTag("why_buy")}</h3>${S.team ? `<span class="small">${rs.every(r=>r.status==="Confirmed")?"Confirmed":"Proposed until the category manager confirms"}</span>` : ""}</div>${lastEdited(p,"why_buy")}<div class="bgrid why">${why}</div></section>`:""}
     ${aboutSec}
@@ -4083,6 +4240,7 @@ document.addEventListener("click", e=>{
   if(hit("#dlGbb")){ exportGbb(); return; }
   if((el=hit("#copyGbb"))){ copyTsv(gbbCopyRows(el.dataset.cat||null), $("#gbbMsg")); return; }
   if((el=hit("#copyMgr"))){ copyTsv(mgrCopyRows(el.dataset.mgr), $("#mgrMsg")); return; }
+  if(hit("[data-hsearch]")){ const sb = $("#srchBtn"), q = $("#gq"); if(sb && sb.offsetParent && sb.getAttribute("aria-expanded")!=="true") sb.click(); setTimeout(()=>{ if(q){ q.focus(); q.scrollIntoView({block:"nearest"}); } }, 30); return; }
   if((el=hit("[data-dtab]"))){ if(S.pop){ S.pop = null; renderPop(null); } S.dtab = {pid:drawerFor, tab:el.dataset.dtab}; renderDrawer(route()); setTimeout(()=>{ const t=$("#dt-"+S.dtab.tab); if(t) t.focus(); }, 0); return; }
   if((el=hit("[data-cmp]"))){ if(S.pop){ S.pop = null; renderPop(null); } S.dtab = {pid:drawerFor, tab:"compare"}; renderDrawer(route()); setTimeout(()=>{ const t=$("#dt-compare"); if(t) t.focus(); }, 0); return; }
   if(hit("[data-cmpx]")){ S.cmp = null; renderDrawer(route()); setTimeout(()=>{ const x=$("#cmpAdd"); if(x) x.focus(); }, 0); return; }
