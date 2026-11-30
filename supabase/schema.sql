@@ -1583,3 +1583,39 @@ exception when duplicate_object then null; when undefined_object then null;
 end $$;
 alter function public.clean_text(text, int, text) set search_path = public;
 alter function public.clean_url(text, text) set search_path = public;
+
+-- ---------- 30 Nov 2026 (Paula) ----------
+-- Open checks (the "To confirm" list: facts where sources disagree) are team only, never public.
+-- Applied as migration open_checks_team_only.
+drop policy if exists open_checks_read on public.open_checks;
+create policy open_checks_read on public.open_checks for select to anon, authenticated
+  using ((select public.is_team()));
+
+-- Category SWOT, who we compete with: ILS and Country Care Group (incl. KCare) are fixed rows on Seat Walkers only.
+-- Row 1 is always Aidacare. On every other category rows 2 to 4 are open (company and website).
+-- Applied as migration swot_competitors_fixed_rows_seat_walkers_only, which also named the brand on the existing
+-- draft rows 2 and 3 of Cushions, Homecare Beds, Homecare Mattresses and Wheelchairs.
+create or replace function public.save_swot_competitor(p_scope text, p_item text, p_row int, p_field text, p_value text)
+returns timestamptz language plpgsql security definer set search_path = public as $$
+declare st text; t timestamptz := now(); v text := nullif(trim(coalesce(p_value,'')),'');
+begin
+  if not public.is_team() then raise exception 'Sign in with a team email to edit a SWOT.' using errcode = '42501'; end if;
+  if not public.swot_item_ok(p_scope, p_item) then raise exception 'Unknown product or category.'; end if;
+  if p_row not between 1 and 4 then raise exception 'Unknown row.'; end if;
+  if p_field not in ('company','website','product','reason_1','reason_2','reason_3') then raise exception 'Unknown field.'; end if;
+  if p_field in ('company','website') and (p_row = 1 or (p_scope = 'category' and p_item = 'seat-walkers' and p_row <> 4)) then
+    raise exception 'Only the open rows take a company and website.';
+  end if;
+  if v is not null and length(v) > 300 then raise exception 'Keep it under 300 characters.'; end if;
+  select status into st from public.swot_entries where scope = p_scope and item_id = p_item;
+  if st is null then insert into public.swot_entries (scope, item_id, status) values (p_scope, p_item, 'draft'); st := 'draft'; end if;
+  if st <> 'draft' then raise exception 'This SWOT is not a draft. Move it back to draft to edit it.'; end if;
+  insert into public.swot_competitors (scope, item_id, row_no, updated_at, updated_by) values (p_scope, p_item, p_row, t, public.my_name())
+    on conflict (scope, item_id, row_no) do nothing;
+  execute format('update public.swot_competitors set %I = $1, updated_at = $2, updated_by = $3 where scope = $4 and item_id = $5 and row_no = $6', p_field)
+    using v, t, public.my_name(), p_scope, p_item, p_row;
+  update public.swot_entries set updated_at = t, updated_by = public.my_name() where scope = p_scope and item_id = p_item;
+  return t;
+end $$;
+revoke all on function public.save_swot_competitor(text, text, int, text, text) from public, anon;
+grant execute on function public.save_swot_competitor(text, text, int, text, text) to authenticated;

@@ -398,6 +398,7 @@ details.rsec > :not(summary){margin:0 16px 14px}
 .cmpt td{width:calc(50% - 95px)}
 .cmpt tr.hd th,.cmpt tr.hd td{border-top:0}
 .cmpt .ch2{display:flex;align-items:center;gap:10px} .cmpt .ch2 .small{display:block}
+.cmph{margin:10px 0 0;font-size:14px;color:var(--ink)} .cmpl{display:flex;flex-wrap:wrap;gap:8px} .cmpl .btn{white-space:normal;text-align:left;height:auto;min-height:40px}
 .cmpb{margin-left:auto;font-size:13px;color:var(--teal)}
 .ch:has(.cmpb){display:flex;align-items:center;gap:8px}
 @media (max-width:700px){ .cmpt th{width:auto} .cmpt tr{display:grid;grid-template-columns:1fr 1fr} .cmpt th{grid-column:1/-1;padding-bottom:0;border-top:1px solid var(--line2)} .cmpt td{border-top:0;width:auto} }
@@ -2069,7 +2070,7 @@ function compOfRow(rowName, names){
 function cmpWhy(q){
   const rs = ((q.wpb && q.wpb.reasons) || []).slice().sort((a,b)=>a.no-b.no);
   if(!rs.length) return `<span class="small">Not filled in yet</span>`;
-  return `<ol>${rs.map(r=>`<li><b>${esc(r.title)}</b>${r.status!=="Confirmed"?` <span class="tag sno" style="margin:0">Proposed</span>`:""}<span class="small" style="display:block">${esc(r.need)}</span></li>`).join("")}</ol>`;
+  return `<ol>${rs.map(r=>`<li><b>${esc(r.title)}</b>${S.team && r.status!=="Confirmed"?` <span class="tag sno" style="margin:0">Proposed</span>`:""}<span class="small" style="display:block">${esc(r.need)}</span></li>`).join("")}</ol>`;
 }
 /* Where we win / where they win (David's ask, Paula 29 Nov 2026): read straight from the Why people buy results.
    Better = we win, Worse = they win. Same, Not proven and Not found are counted as still to check. Nothing is invented. */
@@ -2090,7 +2091,7 @@ function winLose(p, compName){
 function wlList(items, compName, emptyTxt){
   if(!items.length) return `<p class="small" style="margin:0">${emptyTxt}</p>`;
   return `<ul class="wl">${items.map(x=>`<li><b>${esc(x.r.title)}</b>${compName
-    ? [...new Set(x.rows.map(c=>`Us: ${c.ours||"Not found"}. Them: ${c.theirs||"Not found"}.`))].map((t,i,a)=>`<span class="small">${a.length>1?esc(x.rows[i].comp)+": ":""}${esc(t)}</span>`).join("")
+    ? [...new Set(x.rows.map(c=>`Us: ${String(c.ours||"Not found").replace(/[.\s]+$/,"")}. Them: ${String(c.theirs||"Not found").replace(/[.\s]+$/,"")}.`))].map((t,i,a)=>`<span class="small">${a.length>1?esc(x.rows[i].comp)+": ":""}${esc(t)}</span>`).join("")
     : `<span class="small">${x.r.no}. Against ${esc(x.who.join(", "))}</span>`}</li>`).join("")}</ul>`;
 }
 function wlBox(p){
@@ -2106,10 +2107,10 @@ function cmpWhyRows(p, compName){
   return [wl].concat(rs.map(r=>{
     const names = compsOf(p).map(c=>c.name);
     const rows = r.comps.filter(c=>compOfRow(c.comp, names)===compName);
-    const label = `${r.no}. ${esc(r.title)}${r.status!=="Confirmed"?` <span class="tag sno" style="margin:0">Proposed</span>`:""}<span class="small" style="display:block;font-weight:400">${esc(r.need)}</span><span class="small" style="display:block;font-weight:400">Measure: ${esc(r.measure)}</span>`;
+    const label = `${r.no}. ${esc(r.title)}${S.team && r.status!=="Confirmed"?` <span class="tag sno" style="margin:0">Proposed</span>`:""}<span class="small" style="display:block;font-weight:400">${esc(r.need)}</span><span class="small" style="display:block;font-weight:400">Measure: ${esc(r.measure)}</span>`;
     if(!rows.length) return [label, `<span class="small">Not compared yet</span>`, ""];
     const ours = rows.map(c=>`<div>${rows.length>1?`<span class="small">${esc(c.comp)}: </span>`:""}${esc(c.ours||"Not found")}</div>`).join("");
-    const theirs = rows.map(c=>`<div>${c.result?`<span class="tag ${WPB_RES[c.result]||"sno"}" style="margin:0 6px 0 0">${esc(c.result)}</span>`:""}${esc(c.theirs||"Not found")}${c.note?`<span class="small" style="display:block">${esc(c.note)}</span>`:""}</div>`).join("");
+    const theirs = rows.map(c=>`<div>${c.result && S.team?`<span class="tag ${WPB_RES[c.result]||"sno"}" style="margin:0 6px 0 0">${esc(c.result)}</span>`:""}${esc(c.theirs||"Not found")}${c.note && S.team?`<span class="small" style="display:block">${esc(c.note)}</span>`:""}</div>`).join("");
     return [label, ours, theirs];
   }));
 }
@@ -2145,7 +2146,7 @@ function cmpBox(p){
       ["Selling points", why(p), `<span class="small">Not on the board</span>`],
       ...(vis("why_buy") ? cmpWhyRows(p, c.name) : [])];
   }
-  return `<section class="cmpw" aria-labelledby="cmpH"><div class="row" style="justify-content:space-between;align-items:center"><h3 id="cmpH">${esc(p.name)} vs ${esc(title)}</h3><button type="button" class="btn" id="cmpX">Close comparison</button></div><table class="cmpt"><tbody>${rows.map(([l,x,y],ri)=>`<tr${ri===0?' class="hd"':""}><th scope="row">${l}</th><td>${x}</td><td>${y}</td></tr>`).join("")}</tbody></table></section>`;
+  return `<section class="cmpw" aria-labelledby="cmpH"><div class="row" style="justify-content:space-between;align-items:center"><h3 id="cmpH" tabindex="-1">${esc(p.name)} vs ${esc(title)}</h3><button type="button" class="btn" id="cmpX">Close comparison</button></div><table class="cmpt"><tbody>${rows.map(([l,x,y],ri)=>`<tr${ri===0?' class="hd"':""}><th scope="row">${l}</th><td>${x}</td><td>${y}</td></tr>`).join("")}</tbody></table></section>`;
 }
 /* ---------- product review with David: agree the competitors ---------- */
 const PRV = [["agree","Agreed"],["remove","Remove"],["replace","Replace"]];
@@ -2199,7 +2200,7 @@ document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState=
 const WPB_RES = {"Better":"sst", "Same":"eq", "Worse":"lo", "Not proven":"sno", "Not found":"sno"};
 const wpbOf = p => p.wpb || {reasons:[], checks:[], progress:""};
 const srcLink = (u, t, l) => safeUrl(u) ? `<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(l)}${t?" ("+esc(t)+")":""}</a>` : "";
-/* Open checks for the To confirm pop-out (team can tick and comment). */
+/* Open checks for the To confirm pop-out. Team only (Paula, 30 Nov 2026); the team can tick and comment. */
 function wpbChecks(p){
   const w = wpbOf(p);
   return `<div class="szbox wpb" data-wpbp="${esc(p.id)}" style="border:0;padding:0;box-shadow:none">${w.checks.map(c=>`<div class="wpbck">
@@ -2209,11 +2210,11 @@ function wpbChecks(p){
 }
 /* One reason, in its pop-out: the need first, then each competitor with our value, theirs and the result. */
 function reasonPop(r){
-  const chip = k => k ? `<span class="rchip ${k==="Better"?"better":k==="Same"?"same":k==="Worse"?"worse":"open"}">${k==="Better"?"✓":k==="Same"?"=":k==="Worse"?"✕":"?"} ${esc(k)}</span>` : "";
+  const chip = k => k && S.team ? `<span class="rchip ${k==="Better"?"better":k==="Same"?"same":k==="Worse"?"worse":"open"}">${k==="Better"?"✓":k==="Same"?"=":k==="Worse"?"✕":"?"} ${esc(k)}</span>` : "";
   return `<p class="rneed">${esc(r.need||"")}</p>
     ${r.measure?`<span class="small"><b>Measure:</b> ${esc(r.measure)}</span>`:""}
-    <div class="rrows">${r.comps.map(c=>`<div class="rrow"><span class="rc">${esc(c.comp)}</span>${chip(c.result)}<span class="rv">Ours ${esc(c.ours||"Not found")}${c.ourUrl?` ${srcLink(c.ourUrl, c.ourType, "Source")}`:""}</span><span class="rv">Theirs ${esc(c.theirs||"Not found")}${c.url?` ${srcLink(c.url, c.type, "Source")}`:""}</span>${c.note?`<details class="rnote"><summary>Note</summary><span class="small">${esc(c.note)}</span></details>`:""}</div>`).join("") || `<p class="small">No competitor compared yet.</p>`}</div>
-    <span class="small">Feature: ${esc(String(r.feature||"Not recorded").replace(/[.\s]+$/,""))}. People say: ${esc(String(r.say||"Not recorded").replace(/[.\s]+$/,""))}.${r.date?" Checked "+esc(fmtDate(r.date))+".":""}${r.status==="Confirmed"?" Confirmed.":" Proposed."}</span>`;
+    <div class="rrows">${r.comps.map(c=>`<div class="rrow"><span class="rc">${esc(c.comp)}</span>${chip(c.result)}<span class="rv">Ours ${esc(c.ours||"Not found")}${c.ourUrl?` ${srcLink(c.ourUrl, c.ourType, "Source")}`:""}</span><span class="rv">Theirs ${esc(c.theirs||"Not found")}${c.url?` ${srcLink(c.url, c.type, "Source")}`:""}</span>${c.note && S.team?`<details class="rnote"><summary>Note</summary><span class="small">${esc(c.note)}</span></details>`:""}</div>`).join("") || `<p class="small">No competitor compared yet.</p>`}</div>
+    <span class="small">Feature: ${esc(String(r.feature||"Not recorded").replace(/[.\s]+$/,""))}. People say: ${esc(String(r.say||"Not recorded").replace(/[.\s]+$/,""))}.${r.date?" Checked "+esc(fmtDate(r.date))+".":""}${S.team ? (r.status==="Confirmed"?" Confirmed.":" Proposed.") : ""}</span>`;
 }
 /* The pop-out over the product page: opened from a block, closed with ×, the background or Escape. */
 function renderPop(p){
@@ -2232,19 +2233,19 @@ function closePop(){ const k = S.pop && S.pop.key; S.pop = null; renderPop(null)
 function wpbBox(p){
   if(!vis("why_buy")) return "";
   const w = wpbOf(p), reasons = w.reasons.slice().sort((a,b)=>a.no-b.no), ed = S.canWrite && S.wpbEd && S.wpbEd.pid===p.id ? S.wpbEd : null;
-  const head = `<div class="row" style="justify-content:space-between;align-items:baseline"><h3>Why people buy${teamTag("why_buy")}</h3><span class="small">${reasons.length?(reasons.every(r=>r.status==="Confirmed")?"Confirmed":"Proposed until the category manager confirms"):""}</span></div>${lastEdited(p,"why_buy")}`;
-  if(!reasons.length && !w.checks.length) return `<div class="szbox">${head}<p class="small" style="margin:0">${w.progress==="Skipped" ? "Skipped"+(w.skipWhy?": "+esc(w.skipWhy):".") : "Not filled in yet."}</p></div>`;
+  const head = `<div class="row" style="justify-content:space-between;align-items:baseline"><h3>Why people buy${teamTag("why_buy")}</h3><span class="small">${S.team && reasons.length?(reasons.every(r=>r.status==="Confirmed")?"Confirmed":"Proposed until the category manager confirms"):""}</span></div>${lastEdited(p,"why_buy")}`;
+  if(!reasons.length && !(S.team && w.checks.length)) return `<div class="szbox">${head}<p class="small" style="margin:0">${w.progress==="Skipped" ? "Skipped"+(w.skipWhy?": "+esc(w.skipWhy):".") : "Not filled in yet."}</p></div>`;
   const msg = S.wpbMsg && S.wpbMsg.pid===p.id ? esc(S.wpbMsg.t) : "";
   const body = wlBox(p) + reasons.map(r => ed && ed.rid===r.id ? wpbForm(p, r, ed) : wpbView(r)).join("");
   S.fold = S.fold || {}; const ocK = "oc-"+p.id;
-  const checks = w.checks.length ? `<details class="wpbd" data-fold="${esc(ocK)}" ${S.fold[ocK]?"open":""}><summary><span>Open checks (${w.checks.filter(c=>!c.resolved).length} open)</span><span class="chev" aria-hidden="true">›</span></summary><div style="display:flex;flex-direction:column;gap:6px">${w.checks.map(c=>`<div class="wpbck">
+  const checks = S.team && w.checks.length ? `<details class="wpbd" data-fold="${esc(ocK)}" ${S.fold[ocK]?"open":""}><summary><span>Open checks (${w.checks.filter(c=>!c.resolved).length} open)</span><span class="chev" aria-hidden="true">›</span></summary><div style="display:flex;flex-direction:column;gap:6px">${w.checks.map(c=>`<div class="wpbck">
       <label class="small" style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-size:13px"><input type="checkbox" data-wpbck="${esc(c.id)}" ${c.resolved?"checked":""} ${S.canWrite?"":"disabled"} aria-label="Resolved"><span>${c.resolved?`<span class="tag sst" style="margin:0 6px 0 0">Resolved</span>`:""}${esc(c.issue)}</span></label>
       ${c.urls.length?`<span class="small">${c.urls.map((u,i)=>srcLink(u,"","Source "+(i+1))).filter(Boolean).join(" · ")}</span>`:""}
       ${S.canWrite?`<div class="row" style="gap:6px"><input id="wpbcm-${esc(c.id)}" data-wpbcm="${esc(c.id)}" aria-label="Comment" placeholder="Comment" value="${esc(S.wpbCm && S.wpbCm[c.id]!=null ? S.wpbCm[c.id] : c.comment)}" style="flex:1;min-width:0;min-height:34px;border:1px solid var(--field);border-radius:8px;padding:0 10px"><button type="button" class="btn" data-wpbcs="${esc(c.id)}">Save comment</button></div>`:(c.comment?`<span class="small">Comment: ${esc(c.comment)}</span>`:"")}</div>`).join("")}</div></details>` : "";
   return `<div class="szbox wpb" data-wpbp="${esc(p.id)}">${head}${body}${checks}<span class="small" data-wpbmsg aria-live="polite">${msg}</span></div>`;
 }
 function wpbView(r){
-  const st = r.status==="Confirmed" ? `<span class="tag sst">Confirmed</span>` : `<span class="tag sno">Proposed</span>`;
+  const st = !S.team ? "" : r.status==="Confirmed" ? `<span class="tag sst">Confirmed</span>` : `<span class="tag sno">Proposed</span>`;
   const rows = r.comps.map(c=>`<tr><th scope="row">${esc(c.comp)}</th><td class="wm">${esc(r.measure)}</td><td>${esc(c.ours||"Not found")}${c.ourUrl?`<span class="small">${srcLink(c.ourUrl, c.ourType, "Source")}</span>`:""}</td><td>${esc(c.theirs||"Not found")}${c.url?`<span class="small">${srcLink(c.url, c.type, "Source")}</span>`:""}</td><td>${c.result?`<span class="tag ${WPB_RES[c.result]||"sno"}" style="margin:0">${esc(c.result)}</span>`:""}${c.note?`<span class="small">${esc(c.note)}</span>`:""}</td></tr>`).join("");
   const tally = Object.keys(WPB_RES).map(k=>[k, r.comps.filter(c=>c.result===k).length]).filter(x=>x[1]).map(([k,n])=>`<span class="tag ${WPB_RES[k]||"sno"}" style="margin:0">${esc(k)} ${n}</span>`).join(" "), fk = "wr-"+r.id;
   S.fold = S.fold || {};
@@ -2654,8 +2655,11 @@ const SWOT_BOX = [["S","Strengths","Good things about us. What do we do better t
   ["T","Threats","Risks in the market. What could cost us sales or margin?"]];
 const SWOT_SRC = ["Sales data","Customer or showroom feedback","Competitor check","Our view"];
 const SWOT_ST = {none:"Not started", draft:"Draft", review:"Ready for review", reviewed:"Reviewed"};
-/* Who we compete with, for a category: rows 1 to 3 are fixed, row 4 is open. */
-const SWC_ROWS = [{company:"Aidacare", links:["aidacare.com.au"], ours:true},{company:"ILS", links:["ilsau.com.au"]},{company:"Country Care Group (incl. KCare)", links:["countrycaregroup.com.au","kcare.com.au"]},{company:"", links:[], open:true}];
+/* Who we compete with, for a category. Row 1 is always Aidacare. On Seat Walkers rows 2 and 3 are fixed (ILS, Country Care Group)
+   and row 4 is open; on every other category rows 2 to 4 are open (Paula, 30 Nov 2026). */
+const SWC_OURS = {company:"Aidacare", links:["aidacare.com.au"], ours:true}, SWC_OPEN = {company:"", links:[], open:true};
+const SWC_FIXED = {"seat-walkers": [{company:"ILS", links:["ilsau.com.au"]},{company:"Country Care Group (incl. KCare)", links:["countrycaregroup.com.au","kcare.com.au"]}]};
+const swcRows = T => { const fx = (T && T.scope==="category" && SWC_FIXED[T.id]) || []; return [SWC_OURS].concat(fx, [SWC_OPEN,SWC_OPEN,SWC_OPEN]).slice(0,4); };
 const swBlank = () => ({S:[0,1,2].map(()=>({t:"",src:""})), W:[0,1,2].map(()=>({t:"",src:""})), O:[0,1,2].map(()=>({t:"",src:""})), T:[0,1,2].map(()=>({t:"",src:""}))});
 const swCompBlank = () => [0,1,2,3].map(()=>({company:"", website:"", product:"", reason:["","",""]}));
 const swDom = key => key.replace(/[^a-z0-9_-]/gi, "-");
@@ -2695,8 +2699,8 @@ function swotChecksHtml(T, d){
 }
 const swUrl = w => { const v = String(w||"").trim(); if(!/^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(v)) return ""; return /^https?:\/\//i.test(v) ? v : "https://"+v; };
 const swLinks = ls => ls.map(l=>`<a href="https://${esc(l)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(" · ");
-function swotCompSee(d){
-  const cards = d.comps.map((c,i)=>{ const R = SWC_ROWS[i];
+function swotCompSee(T, d){
+  const RW = swcRows(T), cards = d.comps.map((c,i)=>{ const R = RW[i];
     if(R.open && !c.company.trim() && !c.product.trim()) return "";
     const name = R.open ? c.company : R.company, links = R.open ? (swUrl(c.website)?`<a href="${esc(swUrl(c.website))}" target="_blank" rel="noopener">${esc(c.website)}</a>`:"") : swLinks(R.links);
     const rs = c.reason.filter(x=>x.trim());
@@ -2704,14 +2708,14 @@ function swotCompSee(d){
   return `<h4 class="swsub">Who we compete with</h4><div class="swcg">${cards}</div>`;
 }
 function swotSee(T, d){
-  return `${T.scope==="category" ? swotCompSee(d) : ""}${T.scope==="category"?`<h4 class="swsub">SWOT</h4>`:""}<div class="swgrid">${SWOT_BOX.map(([k,name,hint])=>{ const L = d.pts[k].filter(x=>x.t.trim());
+  return `${T.scope==="category" ? swotCompSee(T, d) : ""}${T.scope==="category"?`<h4 class="swsub">SWOT</h4>`:""}<div class="swgrid">${SWOT_BOX.map(([k,name,hint])=>{ const L = d.pts[k].filter(x=>x.t.trim());
     return `<div class="swb sw-${k}"><div class="swh"><b>${k} ${name}</b><span>${esc(hint.split(". ")[0])}.</span></div><ol class="swl">${L.length?L.map(x=>{ const n = d.pts[k].indexOf(x); return `<li>${esc(x.t)}${x.src?`<span class="small"> ${esc(x.src)}</span>`:""}${S.team && vis("actions") && k!=="S" ? `<button type="button" class="linkbtn swmk" data-actmk="${esc(T.key)}|${k}|${n}">Make an action</button>`:""}</li>`; }).join(""):`<li class="small" style="list-style:none">No points yet.</li>`}</ol></div>`; }).join("")}</div>`;
 }
 function swotCompFill(T, d){
   const k = esc(T.key), inp = (i, f, val, ph, label) => `<label class="sr" for="swc-${T.dom}-${i}-${f}">${label}</label><input id="swc-${T.dom}-${i}-${f}" data-swc="${i}|${f}" data-swp="${k}" maxlength="300" value="${esc(val)}" placeholder="${ph}">`;
-  const rows = d.comps.map((c,i)=>{ const R = SWC_ROWS[i], nm = R.open ? (c.company||"Other company") : R.company;
+  const RW = swcRows(T), rows = d.comps.map((c,i)=>{ const R = RW[i], nm = (R.open ? (c.company||"Other company") : R.company) + ", row " + (i+1);
     const company = R.open
-      ? `<div class="swcco">${inp(i,"company",c.company,"Company","Company name, open row")}${inp(i,"website",c.website,"Website, e.g. medimart.com.au","Website, open row")}${swUrl(c.website)?`<a class="btn swlink" href="${esc(swUrl(c.website))}" target="_blank" rel="noopener" aria-label="Open ${esc(c.website)}">Open</a>`:""}</div>`
+      ? `<div class="swcco">${inp(i,"company",c.company,"Company","Company name, row "+(i+1))}${inp(i,"website",c.website,"Website, e.g. medimart.com.au","Website, row "+(i+1))}${swUrl(c.website)?`<a class="btn swlink" href="${esc(swUrl(c.website))}" target="_blank" rel="noopener" aria-label="Open ${esc(c.website)}">Open</a>`:""}</div>`
       : `<div class="swcco"><b>${esc(R.company)}</b><span class="small">${swLinks(R.links)}</span></div>`;
     const prev = n => n===1 ? c.product : c.reason[n-2], later = n => !c.reason[n-1].trim() && !String(prev(n)||"").trim();
     return `<div class="swcr${R.ours?" ours":""}" role="row" data-swrow="${i}"><div role="cell" data-l="Company">${company}</div><div role="cell" data-l="Product">${inp(i,"product",c.product,R.ours?"Our best seller":"Product customers compare it with","Product, "+nm)}</div>${[1,2,3].map(n=>`<div role="cell" data-l="Reason ${n}" data-swr="${n}" class="${later(n)?"swc-later":""}">${inp(i,"reason_"+n,c.reason[n-1],"Reason "+n,"Reason "+n+", "+nm)}</div>`).join("")}</div>`; }).join("");
@@ -2750,7 +2754,7 @@ function swotBox(T){
 }
 function swotSummary(T){
   const d = swotData(T), c = T.scope==="product" ? catOf(T.o.cat) : null;
-  const who = T.scope==="category" ? ["Who we compete with:\n"+d.comps.map((x,i)=>{ const R=SWC_ROWS[i], nm=R.open?x.company:R.company; if(!nm && !x.product) return ""; const rs=x.reason.filter(y=>y.trim()); return `- ${nm||"Other"}: ${x.product||"no product yet"}${rs.length?" ("+rs.join("; ")+")":""}`; }).filter(Boolean).join("\n")] : [];
+  const who = T.scope==="category" ? ["Who we compete with:\n"+d.comps.map((x,i)=>{ const R=swcRows(T)[i], nm=R.open?x.company:R.company; if(!nm && !x.product) return ""; const rs=x.reason.filter(y=>y.trim()); return `- ${nm||"Other"}: ${x.product||"no product yet"}${rs.length?" ("+rs.join("; ")+")":""}`; }).filter(Boolean).join("\n")] : [];
   return [`SWOT: ${T.name}${c?", "+c.name:""}${T.scope==="category"?" (category)":""}. Status: ${SWOT_ST[d.status]}.`].concat(who, SWOT_BOX.map(([k,name])=>{ const L=d.pts[k].filter(x=>x.t.trim()); return `${name}:${L.length?"\n"+L.map((x,i)=>`${i+1}. ${x.t}${x.src?" ("+x.src+")":""}`).join("\n"):" none yet"}`; })).join("\n\n");
 }
 function swotLocal(T){ if(!T.o.swot) T.o.swot = {status:"draft", updatedAt:"", updatedBy:"", reviewedAt:"", reviewedBy:"", pts:swBlank(), comps:swCompBlank()}; if(!T.o.swot.comps) T.o.swot.comps = swCompBlank(); if(T.o.swot.status==="none") T.o.swot.status = "draft"; return T.o.swot; }
@@ -3007,7 +3011,7 @@ function detail(p){
 `};
   const cps = compsOf(p), nPr = cps.reduce((t,c)=>t+c.sites.filter(x=>num(x.p)!=null).length, 0);
   if(vis("competitor_prices")) POP.comps = {title:"Competitor prices", html:`${lv?"":changeBox(p)}<div style="display:flex;flex-direction:column;gap:10px">${cmpPick(p)}<div class="row" style="justify-content:space-between"><h3>Competitor prices${teamTag("competitor_prices")}</h3><span class="small">${dates?"Checked "+esc(dates):""}</span></div>${lv?"":deliveredLine(p)}${lanes}${comps||`<p class="small">No competitors listed.</p>`}</div>`};
-  const w = wpbOf(p), rs = vis("why_buy") && !lv ? w.reasons.slice().sort((a,b)=>a.no-b.no) : [], wl = rs.length ? winLose(p) : null, chk = vis("why_buy") && !lv ? w.checks.filter(c=>!c.resolved) : [];
+  const w = wpbOf(p), rs = vis("why_buy") && !lv ? w.reasons.slice().sort((a,b)=>a.no-b.no) : [], wl = rs.length ? winLose(p) : null, chk = S.team && !lv ? w.checks.filter(c=>!c.resolved) : [];
   const nm = list => list.length>2 ? list.slice(0,2).join(", ")+" and "+(list.length-2)+" more" : list.join(" and ");
   if(wl){
     const wlItems = (items, cls) => items.map(x=>`<div class="wlp ${cls}"><b>${esc(x.r.title)}</b><span class="small">Against ${esc(x.who.join(", "))}</span>${x.rows.map(c=>`<span class="wlr"><span>${esc(c.comp)}</span><span>Ours ${esc(c.ours||"Not found")} · Theirs ${esc(c.theirs||"Not found")}</span></span>`).join("")}</div>`).join("");
@@ -3015,6 +3019,9 @@ function detail(p){
     POP.lose = {title:"Where they win", html: wl.lose.length ? wlItems(wl.lose, "lose") : `<p class="small">None found so far.</p>`};
   }
   if(chk.length) POP.checks = {title:"To confirm", html: wpbChecks(p)};
+  /* Compare side by side (Paula, 30 Nov 2026): its own block. Pick a competitor product or another of ours; the table opens at the top. */
+  const cmpC = lv ? [] : cps.map((c,ci)=>({c,ci})).filter(x=>x.c.sites.some(s=>num(s.p)!=null)), cmpO = lv ? [] : prodsIn(p.cat).filter(x=>x.id!==p.id && !isLeave(x));
+  if(cmpC.length || cmpO.length) POP.cmp = {title:"Compare side by side", html:`<p class="small" style="margin:0">Pick a product to see it next to ${esc(p.name)}.</p>${cmpC.length?`<h4 class="cmph">Competitors</h4><div class="cmpl">${cmpC.map(x=>`<button type="button" class="btn" data-cmp="c:${x.ci}">${esc(x.c.name)}</button>`).join("")}</div>`:""}${cmpO.length?`<h4 class="cmph">Our range</h4><div class="cmpl">${cmpO.map(q=>`<button type="button" class="btn" data-cmp="p:${esc(q.id)}">${esc(q.name)}</button>`).join("")}</div>`:""}`};
   rs.forEach(r=>{ POP["r"+r.no] = {title:r.title, html: reasonPop(r)}; });
   const tally = r => ["Better","Same","Worse","Not proven","Not found"].map(k=>[k, r.comps.filter(c=>c.result===k).length]).filter(x=>x[1])
     .map(([k,n])=>`<span class="rchip ${k==="Better"?"better":k==="Same"?"same":k==="Worse"?"worse":"open"}">${k==="Better"?"✓":k==="Same"?"=":k==="Worse"?"✕":"?"} ${k} ${n}</span>`).join("");
@@ -3031,12 +3038,13 @@ function detail(p){
   const sw = T && T.o.swot ? T.o.swot.status : "none", nAct = (T && T.o.actions || []).filter(actOpen).length, cr = crOf(p), crSt = cr.status||{};
   const glance = [
     POP.comps ? blk("comps", "Competitor prices", cps.length, cps.length ? esc(nm(cps.map(c=>c.name)))+(nPr?`, ${plural(nPr,"price")}`:"") : "None listed yet") : "",
+    POP.cmp ? blk("cmp", "Compare side by side", cmpC.length + cmpO.length, cmpC.length ? "Competitor products and our own range" : "Other products in our range") : "",
     POP.win ? blk("win", "Where we win", wl.win.length, wl.win.length ? esc(wl.win[0].r.title) : "No clear win proven yet", "win") : "",
     POP.lose ? blk("lose", "Where they win", wl.lose.length, wl.lose.length ? esc(wl.lose[0].r.title) : "None found so far", "lose") : "",
     POP.checks ? blk("checks", "To confirm", chk.length, "Facts where the sources disagree", "chk") : "",
     blk("price", "Price details", i.listC!=null?money0(i.listC):"Not set", i.sz ? "By size or type, and how the market average is worked out" : "How the market average is worked out")
   ].join("");
-  const why = rs.map(r=>`<button type="button" class="blk rsn" data-pop="r${r.no}" aria-haspopup="dialog"><span class="rt"><span class="rn">${r.no}</span><span>${esc(r.title)}</span></span><span class="bchips">${tally(r)}</span></button>`).join("");
+  const why = rs.map(r=>`<button type="button" class="blk rsn" data-pop="r${r.no}" aria-haspopup="dialog"><span class="rt"><span class="rn">${r.no}</span><span>${esc(r.title)}</span></span>${S.team ? `<span class="bchips">${tally(r)}</span>` : ""}</button>`).join("");
   const about = [
     blk("over", "Specs", specs ? esc(specs) : "See specs", specMore ? esc(specMore) : "Specs, codes and selling points"),
     fl.length ? `<a class="blk" href="${esc(fl[0])}" target="_blank" rel="noopener"><span class="bl">Flyer<svg class="bch" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span><span class="bv">PDF</span><span class="bs">Opens in a new tab</span></a>` : "",
@@ -3053,7 +3061,7 @@ function detail(p){
   return `<div class="dhead${S.dMin?" min":""}"><span class="dtile${p.img?"":" none"}">${p.img?`<img src="${esc(p.img)}" alt="">`:"No photo yet"}</span><h2 id="dName" tabindex="-1">${esc(p.name)}</h2><div class="dkeys"><span class="dk"><small>${LL(i.sz ? basisWord(i) : "Our LIST")}</small><b>${i.listC!=null?money0(i.listC):"Not set"}</b></span><span class="dk"><small>Market average</small><b>${i.m.n?money0(i.m.avg):"n/a"}</b></span>${i.gap!=null ? `<span class="dpos">${gapPill(i.gap)}</span>` : ""}</div><div class="dacts"><span class="small" id="dMsg" aria-live="polite">${S.peSaved && S.peSaved.pid===p.id && Date.now()<S.peSaved.until ? "Saved. It's live now." : ""}</span><button type="button" class="btn" data-export="${esc(p.id)}">${S.dl?"Export to Excel":"Copy for Excel"}</button>${editBtns(p)}</div><button type="button" class="xbtn" id="dClose" aria-label="Close details"><span class="xi" aria-hidden="true">×</span><svg class="bi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
   <div class="blocks">${cmpBox(p)}
     <section class="bsec" aria-label="At a glance"><div class="bgrid">${glance}</div></section>
-    ${why?`<section class="bsec" aria-labelledby="bh-why"><div class="bsh"><h3 id="bh-why">Why people buy it${teamTag("why_buy")}</h3><span class="small">${rs.every(r=>r.status==="Confirmed")?"Confirmed":"Proposed until the category manager confirms"}</span></div>${lastEdited(p,"why_buy")}<div class="bgrid why">${why}</div></section>`:""}
+    ${why?`<section class="bsec" aria-labelledby="bh-why"><div class="bsh"><h3 id="bh-why">Why people buy it${teamTag("why_buy")}</h3>${S.team ? `<span class="small">${rs.every(r=>r.status==="Confirmed")?"Confirmed":"Proposed until the category manager confirms"}</span>` : ""}</div>${lastEdited(p,"why_buy")}<div class="bgrid why">${why}</div></section>`:""}
     <section class="bsec" aria-labelledby="bh-about"><div class="bsh"><h3 id="bh-about">About the product</h3></div><div class="bgrid">${about}</div></section>
     ${team?`<section class="bsec" aria-labelledby="bh-team"><div class="bsh"><h3 id="bh-team">Team</h3><span class="tag sno">Team only</span></div><div class="bgrid">${team}</div></section>`:""}
   </div>`;
@@ -3982,8 +3990,8 @@ document.addEventListener("click", e=>{
   if(hit("#dlGbb")){ exportGbb(); return; }
   if((el=hit("#copyGbb"))){ copyTsv(gbbCopyRows(el.dataset.cat||null), $("#gbbMsg")); return; }
   if((el=hit("#copyMgr"))){ copyTsv(mgrCopyRows(el.dataset.mgr), $("#mgrMsg")); return; }
-  if((el=hit("[data-cmp]"))){ S.cmp = {pid:drawerFor, k:el.dataset.cmp}; renderDrawer(route()); const d=$("#drawer"); if(d) d.scrollTop=0; return; }
-  if(hit("#cmpX")){ S.cmp = null; renderDrawer(route()); return; }
+  if((el=hit("[data-cmp]"))){ if(S.pop){ S.pop = null; renderPop(null); } S.cmp = {pid:drawerFor, k:el.dataset.cmp}; renderDrawer(route()); const d=$("#drawer"); if(d) d.scrollTop=0; setTimeout(()=>{ const h=$("#cmpH"); if(h) h.focus({preventScroll:true}); }, 0); return; }
+  if(hit("#cmpX")){ S.cmp = null; renderDrawer(route()); setTimeout(()=>focusVis('[data-pop="cmp"]'), 0); return; }
   if((el=hit("[data-ours]"))){ const v=el.dataset.ours||null; S.ours = v; render(); focusAfter(`[data-ours="${v||""}"]`); return; }
   if((el=hit("[data-cv]"))){ S.cv = el.dataset.cv; render(); focusAfter(`[data-cv="${S.cv}"]`); return; }
   if((el=hit("#dlMgr"))){ exportMgr(el.dataset.mgr); return; }
