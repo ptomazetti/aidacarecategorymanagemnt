@@ -114,7 +114,7 @@ nav.main .navddp a[aria-current="page"]{box-shadow:none;background:rgba(255,255,
 .ph .sub{margin:4px 0 0;color:var(--text)}
 
 /* home */
-.hkpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px} .hkpis.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hkpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .hk{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1px solid var(--line);border-top:4px solid var(--c,var(--line));border-radius:12px;background:var(--surface)}
 .hk .v{font:700 32px/1.1 var(--display);color:var(--ink)} .hk .k{font-weight:700;color:var(--ink)} .hk .s{font-size:12px;color:var(--text)}
 .hk.above{--c:var(--coal)} .hk.inline{--c:var(--dkgreen)} .hk.below{--c:var(--teal)} .hk.review{--c:var(--lime)}
@@ -140,7 +140,7 @@ nav.main .navddp a[aria-current="page"]{box-shadow:none;background:rgba(255,255,
 .hgap:hover{border-color:var(--teal);color:inherit}
 .hgap > span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
 .hgap .nm{font-weight:700;color:var(--ink)} .hgap .g{font-weight:700}
-@media (max-width:900px){ .hkpis,.hkpis.n4{grid-template-columns:repeat(2,minmax(0,1fr))} .legend{flex-wrap:wrap} }
+@media (max-width:900px){ .hkpis{grid-template-columns:repeat(2,minmax(0,1fr))} .legend{flex-wrap:wrap} }
 .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
 .catcard{display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid var(--line);border-radius:16px;text-decoration:none;color:inherit;background:var(--surface)}
 .catcard:hover{border-color:var(--teal);box-shadow:0 4px 14px rgba(57,74,88,.1);color:inherit}
@@ -1459,12 +1459,12 @@ function renderHome(){
   const live = S.cats.filter(c=>c.type!=="list").flatMap(c=>prodsIn(c.id));
   const T = posCount(live), nCats = S.cats.filter(c=>c.type!=="list").length;
   const tile = (cls, v, k, sub) => `<div class="hk ${cls}"><span class="v">${v}</span><span class="k">${k}</span>${sub?`<span class="s">${sub}</span>`:""}</div>`;
-  const kpis = `<div class="hkpis${vis("decisions")?"":" n4"}">
+  const kpis = `<div class="hkpis">
     ${tile("", live.length, "Products", `in ${nCats} ${nCats===1?"category":"categories"}`)}
     ${tile("above", T.above, "Above market", `more than ${band()}% over`)}
     ${tile("inline", T.inline, "In line", `within ${band()}%`)}
     ${tile("below", T.below, "Below market", `more than ${band()}% under`)}
-    ${vis("decisions") ? tile("review", T.review, "To review", `${L.g}%+ from market or units down ${L.u}%+`) : ""}
+    ${tile("review", T.review, "To review", `${L.g}%+ from market or units down ${L.u}%+`)}
   </div>${T.none?`<p class="small">${plural(T.none,"product")} with no competitor price yet.</p>`:""}`;
   const mgrs = MGRS.map(m=>{ const cats = mgrCats(m.id);
     const rows = mgrEntries(m.id).filter(e=>e.g || e.c.type!=="list" || prodsIn(e.c.id).length).map(e=>{
@@ -1526,7 +1526,7 @@ function renderMgr(id){
   ${vis("decisions") && cats.some(c=>c.type!=="list")?`<section aria-labelledby="decH" style="display:flex;flex-direction:column;gap:10px"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 id="decH">To review</h2>${(()=>{ const n=summaryRows().length; return `<a href="#summary" class="tlink">${n?n+" decision"+(n>1?"s":"")+" saved":"Saved decisions"}</a>`; })()}</div>${decisions(view, cats)}</section>`:""}`;
 }
 
-function catMatch(p){ const q=S.q.trim().toLowerCase(); return matchFilter(p,S.f) && brandOk(p) && (!S.act || actionOf(p).k===S.act) && (!S.brand || compsOf(p).some(c=>brandHit(c.name,S.brand))) && (!q || hay(p).includes(q)) && (!S.kind || p.kind===S.kind); }
+function catMatch(p){ const q=S.q.trim().toLowerCase(); return matchFilter(p,S.f) && brandOk(p) && (!S.act || !vis("decisions") || actionOf(p).k===S.act) && (!S.brand || compsOf(p).some(c=>brandHit(c.name,S.brand))) && (!q || hay(p).includes(q)) && (!S.kind || p.kind===S.kind); }
 function placeOk(p){ if(isLeave(p) || (!S.need && !S.tiers.size)) return true; return p.placements.some(pl=>(!S.need || pl.need===S.need) && (!S.tiers.size || S.tiers.has(pl.tier))); }
 function renderCat(cid){
   const cat = catOf(cid), list = prodsIn(cid), lc = lastCheck(list);
@@ -1569,7 +1569,7 @@ function priceKey(cat, list){
 }
 function actGroup(attr, list, cur){
   const used = ACTS.filter(a=>list.some(p=>actionOf(p).k===a[0]));
-  if(used.length<2 && !cur) return "";
+  if(!vis("decisions") || (used.length<2 && !cur)) return "";
   return `<div class="grp" role="group" aria-label="Action"><h3>Flag or decision</h3>${used.map(a=>{ const n=list.filter(p=>actionOf(p).k===a[0]).length;
     return `<button type="button" class="opt" ${attr}="${a[0]}" aria-pressed="${cur===a[0]}"><span><i style="--c:var(${a[2]})"></i>${a[1]}</span><span class="n">${n}</span></button>`; }).join("")}</div>`;
 }
@@ -2634,7 +2634,7 @@ function tableRows(){
   let r = rows();
   if(S.tcat!=="all") r = r.filter(x=>x.catId===S.tcat);
   if(S.tf!=="all") r = r.filter(x=>matchFilter(x.p,S.tf));
-  if(S.tact) r = r.filter(x=>x.action===S.tact);
+  if(S.tact && vis("decisions")) r = r.filter(x=>x.action===S.tact);
   const q=S.tq.trim().toLowerCase(); if(q) r = r.filter(x=>hay(x.p).includes(q));
   const k=S.sortKey, d=S.sortDir;
   r.sort((a,b)=>{ if(k==="cat") return (a.catOrder-b.catOrder)||(a.order-b.order);
@@ -2677,7 +2677,7 @@ function renderTable(){
       const col = c.type==="list" ? "var(--mist)" : (c.order===1?"var(--green)":"var(--teal)");
       body += `<tbody><tr class="grp"><th colspan="${cols.length}" class="stick" style="--c:${col}">${esc(c.name)}</th></tr>${g.map(line).join("")}</tbody>`; });
   } else body = `<tbody>${r.map(line).join("")}</tbody>`;
-  const active = (S.tf!=="all") + (S.tcat!=="all") + !!S.tq.trim() + !!S.tact;
+  const active = (S.tf!=="all") + (S.tcat!=="all") + !!S.tq.trim() + !!(S.tact && vis("decisions"));
   const sortOpts = [["cat","Category"]].concat(cols.filter(c=>c[0]!=="action"));
   const sortSel = `<label class="msort"><span>Sort by</span><select id="tsort">${sortOpts.map(([k,t])=>`<option value="${k}" ${S.sortKey===k?"selected":""}>${t}</option>`).join("")}</select></label>`;
   const mrow = x => { const i=info(x.p), lv=isLeave(x.p);
@@ -2795,7 +2795,7 @@ function productData(p){
   row("Online average", i.o.n?i.o.avg:null, i.o.n ? i.o.n+" website"+(i.o.n>1?"s":"") : "No online price");
   row("Market average", i.m.n?i.m.avg:null, i.m.n ? i.m.c+" competitor"+(i.m.c>1?"s":"")+", "+i.m.n+" price"+(i.m.n>1?"s":"") : "No competitor prices");
   row(LL("LIST")+" vs market %", i.gapL); row("Online vs market %", i.gapO); row("Online vs "+LL("LIST")+" %", i.oVsL);
-  row("Flag or decision", actMeta(a.k)[1], a.why||"");
+  if(vis("decisions")) row("Flag or decision", actMeta(a.k)[1], a.why||"");
   if(p.compFlag) row("Check comparison", p.compFlag);
   if(p.notes) row("Notes", p.notes);
   R.push([]);
