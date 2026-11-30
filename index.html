@@ -959,6 +959,8 @@ button.qcard:hover{box-shadow:inset 0 0 0 2px var(--teal)}
 .myal li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
 .myal a{font-weight:700}
 @media (max-width:700px){ .actr{flex-direction:column} .actf{grid-template-columns:1fr} .actg{grid-template-columns:1fr} .at-4{grid-column:auto} }
+/* phone: category view tabs wrap instead of pushing the page sideways */
+@media (max-width:700px){ .vtabs{flex-wrap:wrap} }
 [hidden]{display:none!important}
 </style>
 </head>
@@ -1343,6 +1345,10 @@ function renderNav(r){
 /* Phone: search sits behind a magnifier in the header. */
 function setSearch(open){ const t=$("#top"); t.classList.toggle("srch-open", open); $("#srchBtn").setAttribute("aria-expanded", String(open)); if(open){ $("#gq").focus(); } else { const q=$("#gq"); if(q && !q.value){ try{ hideGres(false); }catch(_){} } $("#srchBtn").focus(); } }
 function setSheet(open){ S.csOpen = !!open; renderNav(route()); if(open){ const a=$("#csheet a[aria-current]")||$("#csheet a"); if(a) a.focus(); } else { const b=$("[data-tabcats]"); if(b) b.focus(); } }
+/* Tables that scroll sideways on a phone must be reachable with the keyboard (WCAG). */
+function growAll(){ document.querySelectorAll("textarea[data-swot]").forEach(grow); }
+function grow(t){ if(!t || !t.offsetParent) return; t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; }
+function focusScrollers(){ growAll(); document.querySelectorAll(".sumwrap,.tablewrap").forEach(el=>{ const sc = el.scrollWidth > el.clientWidth + 1; if(sc){ el.tabIndex = 0; el.setAttribute("role","region"); if(!el.getAttribute("aria-label")) el.setAttribute("aria-label","Table, scroll sideways to see all columns"); } else if(el.getAttribute("role")==="region"){ el.removeAttribute("tabindex"); el.removeAttribute("role"); el.removeAttribute("aria-label"); } }); }
 function render(){
   if(!S.ready) return;
   if(!S.got.c || !S.got.p || !S.got.r) return;
@@ -1368,6 +1374,7 @@ function render(){
   else if(r.v==="detail") $("#app").innerHTML = renderDetail(r.dpid);
   else if(r.v==="coverage") $("#app").innerHTML = renderCoverage();
   if(S.authNote) $("#app").insertAdjacentHTML("afterbegin", `<div class="stbar" role="status">${esc(S.authNote)}</div>`);
+  setTimeout(focusScrollers, 0);
   if(keep==="q"||keep==="tq"||/^rv-/.test(keep||"")){ const el=document.getElementById(keep); if(el){ el.focus(); try{ el.setSelectionRange(caret,caret); }catch(_){} } }
   renderDrawer(r);
 }
@@ -1620,6 +1627,7 @@ function renderDrawer(r){
   if(kf && kf.sel){ const n = d.querySelector(kf.scope+kf.sel); if(n){ n.focus({preventScroll:true}); if(kf.a!=null){ try{ n.setSelectionRange(kf.a, kf.b); }catch(_){} } } }
   document.body.classList.add("open-d"); document.body.style.overflow="hidden";
   if(was!==p.id){ drawerFor=p.id; const x=$("#dName"); if(x) x.focus({preventScroll:true}); }
+  setTimeout(focusScrollers, 0);
 }
 function closeDrawer(){ const r=route(); if(r.pid) go(pageKey(r)); }
 const QOPTS = p => isLeave(p) ? ["runout","keep"] : ["keep","up","down","watch"];
@@ -2264,7 +2272,7 @@ function swotChecks(T, d){
   return [[swHas(d,"S"),"At least one strength"],[swHas(d,"W"),"At least one weakness"],[swHas(d,"O"),"At least one opportunity"],[swHas(d,"T"),"At least one threat"],[allSrc && ["S","W","O","T"].some(k=>swHas(d,k)),"Every point says where it comes from"]];
 }
 const fmtWhen = iso => { if(!iso) return ""; const t = new Date(iso); return isNaN(t) ? "" : t.toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"})+", "+t.toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"}); };
-function swotSaved(d){ return d.updatedAt ? `Saved ${esc(fmtWhen(d.updatedAt))}${d.updatedBy?" by "+esc(d.updatedBy):""}` : (d.status==="none" ? "Not started yet" : ""); }
+function swotSaved(d){ const by = d.updatedBy || "", draft = /^draft by /i.test(by); return d.updatedAt ? `Saved ${esc(fmtWhen(d.updatedAt))}${by ? (draft ? " · "+esc(by)+", for you to check" : " by "+esc(by)) : ""}` : (d.status==="none" ? "Not started yet" : ""); }
 function swotProgress(T, d){ const n = swotChecks(T, d).filter(x=>x[0]).length; return `<div class="swprog" id="swprog-${T.dom}"><span class="swbar" aria-hidden="true"><i style="width:${n*20}%"></i></span><span class="small"><b>${n} of 5 checks done</b>${n===5&&(d.status==="draft"||d.status==="none")?". Ready to send for review.":""}</span></div>`; }
 function swotChecksHtml(T, d){
   const c = swotChecks(T, d), n = c.filter(x=>x[0]).length, rv = !!ROLE().swot_reviewer, st = d.status, k = esc(T.key);
@@ -2379,7 +2387,7 @@ function swotEdit(el){
   swotRefresh(key);
   swotQueue(key, fk, el.dataset.swf==="t" ? 700 : 0);
 }
-document.addEventListener("input", e=>{ const el = e.target.closest && e.target.closest("textarea[data-swot],input[data-swc]"); if(el) swotEdit(el); });
+document.addEventListener("input", e=>{ const el = e.target.closest && e.target.closest("textarea[data-swot],input[data-swc]"); if(el){ swotEdit(el); if(el.tagName==="TEXTAREA") grow(el); } });
 document.addEventListener("change", e=>{ const el = e.target.closest && e.target.closest("select[data-swot]"); if(el) swotEdit(el); });
 document.addEventListener("click", async e=>{
   const t = e.target.closest && e.target.closest("[data-swtab],[data-swst],[data-swcopy],[data-swsug]"); if(!t) return;
