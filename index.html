@@ -477,6 +477,9 @@ details.addc summary{cursor:pointer;font-weight:600;color:var(--teal);min-height
 
 /* slots */
 .slots{display:flex;flex-direction:column;gap:12px}
+.mcform{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:6px}
+.mcform label{font-size:12px;font-weight:600;color:var(--text)}
+.mcform input{width:100%;max-width:640px;min-height:44px;border:1px solid var(--field);border-radius:8px;padding:0 10px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
 details.gbbsec > summary .chev{margin-left:auto;font-weight:700;font-size:20px;color:var(--ink);transition:transform .15s}
 .scat{display:flex;flex-direction:column;gap:12px}
 .slwrap{border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -1025,16 +1028,16 @@ button.qcard:hover{box-shadow:inset 0 0 0 2px var(--teal)}
 </div>
 <div class="overlay" id="ovSites" role="dialog" aria-modal="true" aria-labelledby="sitesTitle">
   <div class="sheet" style="width:min(560px,100%)">
-    <div class="sec" id="loginSec" hidden><h3>Team logins</h3>
+    <div class="sec" id="loginSec" hidden><h3 id="loginTitle">Team logins</h3>
       <p class="small" style="margin-top:4px">A team member can create a login only after you open sign-up for them. It stays open for 30 minutes and closes once they use it.</p>
       <div id="loginForm" style="display:grid;gap:8px;margin-top:10px"></div><span class="small" id="loginMsg" aria-live="polite"></span>
     </div>
-    <div class="sec"><h3>Visible to sales</h3>
+    <div class="sec" id="visSec" hidden><h3 id="visTitle">Visible to sales</h3>
       <p class="small" style="margin-top:4px">People who are not signed in see only the ticked sections. Products, specs and our LIST always show. Cost, margin, sales and our net prices to retailers are always team only. Only Paula changes these. A tick saves straight away.</p>
       <div id="visForm" style="display:grid;gap:8px;margin-top:10px"></div><span class="small" id="visMsg" aria-live="polite"></span>
     </div>
-    <div class="sec"><h3 id="sitesTitle">Main competitors and settings</h3>
-      <div id="sitesForm" style="display:grid;gap:12px;margin-top:10px"></div>
+    <div class="sec" id="setSec" hidden><h3 id="sitesTitle">Price settings</h3>
+      <p class="small" style="margin-top:4px">How the board marks a price as in line, and when a product is flagged to investigate. Competitor brands are edited on each category page.</p>
       <div class="ours-grid" style="margin-top:12px">
         <div class="fld"><label for="bandIn">In line (± %)</label><input id="bandIn" type="number" min="0" step="0.5"></div>
         <div class="fld"><label for="invU">Investigate if units down (%)</label><input id="invU" type="number" min="0" step="1"></div>
@@ -1076,7 +1079,7 @@ let MGRS = [];
 let SECTIONS = [];
 const secOn = id => !!(SECTIONS.find(x=>x.id===id)||{}).visible;
 const vis = id => !!S.team || secOn(id);
-const teamTag = id => S.team && !secOn(id) ? `<span class="tag sno" title="Not visible to sales. Change it in Main competitors and settings.">Team only</span>` : "";
+const teamTag = id => S.team && !secOn(id) ? `<span class="tag sno" title="Not visible to sales. Change it in Visible to sales on Home.">Team only</span>` : "";
 const $ = s => document.querySelector(s);
 const esc = v => String(v==null?"":v).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num = v => { if(v==null||v==="") return null; const n = parseFloat(String(v).replace(/[^0-9.\-]/g,"")); return isFinite(n)?n:null; };
@@ -1387,7 +1390,7 @@ function render(){
   lastView = r.v+"|"+(r.cat||r.grp||r.mgr||"");
   if(prevView!==lastView){ const tp=$("#top"); if(tp && tp.classList.contains("srch-open") && !($("#gq").value||"").trim()){ tp.classList.remove("srch-open"); $("#srchBtn").setAttribute("aria-expanded","false"); } const a=$("#app"); a.classList.remove("enter"); void a.offsetWidth; a.classList.add("enter"); if(S.csOpen) S.csOpen=false; }
   trackPage(r);
-  if(r.v==="cat" && S.lastCat!==r.cat){ S.q=""; S.f="all"; S.brand=null; S.ours=null; S.need=null; S.tiers=new Set(); S.kind=null; S.act=null; S.lastCat=r.cat; }
+  if(r.v==="cat" && S.lastCat!==r.cat){ S.q=""; S.f="all"; S.brand=null; S.ours=null; S.need=null; S.tiers=new Set(); S.kind=null; S.act=null; S.mcEdit=null; S.lastCat=r.cat; }
   renderNav(r);
   const keep = document.activeElement && document.activeElement.id;
   const caret = document.activeElement && document.activeElement.selectionStart;
@@ -1542,7 +1545,7 @@ function renderHome(){
   ${swotHome()}
   <section class="hsec" aria-labelledby="mgrH"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 id="mgrH">By category manager</h2><span class="legend"><i class="above"></i>Above <i class="inline"></i>In line <i class="below"></i>Below <i class="none"></i>No market price</span></div><div class="mgrs">${mgrs}</div></section>
   ${gapHtml}
-  ${S.team?`<p class="foot"><a href="#coverage">Coverage</a> · <button type="button" class="linkbtn" id="editSites">Main competitors and settings</button></p>`:""}`;
+  ${S.team?`<p class="foot"><a href="#coverage">Coverage</a>${S.canWrite && window.CPB && CPB.isAdmin && CPB.isAdmin() ? ` · <button type="button" class="linkbtn" data-settings="logins">Team logins</button>` : ""} · <button type="button" class="linkbtn" data-settings="visible">Visible to sales</button> · <button type="button" class="linkbtn" data-settings="settings">Price settings</button></p>`:""}`;
 }
 function renderMgr(id){
   const m = mgrOf(id), cats = mgrCats(id), view = "mgr/"+id;
@@ -1606,7 +1609,7 @@ function sideMenu(cat, list){
     const kinds=[...new Set(list.map(p=>p.kind).filter(Boolean))];
     extra = `<div class="grp" role="group" aria-label="Product type"><h3>Type</h3>${kinds.map(t=>opt("data-kind",t,t,list.filter(p=>p.kind===t).length,S.kind===t)).join("")}</div>`;
   } else {
-    extra = `${(cat.mainComps||[]).length?`<div class="grp" role="group" aria-label="Main competitors"><h3>Competitor brand</h3>${cat.mainComps.map(b=>{ const n=list.filter(p=>compsOf(p).some(c=>brandHit(c.name,b))).length; return (n||S.brand===b) ? opt("data-brand",b,b,n,S.brand===b) : ""; }).join("")}<p class="small">${esc(cat.mainCompsRef||"")}${S.canWrite?` <button type="button" class="linkbtn" id="editSites">Edit</button>`:""}</p></div>`:""}`;
+    extra = `${(cat.mainComps||[]).length || S.canWrite?`<div class="grp" role="group" aria-label="Main competitors"><h3>Competitor brand</h3>${cat.mainComps.map(b=>{ const n=list.filter(p=>compsOf(p).some(c=>brandHit(c.name,b))).length; return (n||S.brand===b) ? opt("data-brand",b,b,n,S.brand===b) : ""; }).join("")}<p class="small">${esc(cat.mainCompsRef||"")}${S.canWrite?` <button type="button" class="linkbtn" data-mcedit="${esc(cat.id)}" aria-expanded="${S.mcEdit===cat.id}" aria-controls="mcForm">Edit brands</button>`:""}</p>${S.canWrite && S.mcEdit===cat.id ? mcForm(cat) : ""}</div>`:""}`;
   }
   return `<aside class="side" aria-label="Search and filter">
     <div class="grp"><h3><label for="q">Search</label></h3><input id="q" type="search" value="${esc(S.q)}" placeholder="Product or competitor" autocomplete="off"></div>
@@ -3418,18 +3421,41 @@ async function saveEditor(){
 }
 
 /* ---------- main competitors ---------- */
-function openSites(){
-  const gbb = S.cats.filter(c=>c.type!=="list");
-  $("#sitesForm").innerHTML = gbb.map((c,i)=>`<div class="fld"><label for="mc${i}">${esc(c.name)}: brands, separated by commas</label><input id="mc${i}" data-cat="${esc(c.id)}" value="${esc((c.mainComps||[]).join(", "))}">${c.mainCompsNote?`<p class="small" style="margin-top:4px">${esc(c.mainCompsNote)}</p>`:""}</div>`).join("");
-  $("#bandIn").value = band(); $("#invU").value = limits().u; $("#invG").value = limits().g; $("#sitesMsg").textContent = S.canWrite?"":"View only";
-  $("#sitesSave").disabled = !S.canWrite;
-  if(S.team && !S.canWrite) $("#sitesMsg").textContent = "Only Paula changes brands and settings";
-  document.querySelectorAll("#sitesForm input, #bandIn, #invU, #invG").forEach(x=>{ x.readOnly = !S.canWrite; });
-  $("#sitesCancel").textContent = S.canWrite ? "Cancel" : "Close";
-  $("#visForm").innerHTML = SECTIONS.length ? SECTIONS.map(x=>`<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-sec="${esc(x.id)}" ${x.visible?"checked":""} ${S.canWrite?"":"disabled"} style="margin-top:3px"><span><b>${esc(x.name)}</b>${x.desc?`<span class="small" style="display:block">${esc(x.desc)}</span>`:""}</span></label>`).join("") : `<p class="small">Sections could not be loaded.</p>`;
-  $("#visMsg").textContent = "";
-  renderLogins();
-  $("#ovSites").classList.add("open");
+/* Edit the competitor brands of one category, in place (Paula, 30 Nov 2026). The full settings stay on Home. */
+function mcForm(c){
+  return `<form class="mcform" id="mcForm" data-mcform="${esc(c.id)}" novalidate><label for="mcIn">${esc(c.name)}: competitor brands, separated by commas</label><input id="mcIn" value="${esc((c.mainComps||[]).join(", "))}"><span class="row" style="gap:8px"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-mccancel>Cancel</button><span class="small" id="mcMsg" aria-live="polite"></span></span></form>`;
+}
+async function saveMc(id){
+  const c = catOf(id), el = $("#mcIn"), msg = $("#mcMsg"); if(!c || !el || !S.db) return;
+  const list = el.value.split(",").map(x=>x.trim()).filter(Boolean);
+  if(JSON.stringify(list)===JSON.stringify(c.mainComps||[])){ S.mcEdit = null; render(); focusAfter(`[data-mcedit="${CSS.escape(id)}"]`); return; }
+  if(msg) msg.textContent = "Saving…";
+  const body = Object.assign({}, c); delete body.id;
+  body.mainComps = list; body.mainCompsRef = "Edited " + new Date().toLocaleDateString("en-AU"); body.mainCompsNote = "";
+  try{ await S.db.doc("categories/"+id).set(JSON.parse(JSON.stringify(body))); S.mcEdit = null; render(); focusAfter(`[data-mcedit="${CSS.escape(id)}"]`); }
+  catch(e){ const m = $("#mcMsg"); if(m) m.textContent = (e&&e.code==="invalid_argument") ? "Only Paula changes the brands." : "Not saved. Check your connection and try again."; }
+}
+/* Settings on Home, one at a time (Paula, 30 Nov 2026): Team logins, Visible to sales and Price settings each open on their own.
+   Competitor brands are edited on each category page. */
+function openSites(mode){
+  const m = mode || "settings", ov = $("#ovSites");
+  $("#loginSec").hidden = m!=="logins"; $("#visSec").hidden = m!=="visible"; $("#setSec").hidden = m!=="settings";
+  ov.setAttribute("aria-labelledby", m==="logins" ? "loginTitle" : m==="visible" ? "visTitle" : "sitesTitle");
+  $("#sitesMsg").textContent = "";
+  const edit = m==="settings" && S.canWrite;
+  $("#sitesSave").hidden = !edit; $("#sitesSave").disabled = !edit;
+  $("#sitesCancel").textContent = edit ? "Cancel" : "Close";
+  if(m==="settings"){
+    $("#bandIn").value = band(); $("#invU").value = limits().u; $("#invG").value = limits().g;
+    document.querySelectorAll("#bandIn, #invU, #invG").forEach(x=>{ x.readOnly = !S.canWrite; });
+    if(S.team && !S.canWrite) $("#sitesMsg").textContent = "Only Paula changes these settings";
+  }
+  if(m==="visible"){
+    $("#visForm").innerHTML = SECTIONS.length ? SECTIONS.map(x=>`<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-sec="${esc(x.id)}" ${x.visible?"checked":""} ${S.canWrite?"":"disabled"} style="margin-top:3px"><span><b>${esc(x.name)}</b>${x.desc?`<span class="small" style="display:block">${esc(x.desc)}</span>`:""}</span></label>`).join("") : `<p class="small">Sections could not be loaded.</p>`;
+    $("#visMsg").textContent = S.canWrite ? "" : "Only Paula changes these.";
+  }
+  if(m==="logins") renderLogins();
+  ov.classList.add("open");
 }
 /* Team logins (Paula only): who has a login, and open sign-up for one person for 30 minutes. */
 async function renderLogins(){
@@ -3446,14 +3472,6 @@ async function saveSites(){
   if(!S.db) return;
   $("#sitesSave").disabled=true; $("#sitesMsg").textContent="Saving…";
   try{
-    for(const el of document.querySelectorAll("#sitesForm [data-cat]")){
-      const c = catOf(el.dataset.cat); if(!c) continue;
-      const list = el.value.split(",").map(x=>x.trim()).filter(Boolean);
-      if(JSON.stringify(list)===JSON.stringify(c.mainComps||[])) continue;
-      const body = Object.assign({}, c); delete body.id;
-      body.mainComps = list; body.mainCompsRef = "Edited " + new Date().toLocaleDateString("en-AU"); body.mainCompsNote = "";
-      await S.db.doc("categories/"+c.id).set(JSON.parse(JSON.stringify(body)));
-    }
     await S.db.doc("settings/main").set({ band: num($("#bandIn").value) ?? 5, investUnits: num($("#invU").value) ?? 10, investGap: num($("#invG").value) ?? 30, updated:new Date().toISOString() });
     $("#ovSites").classList.remove("open");
   }catch(e){ $("#sitesSave").disabled=false; $("#sitesMsg").textContent = (e&&e.code==="invalid_argument") ? "You can view this page but not change it." : "Not saved, try again."; }
@@ -3486,7 +3504,7 @@ async function saveQuick(pid, clear){
   try{ await S.db.doc("products/"+pid).set(body); S.qd = null; const m=$("#qMsg"); if(m) m.textContent = clear ? "Decision cleared." : "Saved. It's on the Decisions page."; const sb=document.querySelector("[data-qd] button[type=submit]"); if(sb) sb.focus({preventScroll:true}); }
   catch(e){ btns.forEach(b=>b.disabled=false); msg.textContent = (e&&e.code==="invalid_argument") ? "You can view this page but not change it." : "Not saved, try again."; }
 }
-document.addEventListener("submit", e=>{ const pr=e.target.closest && e.target.closest("[data-prv]"); if(pr){ e.preventDefault(); clearTimeout(PRV_T[pr.dataset.prv]); delete PRV_T[pr.dataset.prv]; saveProdReview(pr.dataset.prv); return; } const f=e.target.closest && e.target.closest("[data-qd]"); if(f){ e.preventDefault(); saveQuick(f.dataset.qd, false); } });
+document.addEventListener("submit", e=>{ const mc=e.target.closest && e.target.closest("[data-mcform]"); if(mc){ e.preventDefault(); saveMc(mc.dataset.mcform); return; } const pr=e.target.closest && e.target.closest("[data-prv]"); if(pr){ e.preventDefault(); clearTimeout(PRV_T[pr.dataset.prv]); delete PRV_T[pr.dataset.prv]; saveProdReview(pr.dataset.prv); return; } const f=e.target.closest && e.target.closest("[data-qd]"); if(f){ e.preventDefault(); saveQuick(f.dataset.qd, false); } });
 document.addEventListener("toggle", e=>{ const d=e.target; if(d && d.dataset && d.dataset.fold){ S.fold = S.fold || {}; S.fold[d.dataset.fold] = d.open; } }, true);
 document.addEventListener("click", e=>{
   const t = e.target;
@@ -3556,7 +3574,9 @@ document.addEventListener("click", e=>{
   if(hit("#copySum")){ copyTsv(summaryData(), $("#sumMsg")); return; }
   if(hit("#dlReport")){ saveCsv("positioning-report-"+today()+".csv", reportData(), $("#repMsg")); return; }
   if(hit("#copyReport")){ copyTsv(reportData(), $("#repMsg")); return; }
-  if(hit("#editSites") && S.team){ openSites(); focusAfter("#visForm input"); return; }
+  if((el=hit("[data-settings]")) && S.team){ const m = el.dataset.settings; openSites(m); focusAfter(m==="visible" ? "#visForm input" : m==="logins" ? "#sitesCancel" : "#bandIn"); return; }
+  if((el=hit("[data-mcedit]"))){ S.mcEdit = S.mcEdit===el.dataset.mcedit ? null : el.dataset.mcedit; render(); focusAfter(S.mcEdit ? "#mcIn" : `[data-mcedit="${CSS.escape(el.dataset.mcedit)}"]`); return; }
+  if(hit("[data-mccancel]")){ const id = S.mcEdit; S.mcEdit = null; render(); if(id) focusAfter(`[data-mcedit="${CSS.escape(id)}"]`); return; }
   if(hit("#edClose") || hit("#edCancel") || t.id==="ov"){ closeEditor(); return; }
   /* Edit product */
   if(hit("[data-edmenu]")){ setEdMenu($("#edMenu") ? $("#edMenu").hidden : false); return; }
@@ -3613,6 +3633,7 @@ document.addEventListener("keydown", e=>{
     return;
   }
   if(e.key==="Escape"){
+    if(S.mcEdit && t.closest && t.closest("#mcForm")){ const id = S.mcEdit; S.mcEdit = null; render(); focusAfter(`[data-mcedit="${CSS.escape(id)}"]`); return; }
     if(S.csOpen){ setSheet(false); return; }
     if($("#top").classList.contains("srch-open") && $("#gres").hidden && isPhone()){ setSearch(false); return; }
     if($("#pov").classList.contains("open")){ if(PE && PE.ask){ PE.ask = false; peRender("#peSave"); } else closeProdEditor(false); return; }
