@@ -961,6 +961,7 @@ button.qcard:hover{box-shadow:inset 0 0 0 2px var(--teal)}
 @media (max-width:700px){ .actr{flex-direction:column} .actf{grid-template-columns:1fr} .actg{grid-template-columns:1fr} .at-4{grid-column:auto} }
 /* phone: category view tabs wrap instead of pushing the page sideways */
 @media (max-width:700px){ .vtabs{flex-wrap:wrap} }
+.csheet a.csgbb{gap:10px} .csheet a.csgbb svg{width:20px;height:20px;flex:none}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -1295,7 +1296,7 @@ const pageStack = [];
 function pageKey(r){ return r.v==="detail" ? "detail/"+r.dpid : r.v==="cat" ? "cat/"+r.cat : r.v==="grp" ? "grp/"+r.grp : r.v==="mgr" ? "mgr/"+r.mgr : r.v; }
 function trackPage(r){ const k=pageKey(r); if(pageStack[pageStack.length-1]===k) return; if(pageStack[pageStack.length-2]===k) pageStack.pop(); else pageStack.push(k); }
 function backTarget(){ if(pageStack.length>1) return pageStack[pageStack.length-2]; const k=pageStack[0]||"", g=k.startsWith("cat/")?grpOfCat(k.slice(4)):null; return g ? "grp/"+g.id : "home"; }
-function backBtn(){ const t=backTarget(), c=t.startsWith("cat/")?catOf(t.slice(4)):null, g=t.startsWith("grp/")?grpOf(t.slice(4)):null; const lbl = t.startsWith("detail/")?"Price detail":t==="coverage"?"Coverage":g?g.name:t==="home"?"Home":t==="table"?"Summary":t==="report"?"Report":t==="summary"?"Decisions":t==="slots"?"GBB":t==="discontinued"?"Discontinued":t.startsWith("mgr/")&&mgrOf(t.slice(4))?mgrOf(t.slice(4)).name:(c?c.name:"Back"); return `<button type="button" class="back" data-back="1"><span aria-hidden="true">←</span> Back to ${esc(lbl)}</button>`; }
+function backBtn(){ const t=backTarget(), c=t.startsWith("cat/")?catOf(t.slice(4)):null, g=t.startsWith("grp/")?grpOf(t.slice(4)):null; const lbl = t.startsWith("detail/")?"Price detail":t==="coverage"?"Coverage":g?g.name:t==="home"?"Home":t==="table"?"Summary":t==="report"?"Report":t==="summary"?"Decisions":t==="slots"?"Good, Better, Best":t==="discontinued"?"Discontinued":t.startsWith("mgr/")&&mgrOf(t.slice(4))?mgrOf(t.slice(4)).name:(c?c.name:"Back"); return `<button type="button" class="back" data-back="1"><span aria-hidden="true">←</span> Back to ${esc(lbl)}</button>`; }
 function pLink(view, p){ return view==="cat" ? `#cat/${esc(p.cat)}/${esc(p.id)}` : `#${view}/p/${esc(p.id)}`; }
 
 /* ---------- render ---------- */
@@ -1306,6 +1307,7 @@ const ICON = {
   table:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   report:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/>',
   discontinued:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/>',
+  slots:'<rect x="3" y="14" width="5" height="7" rx="1"/><rect x="9.5" y="9" width="5" height="12" rx="1"/><rect x="16" y="3" width="5" height="18" rx="1"/>',
   down:'<path d="M12 5v14M6 13l6 6 6-6"/>', up:'<path d="M12 19V5M6 11l6-6 6 6"/>', eq:'<path d="M5 9h14M5 15h14"/>'
 };
 const ico = (k, w) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="${w||2}" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
@@ -1315,7 +1317,7 @@ function pageTitle(r){
   if(r.v==="cat"){ const c=catOf(r.cat); return c?c.name:"Categories"; }
   if(r.v==="grp"){ const g=grpOf(r.grp); return g?g.name:"Categories"; }
   if(r.v==="mgr"){ const m=mgrOf(r.mgr); return m?m.name:"Categories"; }
-  return {home:"Home", table:"Summary", report:"Report", summary:"Decisions", slots:"GBB", discontinued:"Discontinued", detail:"Price detail", coverage:"Coverage"}[r.v] || "Category Management";
+  return {home:"Home", table:"Summary", report:"Report", summary:"Decisions", slots:"Good, Better, Best", discontinued:"Discontinued", detail:"Price detail", coverage:"Coverage"}[r.v] || "Category Management";
 }
 function catPanel(r){
   return MGRS.map(m=>{ const es = mgrEntries(m.id).filter(e=>e.g || e.c.type!=="list" || prodsIn(e.c.id).length);
@@ -1329,13 +1331,14 @@ function renderNav(r){
   const inCats = ["mgr","cat","grp"].includes(r.v);
   const cats = `<div class="navdd${S.ddOpen?" open":""}"><button type="button" class="navddb" data-navdd="1" aria-expanded="${!!S.ddOpen}" aria-controls="navddp" ${inCats?'aria-current="page"':""}>${ico("cats")}<span>Categories</span> <span class="car" aria-hidden="true">${S.ddOpen?"▴":"▾"}</span></button><div class="navddp" id="navddp" ${S.ddOpen?"":"hidden"}>${catPanel(r)}</div></div>`;
   const inAcct = !!(window.CPB && CPB.signedIn());
-  $("#nav").innerHTML = link(["home","Home",r.v==="home"]) + cats + [["table","Summary",r.v==="table"],["report","Report",r.v==="report"],["discontinued","Discontinued",r.v==="discontinued"]].map(link).join("")
+  /* Good, Better, Best shortcut under Categories (Paula, 30 Nov 2026). */
+  $("#nav").innerHTML = link(["home","Home",r.v==="home"]) + cats + [["slots","Good, Better, Best",r.v==="slots"],["table","Summary",r.v==="table"],["report","Report",r.v==="report"],["discontinued","Discontinued",r.v==="discontinued"]].map(link).join("")
     + `<button type="button" class="navacct" data-acct="${inAcct?"out":"in"}">${inAcct?"Sign out":"Category team login"}</button>`;
   /* Phone and tablet: bottom tab bar with the same sections; Categories opens a sheet. */
   $("#tabbar").innerHTML = NAV_TABS.map(([k,l])=> k==="cats"
     ? `<button type="button" data-tabcats="1" aria-expanded="${!!S.csOpen}" aria-controls="csheet" ${inCats&&!S.csOpen?'aria-current="page"':""}>${ico("cats")}<span>${l}</span></button>`
     : `<a href="#${k}" ${r.v===k&&!S.csOpen?'aria-current="page"':""}>${ico(k)}<span>${l}</span></a>`).join("");
-  $("#csheet").innerHTML = `<div class="csh"><h2>Categories</h2><button type="button" class="xbtn" data-csx="1" aria-label="Close categories">×</button></div>${catPanel(r)}`;
+  $("#csheet").innerHTML = `<div class="csh"><h2>Categories</h2><button type="button" class="xbtn" data-csx="1" aria-label="Close categories">×</button></div><div class="ddg"><a class="ddm csgbb" href="#slots" ${r.v==="slots"?'aria-current="page"':""}>${ico("slots")}<span>Good, Better, Best</span></a></div>${catPanel(r)}`;
   $("#csheet").hidden = !S.csOpen; $("#csbg").hidden = !S.csOpen;
   /* Header: page title on the phone, back arrow everywhere except Home. */
   $("#ptitle").textContent = pageTitle(r);
@@ -3069,7 +3072,7 @@ function renderSlots(){
     const n = needs.reduce((a,nd)=>a+TIERS.filter(([t])=>slotOf(c,nd,t).empty).length, 0);
     const table = gbbTable(c, "slots");
     return `<section class="scat" aria-labelledby="sl-${esc(c.id)}"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 id="sl-${esc(c.id)}">${esc(c.name)}</h2><span class="small">${n} of ${needs.length*3} empty</span></div>${c.slotNote?`<p class="small">${esc(c.slotNote)}</p>`:""}${table}${reviewBox(c)}</section>`; };
-  return `<div class="ph"><div>${backBtn()}<h1>GBB</h1></div><div class="row"><span class="small" id="gbbMsg" aria-live="polite"></span>${S.dl ? `<button type="button" class="btn primary" id="dlGbb">Export to Excel</button>` : `<button type="button" class="btn" id="copyGbb">Copy for Excel</button>`}</div></div>
+  return `<div class="ph"><div>${backBtn()}<h1>Good, Better, Best</h1></div><div class="row"><span class="small" id="gbbMsg" aria-live="polite"></span>${S.dl ? `<button type="button" class="btn primary" id="dlGbb">Export to Excel</button>` : `<button type="button" class="btn" id="copyGbb">Copy for Excel</button>`}</div></div>
   <div class="slots">${cats.map(sec).join("")}</div>`;
 }
 
