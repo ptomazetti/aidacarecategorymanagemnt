@@ -38,7 +38,7 @@
   const PUBLIC = ["managers","manager_categories_to_add","category_groups","categories","category_needs","category_main_competitors",
     "category_gbb_competitors","category_range_extras","products","product_specs","product_placements","product_codes","product_sizes",
     "product_selling_points","product_flyers","product_competitors","competitor_prices","retailers","retailer_store_states","settings",
-    "why_people_buy","why_people_buy_comparison","open_checks","why_people_buy_progress","competitor_price_history"];
+    "why_people_buy","why_people_buy_comparison","open_checks","why_people_buy_progress","competitor_price_history","product_section_edits"];
   const TEAM = ["data_uploads","sales_by_sku","gp_item_prices","gp_price_levels","average_sell_prices","competitor_reviews","product_review_status","suggestions","product_costs","product_sales","product_internal","online_prices","product_reviews","product_review_competitors",
     "category_reviews","retailer_sales_info","retailer_codes","retailer_net_prices","price_changes","swot_entries","swot_points","swot_competitors","actions"];
   const KEYS = {
@@ -50,7 +50,7 @@
     product_selling_points:["product_id","sort_order"], product_flyers:["product_id","sort_order"], product_competitors:["product_id","competitor_no"],
     competitor_prices:["product_id","competitor_no","site_no"], retailers:["website"], retailer_store_states:["website","state"], settings:["settings_id"],
     why_people_buy:["product_id","reason_no"], why_people_buy_comparison:["product_id","reason_no","comparison_id"],
-    open_checks:["product_id","check_id"], why_people_buy_progress:["product_id"],
+    open_checks:["product_id","check_id"], why_people_buy_progress:["product_id"], product_section_edits:["product_id","section"],
     product_costs:["product_id"], product_sales:["product_id"], product_internal:["product_id"], online_prices:["product_id","site_no"],
     product_reviews:["product_id"], product_review_competitors:["product_id","sort_order"], category_reviews:["category_id"],
     retailer_sales_info:["info_id"], retailer_codes:["website","sort_order"], retailer_net_prices:["website","product_id"], price_changes:["change_id"],
@@ -98,7 +98,7 @@
   function build(T){
     const G = {}; [["manager_categories_to_add","manager_id"],["category_needs","category_id"],["category_main_competitors","category_id"],
       ["category_gbb_competitors","category_id"],["category_range_extras","category_id"],["product_specs","product_id"],["product_placements","product_id"],
-      ["product_codes","product_id"],["product_sizes","product_id"],["product_selling_points","product_id"],["product_flyers","product_id"],
+      ["product_codes","product_id"],["product_sizes","product_id"],["product_selling_points","product_id"],["product_flyers","product_id"],["product_section_edits","product_id"],
       ["product_competitors","product_id"],["online_prices","product_id"],["product_review_competitors","product_id"],["retailer_store_states","website"],
       ["retailer_codes","website"],["retailer_net_prices","website"]].forEach(([t, k]) => { G[t] = group(T[t], k); });
     const prices = group(T.competitor_prices, "product_id");
@@ -169,6 +169,8 @@
         checks:(wpbK.get(id)||[]).map(x => ({id:x.check_id, issue:s(x.issue), urls:s(x.source_urls).split(/\s+/).filter(Boolean), resolved:!!x.resolved, comment:s(x.comment), date:day(x.date_added)})),
         progress:wpbP.has(id) ? s(wpbP.get(id).status) : "", skipWhy:wpbP.has(id) ? s(wpbP.get(id).reason_if_skipped) : ""};
       /* SWOT for this product (draft, review or reviewed). Visitors only receive reviewed ones. */
+      /* Last edited by, per section (Edit product, Paula 30 Nov 2026). */
+      p.edits = {}; (G.product_section_edits.get(id)||[]).forEach(x => { p.edits[x.section] = {by:s(x.edited_by), at:s(x.edited_at)}; });
       p.swot = swotOf("product", id);
       p.actions = actOf("product", id);
       /* Step 6: every weekly check by state, oldest first. Never overwritten. */
@@ -190,6 +192,7 @@
       if(r.comparison_flag) p.compFlag = r.comparison_flag;
       if(r.size_type){
         p.sizes = {ref:r.reference_size, rows:(G.product_sizes.get(id)||[]).map(x => x.uses_product_list ? [x.size_code, s(x.item_codes)] : [x.size_code, s(x.item_codes), n(x.list_price)])};
+        p.sizes.orders = (G.product_sizes.get(id)||[]).map(x => x.sort_order);
         if(r.size_type==="type") p.sizes.kind = "type";
         if(r.sizes_note) p.sizes.note = r.sizes_note;
       }
@@ -317,6 +320,30 @@
     const r = await sb.rpc("save_why_people_buy", {r: payload});
     if(r.error){ const denied = r.error.code === "42501" || /row-level security|permission|only paula/i.test(r.error.message || ""); throw mkErr(denied ? "invalid_argument" : "unavailable", r.error.message); }
     later();
+  }
+  /* Edit product (Paula, 30 Nov 2026): Paula or the category manager who owns the product saves Overview or Why people buy.
+     The database (save_product_info) checks who is saving and changes only those fields. Live straight away. */
+  async function saveProductInfo(pid, section, data){
+    if(!team) throw mkErr("invalid_argument", "Sign in as the category manager who owns this product to change it.");
+    const r = await sb.rpc("save_product_info", {p_product_id: pid, p_section: section, p_data: data});
+    if(r.error){ const denied = r.error.code === "42501" || /permission|only paula/i.test(r.error.message || ""); throw mkErr(denied ? "invalid_argument" : (r.error.code === "P0001" ? "invalid_argument" : "unavailable"), r.error.message); }
+    later();
+    return r.data || {};
+  }
+  /* History for one product (team only): every change to its product information, newest first, with names instead of emails. */
+  const HIST_TABLES = ["products","product_specs","product_codes","product_sizes","product_selling_points","product_flyers","why_people_buy","why_people_buy_comparison"];
+  async function productHistory(pid){
+    if(!team) return [];
+    const safe = String(pid).replace(/[^a-z0-9-]/gi, "");
+    const [h, m] = await Promise.all([
+      sb.from("change_history").select("history_id,table_name,record_key,action,old_values,new_values,changed_at,changed_by")
+        .in("table_name", HIST_TABLES).or(`record_key.eq."${safe}",record_key.like."${safe} / *"`).order("changed_at", {ascending:false}).order("history_id", {ascending:false}).limit(300),
+      sb.from("members").select("email,name")]);
+    if(h.error) throw mkErr("unavailable", h.error.message);
+    const names = new Map((m.data||[]).map(x => [String(x.email||"").toLowerCase(), x.name]));
+    const js = v => { try{ return v ? JSON.parse(v) : null; }catch(_){ return null; } };
+    return (h.data||[]).map(x => ({id:x.history_id, table:x.table_name, action:x.action, at:x.changed_at, old:js(x.old_values), new:js(x.new_values),
+      by: x.changed_by === "system" ? "Data load" : (names.get(String(x.changed_by||"").toLowerCase()) || "Team")}));
   }
   async function wpbSave(table, id, values){
     if(!team || !admin) throw mkErr("invalid_argument", "You can view this page but not change it.");
@@ -492,6 +519,8 @@
     note: () => authNote,
     openSignIn: () => openAuth("signin"),
     wpbSave,
+    saveProductInfo,
+    productHistory,
     wpbSaveReason,
     swotSave,
     swotComp,
