@@ -404,6 +404,9 @@ details.rsec > :not(summary){margin:0 16px 14px}
 @media (max-width:700px){ .cmpt th{width:auto} .cmpt tr{display:grid;grid-template-columns:1fr 1fr} .cmpt th{grid-column:1/-1;padding-bottom:0;border-top:1px solid var(--line2)} .cmpt td{border-top:0;width:auto} }
 .kp{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px}
 .chart{border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.chart .axis .t > .lg{background:var(--panel)}
+/* Links that sit straight on the page tint use the darker teal so they pass WCAG AA. */
+.wrap > section > p a, .wrap section > details.addc > summary, .tlink{color:var(--teal-ink)}
 .crow,.axis{display:grid;grid-template-columns:200px minmax(0,1fr) 92px;gap:12px;align-items:center}
 .crow .n{font-weight:700;color:var(--ink)}
 .crow .n small{display:block;font-weight:400;color:var(--text);font-size:12px}
@@ -1886,7 +1889,7 @@ function catMatch(p){ const q=S.q.trim().toLowerCase(); return matchFilter(p,S.f
 function placeOk(p){ if(isLeave(p) || (!S.need && !S.tiers.size)) return true; return p.placements.some(pl=>(!S.need || pl.need===S.need) && (!S.tiers.size || S.tiers.has(pl.tier))); }
 function renderCat(cid){
   const cat = catOf(cid), list = prodsIn(cid), lc = lastCheck(list);
-  const views = cat.type==="list" ? [] : [["products","Products"]].concat((cat.needs||[]).length?[["gbb","GBB"]]:[], [["position","Position"]], vis("swot") && (S.team || (cat.swot && cat.swot.status==="reviewed")) ? [["swot","SWOT"]] : [], vis("actions") ? [["actions","Actions"]] : []);
+  const views = cat.type==="list" ? [] : [["products","Products"]].concat((cat.needs||[]).length?[["gbb","GBB"]]:[], S.team ? [["position","Position"]] : [], vis("swot") && (S.team || (cat.swot && cat.swot.status==="reviewed")) ? [["swot","SWOT"]] : [], vis("actions") ? [["actions","Actions"]] : []);
   const cv = views.some(v=>v[0]===S.cv) ? S.cv : "products";
   const tabs = views.length>1 ? `<div class="vtabs" role="group" aria-label="View">${views.map(([k,l])=>`<button type="button" class="vtab" data-cv="${k}" aria-pressed="${cv===k}">${l}</button>`).join("")}</div>` : "";
   const live = list.filter(p=>!isLeave(p)), nA = live.filter(isAspire).length, nO = live.length - nA;
@@ -3365,7 +3368,7 @@ function posChart(R, view, grouped){
     const sub = `${money0(x.i.listC)} vs ${money0(x.i.m.avg)} market`+(x.i.m.n<FEW?` · ${x.i.m.n} competitor price${x.i.m.n>1?"s":""}`:"");
     return `<div class="crow${x.p.compFlag?" chk":""}"><span class="n"><a href="${pLink(view,x.p)}" data-pid="${esc(x.p.id)}">${esc(x.p.name)}</a><small>${esc(sub)}</small>${x.p.compFlag?`<small class="ck">Check comparison</small>`:""}</span><span class="ctrack"><span class="zero" style="left:50%"></span><span class="cbar" style="left:${left.toFixed(2)}%;width:${w.toFixed(2)}%;background:${col}"></span></span><span class="g" style="color:${col}">${word}</span></div>`; };
   const rows = grouped ? S.cats.filter(c=>c.type!=="list").map(c=>{ const g=R.filter(x=>x.p.cat===c.id); return g.length ? `<div class="cgrp">${esc(c.name)}</div>`+g.map(crow).join("") : ""; }).join("") : R.map(crow).join("");
-  return `<div class="chart" role="img" aria-label="Our LIST against the market average for each product"><div class="axis"><span></span><span class="t"><span style="left:0">← Cheaper<span class="lg"> than market</span></span><span class="lg" style="left:50%;transform:translateX(-50%)">Market</span><span style="right:0">Dearer<span class="lg"> than market</span> →</span></span><span></span></div>${rows}<p class="small">Market is the average online price of the competitors. In line means within ${b}%.</p></div>`;
+  return `<div class="chart" role="group" aria-label="Our LIST against the market average for each product"><div class="axis"><span></span><span class="t"><span style="left:0">← Cheaper<span class="lg"> than market</span></span><span class="lg" style="left:50%;transform:translateX(-50%)">Market</span><span style="right:0">Dearer<span class="lg"> than market</span> →</span></span><span></span></div>${rows}<p class="small">Market is the average online price of the competitors. In line means within ${b}%.</p></div>`;
 }
 function renderReport(){
   const [lc, lcHi] = checkRange(), d = /^(\d{4})-(\d{2})/.exec(lcHi||"");
