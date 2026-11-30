@@ -1264,3 +1264,322 @@ alter function public.my_email() set search_path = public;
 -- competitor product for a category. Same read rules as the other SWOT tables.
 -- Actions and projects (29 Nov 2026), migration actions_and_projects: table actions, function save_action, section 'actions' (starts off).
 -- Read: team always, visitors only while the section is on. Writes only through save_action (team; fields checked).
+
+-- ---------- Edit product (Paula, 30 Nov 2026) ----------
+-- The category manager who owns a category (members.manager_id = categories.manager_id) and Paula (admin) keep their
+-- products' Overview and Why people buy up to date. Changes go live straight away.
+-- The table write rules stay closed (Paula only). Owners save only through save_product_info, which checks in the
+-- database who is saving and changes only these fields. It never touches list_price, size prices, costs, competitor
+-- prices, placements, discontinued or any team-only table. Every change goes to change_history through the
+-- existing triggers.
+
+-- "Last edited by" for each product section. Written only by save_product_info. Names, never emails.
+create table if not exists public.product_section_edits (
+  product_id  text not null references public.products on delete cascade,
+  section     text not null check (section in ('overview','why_buy')),
+  edited_by   text not null,
+  edited_at   timestamptz not null default now(),
+  primary key (product_id, section)
+);
+alter table public.product_section_edits enable row level security;
+revoke all on public.product_section_edits from anon, authenticated;
+drop policy if exists product_section_edits_read on public.product_section_edits;
+create policy product_section_edits_read on public.product_section_edits for select to anon, authenticated
+  using (section = 'overview' or (select public.is_team()) or (select public.section_visible('why_buy')));
+grant select on public.product_section_edits to anon, authenticated;
+
+-- True for Paula, and for the category manager who owns the product's category.
+create or replace function public.can_edit_product(p_product_id text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.is_admin() or exists (
+    select 1
+    from public.products p
+    join public.categories c on c.category_id = p.category_id
+    join public.members m on m.manager_id = c.manager_id
+    where p.product_id = p_product_id
+      and m.manager_id is not null
+      and lower(m.email) = public.my_email()
+      and public.my_email() <> '');
+$$;
+revoke all on function public.can_edit_product(text) from public, anon;
+grant execute on function public.can_edit_product(text) to authenticated;
+
+-- Internal: bring a simple product list (specs, codes, selling points, flyers) to the new values, line by line,
+-- so change_history keeps one clear old and new value per line. Returns the number of rows changed.
+create or replace function public.sync_product_list(p_table text, p_order text, p_col text, p_product_id text, p_vals text[])
+returns integer language plpgsql set search_path = public as $$
+declare old_vals text[]; i int; n int := 0; c int; k int := coalesce(array_length(p_vals, 1), 0); m int;
+begin
+  if p_table not in ('product_specs','product_codes','product_selling_points','product_flyers') then
+    raise exception 'Unknown list %', p_table;
+  end if;
+  execute format('select coalesce(array_agg(%I order by %I), ''{}'') from public.%I where product_id = $1', p_col, p_order, p_table)
+    into old_vals using p_product_id;
+  m := coalesce(array_length(old_vals, 1), 0);
+  -- Renumber the existing lines 1, 2, 3 first if they have gaps, so each line lands on its own number.
+  i := 0;
+  for c in execute format('select %I from public.%I where product_id = $1 order by %I', p_order, p_table, p_order) using p_product_id loop
+    i := i + 1;
+    if c <> i then execute format('update public.%I set %I = $2 where product_id = $1 and %I = $3', p_table, p_order, p_order) using p_product_id, i, c; end if;
+  end loop;
+  for i in 1 .. greatest(k, m) loop
+    if i <= k and i <= m then
+      if old_vals[i] is distinct from p_vals[i] then
+        execute format('update public.%I set %I = $3 where product_id = $1 and %I = $2', p_table, p_col, p_order) using p_product_id, i, p_vals[i];
+        n := n + 1;
+      end if;
+    elsif i <= k then
+      execute format('insert into public.%I (product_id, %I, %I) values ($1, $2, $3)', p_table, p_order, p_col) using p_product_id, i, p_vals[i];
+      n := n + 1;
+    else
+      execute format('delete from public.%I where product_id = $1 and %I = $2', p_table, p_order) using p_product_id, i;
+      get diagnostics c = row_count; n := n + c;
+    end if;
+  end loop;
+  return n;
+end $$;
+revoke all on function public.sync_product_list(text, text, text, text, text[]) from public, anon, authenticated;
+
+-- Internal: clean text. Empty becomes null. Too long is refused.
+create or replace function public.clean_text(v text, max_len int, label text)
+returns text language plpgsql immutable as $$
+declare t text := nullif(btrim(regexp_replace(coalesce(v, ''), '[\r\n\t]+', ' ', 'g')), '');
+begin
+  if t is not null and length(t) > max_len then raise exception '% is too long (% characters at most).', label, max_len; end if;
+  return t;
+end $$;
+revoke all on function public.clean_text(text, int, text) from public, anon, authenticated;
+
+-- Internal: a web link must start with http:// or https:// and have no spaces.
+create or replace function public.clean_url(v text, label text)
+returns text language plpgsql immutable as $$
+declare t text := public.clean_text(v, 500, label);
+begin
+  if t is not null and t !~* '^https?://[^\s<>"]+$' then raise exception '% must be a web link starting with https://', label; end if;
+  return t;
+end $$;
+revoke all on function public.clean_url(text, text) from public, anon, authenticated;
+
+-- The one save for Edit product. p_section is 'overview' or 'why_buy'. Only the keys sent are changed.
+-- overview: name, status, replacement, flag, specs[], codes[], points[], flyers[], sizes_note, sizes[{sort_order, item_codes}]
+-- why_buy:  reasons[{id, reason_title, feature, what_people_say, real_need, measure, status,
+--             comps[{id, competitor_product, our_value, competitor_value, result, note, our_source_url, our_source_type, source_url, source_type}]}]
+create or replace function public.save_product_info(p_product_id text, p_section text, p_data jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  d jsonb := coalesce(p_data, '{}'::jsonb);
+  who text; n int := 0; c int; v text; arr text[]; x jsonb; y jsonb; i int;
+  prod public.products%rowtype; cat_name text; mgr_name text;
+  keep bigint[] := '{}'; kept_c bigint[]; rid bigint; cid bigint; k int; no int;
+  r_old public.why_people_buy%rowtype; c_old public.why_people_buy_comparison%rowtype;
+  rt text; ft text; sy text; nd text; ms text; st text;
+  cp text; ov text; cv text; rs text; nt text; ou text; ot text; su text; sty text;
+  at timestamptz := now();
+begin
+  if not public.can_edit_product(p_product_id) then
+    raise exception 'Only Paula or the category manager who owns this product can change it.' using errcode = '42501';
+  end if;
+  select * into prod from public.products where product_id = p_product_id;
+  if not found then raise exception 'Unknown product %', p_product_id; end if;
+  if jsonb_typeof(d) <> 'object' then raise exception 'Nothing to save.'; end if;
+  select name into who from public.members where lower(email) = public.my_email();
+  who := coalesce(who, 'Team');
+
+  if p_section = 'overview' then
+    if d ? 'name' then
+      v := public.clean_text(d->>'name', 120, 'Name');
+      if v is null then raise exception 'The product needs a name.'; end if;
+      update public.products set name = v where product_id = p_product_id and name is distinct from v;
+      get diagnostics c = row_count; n := n + c;
+      if c > 0 then
+        update public.why_people_buy set product = v where product_id = p_product_id and product is distinct from v;
+        update public.open_checks set product = v where product_id = p_product_id and product is distinct from v;
+        update public.why_people_buy_progress set product = v where product_id = p_product_id and product is distinct from v;
+      end if;
+    end if;
+    if d ? 'status' then
+      v := public.clean_text(d->>'status', 200, 'Status note');
+      update public.products set status = v where product_id = p_product_id and status is distinct from v;
+      get diagnostics c = row_count; n := n + c;
+    end if;
+    if d ? 'replacement' then
+      v := public.clean_text(d->>'replacement', 200, 'Replacement');
+      update public.products set replacement = v where product_id = p_product_id and replacement is distinct from v;
+      get diagnostics c = row_count; n := n + c;
+    end if;
+    if d ? 'flag' then
+      v := public.clean_text(d->>'flag', 120, 'Flag');
+      update public.products set flag = v where product_id = p_product_id and flag is distinct from v;
+      get diagnostics c = row_count; n := n + c;
+    end if;
+    if d ? 'specs' then
+      select coalesce(array_agg(t order by o), '{}') into arr
+        from (select public.clean_text(e, 300, 'Spec') t, o from jsonb_array_elements_text(coalesce(d->'specs','[]')) with ordinality j(e, o)) s where t is not null;
+      if coalesce(array_length(arr, 1), 0) > 40 then raise exception 'Up to 40 spec lines.'; end if;
+      n := n + public.sync_product_list('product_specs', 'line_no', 'spec', p_product_id, arr);
+    end if;
+    if d ? 'codes' then
+      select coalesce(array_agg(t order by o), '{}') into arr
+        from (select public.clean_text(e, 60, 'Product code') t, o from jsonb_array_elements_text(coalesce(d->'codes','[]')) with ordinality j(e, o)) s where t is not null;
+      if coalesce(array_length(arr, 1), 0) > 200 then raise exception 'Up to 200 product codes.'; end if;
+      n := n + public.sync_product_list('product_codes', 'sort_order', 'item_code', p_product_id, arr);
+    end if;
+    if d ? 'points' then
+      select coalesce(array_agg(t order by o), '{}') into arr
+        from (select public.clean_text(e, 400, 'Selling point') t, o from jsonb_array_elements_text(coalesce(d->'points','[]')) with ordinality j(e, o)) s where t is not null;
+      if coalesce(array_length(arr, 1), 0) > 10 then raise exception 'Up to 10 selling points.'; end if;
+      n := n + public.sync_product_list('product_selling_points', 'sort_order', 'point', p_product_id, arr);
+    end if;
+    if d ? 'flyers' then
+      select coalesce(array_agg(t order by o), '{}') into arr
+        from (select public.clean_url(e, 'Flyer link') t, o from jsonb_array_elements_text(coalesce(d->'flyers','[]')) with ordinality j(e, o)) s where t is not null;
+      if coalesce(array_length(arr, 1), 0) > 10 then raise exception 'Up to 10 flyer links.'; end if;
+      n := n + public.sync_product_list('product_flyers', 'sort_order', 'url', p_product_id, arr);
+    end if;
+    if d ? 'sizes_note' then
+      v := public.clean_text(d->>'sizes_note', 300, 'Sizes note');
+      update public.products set sizes_note = v where product_id = p_product_id and sizes_note is distinct from v;
+      get diagnostics c = row_count; n := n + c;
+    end if;
+    -- Sizes: only the item codes of sizes that already exist. Adding or removing a size, its size code and its
+    -- price stay with Paula, because each size carries a LIST price.
+    for x in select value from jsonb_array_elements(coalesce(d->'sizes','[]')) loop
+      v := public.clean_text(x->>'item_codes', 300, 'Size item codes');
+      update public.product_sizes set item_codes = v
+       where product_id = p_product_id and sort_order = (x->>'sort_order')::int and item_codes is distinct from v;
+      get diagnostics c = row_count; n := n + c;
+    end loop;
+
+  elsif p_section = 'why_buy' then
+    if not (d ? 'reasons') then raise exception 'Nothing to save.'; end if;
+    if jsonb_array_length(coalesce(d->'reasons','[]')) > 3 then raise exception 'Up to 3 reasons for each product.'; end if;
+    -- Every reason id sent must belong to this product.
+    for x in select value from jsonb_array_elements(d->'reasons') loop
+      if nullif(x->>'id','') is not null then
+        rid := (x->>'id')::bigint;
+        if not exists (select 1 from public.why_people_buy where reason_id = rid and product_id = p_product_id) then
+          raise exception 'Reason % is not on this product.', rid;
+        end if;
+        keep := keep || rid;
+      end if;
+    end loop;
+    -- Reasons taken out of the list are removed, with their comparison rows.
+    delete from public.why_people_buy where product_id = p_product_id and not (reason_id = any(keep));
+    get diagnostics c = row_count; n := n + c;
+    -- Close any gaps (1, 3 becomes 1, 2), keeping the order.
+    k := 0;
+    for rid in select reason_id from public.why_people_buy where product_id = p_product_id order by reason_no loop
+      k := k + 1;
+      update public.why_people_buy set reason_no = k where reason_id = rid and reason_no <> k;
+      update public.why_people_buy_comparison set reason_no = k where reason_id = rid and reason_no <> k;
+    end loop;
+    select c2.name, coalesce(mg.name, c2.owner_name) into cat_name, mgr_name
+      from public.categories c2 left join public.managers mg on mg.manager_id = c2.manager_id where c2.category_id = prod.category_id;
+
+    for x in select value from jsonb_array_elements(d->'reasons') loop
+      r_old := null;
+      if nullif(x->>'id','') is not null then
+        select * into r_old from public.why_people_buy where reason_id = (x->>'id')::bigint;
+      end if;
+      -- A field that is not sent keeps its value.
+      rt := case when x ? 'reason_title' then public.clean_text(x->>'reason_title', 160, 'Reason') else r_old.reason_title end;
+      if rt is null then raise exception 'Each reason needs a title.'; end if;
+      ft := case when x ? 'feature' then public.clean_text(x->>'feature', 1000, 'Feature') else r_old.feature end;
+      sy := case when x ? 'what_people_say' then public.clean_text(x->>'what_people_say', 1000, 'What people say') else r_old.what_people_say end;
+      nd := case when x ? 'real_need' then public.clean_text(x->>'real_need', 1500, 'Real need') else r_old.real_need end;
+      ms := case when x ? 'measure' then public.clean_text(x->>'measure', 1000, 'Measure') else r_old.measure end;
+      st := coalesce(case when x ? 'status' then public.clean_text(x->>'status', 20, 'Status') else r_old.status end, 'Proposed');
+      if st not in ('Proposed','Confirmed') then raise exception 'Status must be Proposed or Confirmed.'; end if;
+      if nullif(x->>'id','') is not null then
+        rid := (x->>'id')::bigint;
+        update public.why_people_buy set reason_title = rt, feature = ft, what_people_say = sy, real_need = nd, measure = ms,
+               status = st, date_checked = current_date
+         where reason_id = rid
+           and (reason_title, feature, what_people_say, real_need, measure, status)
+               is distinct from (rt, ft, sy, nd, ms, st);
+        get diagnostics c = row_count; n := n + c;
+        no := r_old.reason_no;
+      else
+        select coalesce(max(reason_no), 0) + 1 into no from public.why_people_buy where product_id = p_product_id;
+        insert into public.why_people_buy (product_id, category_manager, category, product, reason_no, reason_title, feature,
+               what_people_say, real_need, measure, status, date_checked)
+        values (p_product_id, mgr_name, cat_name, prod.name, no, rt, ft, sy, nd, ms, st, current_date)
+        returning reason_id into rid;
+        n := n + 1;
+      end if;
+
+      if jsonb_array_length(coalesce(x->'comps','[]')) > 10 then raise exception 'Up to 10 comparison rows for each reason.'; end if;
+      kept_c := '{}';
+      for y in select value from jsonb_array_elements(coalesce(x->'comps','[]')) loop
+        if nullif(y->>'id','') is not null then
+          cid := (y->>'id')::bigint;
+          if not exists (select 1 from public.why_people_buy_comparison where comparison_id = cid and reason_id = rid) then
+            raise exception 'Comparison row % is not on this reason.', cid;
+          end if;
+          kept_c := kept_c || cid;
+        end if;
+      end loop;
+      delete from public.why_people_buy_comparison where reason_id = rid and not (comparison_id = any(kept_c));
+      get diagnostics c = row_count; n := n + c;
+
+      for y in select value from jsonb_array_elements(coalesce(x->'comps','[]')) loop
+        c_old := null;
+        if nullif(y->>'id','') is not null then
+          select * into c_old from public.why_people_buy_comparison where comparison_id = (y->>'id')::bigint;
+        end if;
+        cp := case when y ? 'competitor_product' then public.clean_text(y->>'competitor_product', 200, 'Competitor product') else c_old.competitor_product end;
+        if cp is null then raise exception 'Each comparison row needs a competitor product.'; end if;
+        ov := case when y ? 'our_value' then public.clean_text(y->>'our_value', 1000, 'Our value') else c_old.our_value end;
+        cv := case when y ? 'competitor_value' then public.clean_text(y->>'competitor_value', 1000, 'Competitor value') else c_old.competitor_value end;
+        rs := case when y ? 'result' then public.clean_text(y->>'result', 20, 'Result') else c_old.result end;
+        if rs is not null and rs not in ('Better','Same','Worse','Not proven','Not found') then raise exception 'Result must be Better, Same, Worse, Not proven or Not found.'; end if;
+        nt := case when y ? 'note' then public.clean_text(y->>'note', 2000, 'Note') else c_old.note end;
+        ou := case when y ? 'our_source_url' then public.clean_url(y->>'our_source_url', 'Our source link') else c_old.our_source_url end;
+        su := case when y ? 'source_url' then public.clean_url(y->>'source_url', 'Competitor source link') else c_old.source_url end;
+        ot := case when y ? 'our_source_type' then public.clean_text(y->>'our_source_type', 20, 'Our source type') else c_old.our_source_type end;
+        sty := case when y ? 'source_type' then public.clean_text(y->>'source_type', 20, 'Competitor source type') else c_old.source_type end;
+        if ot is not null and ot not in ('Aidacare','manufacturer','retailer') then raise exception 'Source type must be Aidacare, manufacturer or retailer.'; end if;
+        if sty is not null and sty not in ('Aidacare','manufacturer','retailer') then raise exception 'Source type must be Aidacare, manufacturer or retailer.'; end if;
+        if nullif(y->>'id','') is not null then
+          update public.why_people_buy_comparison set competitor_product = cp, our_value = ov, competitor_value = cv, result = rs, note = nt,
+                 our_source_url = ou, our_source_type = ot, source_url = su, source_type = sty, date_checked = current_date
+           where comparison_id = (y->>'id')::bigint
+             and (competitor_product, our_value, competitor_value, result, note, our_source_url, our_source_type, source_url, source_type)
+                 is distinct from (cp, ov, cv, rs, nt, ou, ot, su, sty);
+          get diagnostics c = row_count; n := n + c;
+        else
+          insert into public.why_people_buy_comparison (reason_id, product_id, reason_no, competitor_product, our_value, competitor_value,
+                 result, note, our_source_url, our_source_type, source_url, source_type, date_checked)
+          values (rid, p_product_id, no, cp, ov, cv, rs, nt, ou, ot, su, sty, current_date);
+          n := n + 1;
+        end if;
+      end loop;
+    end loop;
+
+    if n > 0 and exists (select 1 from public.why_people_buy where product_id = p_product_id) then
+      insert into public.why_people_buy_progress (product_id, product, status, reason_if_skipped, date)
+      values (p_product_id, prod.name, 'Done', null, current_date)
+      on conflict (product_id) do update set status = 'Done', reason_if_skipped = null, date = current_date
+        where why_people_buy_progress.status <> 'Done';
+    end if;
+  else
+    raise exception 'Unknown section %', p_section;
+  end if;
+
+  if n > 0 then
+    insert into public.product_section_edits (product_id, section, edited_by, edited_at)
+    values (p_product_id, p_section, who, at)
+    on conflict (product_id, section) do update set edited_by = excluded.edited_by, edited_at = excluded.edited_at;
+  end if;
+  return jsonb_build_object('changed', n, 'edited_by', who, 'edited_at', at);
+end $$;
+revoke all on function public.save_product_info(text, text, jsonb) from public, anon;
+grant execute on function public.save_product_info(text, text, jsonb) to authenticated;
+
+-- Live updates for open pages.
+do $$ begin
+  execute 'alter publication supabase_realtime add table public.product_section_edits';
+exception when duplicate_object then null; when undefined_object then null;
+end $$;
+alter function public.clean_text(text, int, text) set search_path = public;
+alter function public.clean_url(text, text) set search_path = public;

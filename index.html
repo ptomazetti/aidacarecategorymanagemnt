@@ -594,6 +594,33 @@ details.addc summary{cursor:pointer;font-weight:600;color:var(--teal);min-height
   .acts li.hd{display:none}
   .kpis .v{font-size:22px}
 }
+/* Edit product (Paula, 30 Nov 2026): button next to Edit prices; on phone and tablet both sit under one Edit button. */
+.dhead .edw{display:inline-flex;gap:8px;align-items:center}
+.dhead .edm{display:none;position:relative}
+.edmenu{position:absolute;right:0;top:calc(100% + 6px);display:flex;flex-direction:column;gap:6px;min-width:200px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-up);z-index:6}
+.edmenu[hidden]{display:none}
+.edmenu .btn{width:100%;justify-content:flex-start;min-height:44px}
+@media (max-width:1023px){ .dhead .edw{display:none} .dhead .edm{display:block;grid-column:3;grid-row:2} .dhead .edm > .btn{min-height:40px} }
+.ledit{margin:-4px 0 0}
+#psheet .ft{position:sticky;bottom:-24px;background:var(--surface);border-top:1px solid var(--line);border-radius:0 0 12px 12px;z-index:1;flex-wrap:wrap}
+#psheet .hint{display:block;font-size:12px;color:var(--text);margin:0 0 4px}
+#psheet textarea{resize:vertical;font:inherit;font-size:14px;line-height:1.4;min-height:44px}
+#psheet .fld input,#psheet .fld select{min-height:44px;font:inherit;font-size:14px;color:var(--ink)}
+#psheet .fld [aria-invalid="true"]{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger)}
+#psheet h4{font:700 14px/1.2 var(--display);color:var(--ink);margin:6px 0 4px}
+#psheet .ours-grid{margin-bottom:10px}
+.pers{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 14px;margin:0 0 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pers legend{font:700 15px/1.2 var(--display);color:var(--ink);padding:0 6px}
+.pecr{border-top:1px dashed var(--line);padding:10px 0 4px;display:flex;flex-direction:column;gap:4px}
+.pecr:first-of-type{border-top:0;padding-top:0}
+.perm{align-self:flex-start;color:var(--teal-ink)}
+.pesz{margin-top:4px}
+.peask{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;padding:10px 12px;border-radius:10px;background:var(--warn-tint);border:1px solid var(--amber-line);color:var(--ink);font-weight:600}
+.peask span{flex:1 1 220px}
+.phl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.phl > li{border-left:3px solid var(--line);padding-left:10px}
+.phl ul{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--ink)}
+@media (max-width:600px){ #psheet .ours-grid{grid-template-columns:1fr} #psheet .fld.wide{grid-column:auto} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* ===== Design refresh: direction A "Aidacare white" (Paula, 27 Nov 2026) =====
@@ -997,6 +1024,9 @@ button.qcard:hover{box-shadow:inset 0 0 0 2px var(--teal)}
 
 <div class="overlay" id="ov" role="dialog" aria-modal="true" aria-labelledby="edName">
   <div class="sheet" id="sheet"></div>
+</div>
+<div class="overlay" id="pov" role="dialog" aria-modal="true" aria-labelledby="peName">
+  <div class="sheet" id="psheet"></div>
 </div>
 <div class="overlay" id="ovSites" role="dialog" aria-modal="true" aria-labelledby="sitesTitle">
   <div class="sheet" style="width:min(560px,100%)">
@@ -1634,6 +1664,7 @@ function renderDrawer(r){
   document.body.classList.add("open-d"); document.body.style.overflow="hidden";
   if(was!==p.id){ drawerFor=p.id; const x=$("#dName"); if(x) x.focus({preventScroll:true}); }
   setTimeout(focusScrollers, 0);
+  if(S.team && !isLeave(p)) loadHist(p.id);
 }
 function closeDrawer(){ const r=route(); if(r.pid) go(pageKey(r)); }
 const QOPTS = p => isLeave(p) ? ["runout","keep"] : ["keep","up","down","watch"];
@@ -1678,8 +1709,9 @@ function priceLine(p, i){
 }
 function histBox(p){
   const h = histOf(p);
-  if(!h.length) return "";
-  return `<div style="display:flex;flex-direction:column;gap:10px"><h3>Changes found by the price check${teamTag("price_changes")}</h3>${h.length ? `<div class="cbox">${h.slice(0,20).map(c=>c.type && c.type!=="Price" ? `<div class="cr"><span>${esc(fmtDate(c.date))}, ${esc(c.type)}${c.site?" at "+esc(c.site):""}<span class="nt">${esc(c.who||"")}${c.detail?": "+esc(c.detail):""}</span></span><span></span><span></span></div>`
+  const edits = S.team ? `<div style="display:flex;flex-direction:column;gap:10px"><h3>Changes to the product information${S.team?`<span class="tag sno">Team only</span>`:""}</h3><div class="phist" data-phist="${esc(p.id)}">${histEdits(p.id)}</div></div>` : "";
+  if(!h.length) return edits;
+  return edits + `<div style="display:flex;flex-direction:column;gap:10px"><h3>Changes found by the price check${teamTag("price_changes")}</h3>${h.length ? `<div class="cbox">${h.slice(0,20).map(c=>c.type && c.type!=="Price" ? `<div class="cr"><span>${esc(fmtDate(c.date))}, ${esc(c.type)}${c.site?" at "+esc(c.site):""}<span class="nt">${esc(c.who||"")}${c.detail?": "+esc(c.detail):""}</span></span><span></span><span></span></div>`
     : `<div class="cr"><span>${esc(fmtDate(c.date))}, ${esc(c.site||"")}${c.state?" ("+esc(c.state)+")":""}<span class="nt">${esc(c.who||"")}</span></span><span class="p">${money(num(c.old))} to ${money(num(c.new))}</span><span class="small">${gapTxt(gapOf(num(c.new),num(c.old)))}</span></div>`).join("")}</div>` : `<p class="small">No price changes recorded yet.</p>`}</div>`;
 }
 function cmpPick(p){
@@ -1835,7 +1867,7 @@ const srcLink = (u, t, l) => safeUrl(u) ? `<a href="${esc(safeUrl(u))}" target="
 function wpbBox(p){
   if(!vis("why_buy")) return "";
   const w = wpbOf(p), reasons = w.reasons.slice().sort((a,b)=>a.no-b.no), ed = S.canWrite && S.wpbEd && S.wpbEd.pid===p.id ? S.wpbEd : null;
-  const head = `<div class="row" style="justify-content:space-between;align-items:baseline"><h3>Why people buy${teamTag("why_buy")}</h3><span class="small">${reasons.length?(reasons.every(r=>r.status==="Confirmed")?"Confirmed":"Proposed until the category manager confirms"):""}</span></div>`;
+  const head = `<div class="row" style="justify-content:space-between;align-items:baseline"><h3>Why people buy${teamTag("why_buy")}</h3><span class="small">${reasons.length?(reasons.every(r=>r.status==="Confirmed")?"Confirmed":"Proposed until the category manager confirms"):""}</span></div>${lastEdited(p,"why_buy")}`;
   if(!reasons.length && !w.checks.length) return `<div class="szbox">${head}<p class="small" style="margin:0">${w.progress==="Skipped" ? "Skipped"+(w.skipWhy?": "+esc(w.skipWhy):".") : "Not filled in yet."}</p></div>`;
   const msg = S.wpbMsg && S.wpbMsg.pid===p.id ? esc(S.wpbMsg.t) : "";
   const body = wlBox(p) + reasons.map(r => ed && ed.rid===r.id ? wpbForm(p, r, ed) : wpbView(r)).join("");
@@ -2578,7 +2610,7 @@ function detail(p){
   const dates = [...new Set(p.comps.flatMap(c=>c.sites.map(x=>x.date)).concat(p.online.sites.map(x=>x.date)).filter(Boolean))].sort().map(fmtDate).join(", ");
   const exS = i.list!=null && gstF()>1 ? money(i.list)+" ex GST. " : "";
   const listS = i.propC!=null ? LL("Proposed")+" "+money0(i.propC)+(i.m.avg!=null?", "+Math.abs(gapOf(i.propC,i.m.avg)).toFixed(1)+"% "+(gapOf(i.propC,i.m.avg)<0?"below":"above")+" market":"") : "";
-  return `<div class="dhead"><h2 id="dName" tabindex="-1">${esc(p.name)}</h2>${(()=>{ const ii=info(p); return ii.gap!=null ? `<span class="dpos">${gapPill(ii.gap)}</span>` : ""; })()}<span class="small" id="dMsg" aria-live="polite"></span><button type="button" class="btn" data-export="${esc(p.id)}">${S.dl?"Export to Excel":"Copy for Excel"}</button>${S.canWrite?`<button type="button" class="btn primary" data-edit="${esc(p.id)}">Edit prices</button>`:""}${jumpNav(p)}<button type="button" class="xbtn" id="dClose" aria-label="Close details"><span class="xi" aria-hidden="true">×</span><svg class="bi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+  return `<div class="dhead"><h2 id="dName" tabindex="-1">${esc(p.name)}</h2>${(()=>{ const ii=info(p); return ii.gap!=null ? `<span class="dpos">${gapPill(ii.gap)}</span>` : ""; })()}<span class="small" id="dMsg" aria-live="polite">${S.peSaved && S.peSaved.pid===p.id && Date.now()<S.peSaved.until ? "Saved. It's live now." : ""}</span><button type="button" class="btn" data-export="${esc(p.id)}">${S.dl?"Export to Excel":"Copy for Excel"}</button>${editBtns(p)}${jumpNav(p)}<button type="button" class="xbtn" id="dClose" aria-label="Close details"><span class="xi" aria-hidden="true">×</span><svg class="bi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
   <div class="dbody">${cmpBox(p)}<div class="dcol">
     <section class="dsec" id="sec-prices" aria-labelledby="dsh-p"><h3 class="dsh" id="dsh-p">Price and position</h3>
     <div class="stats">
@@ -2595,7 +2627,7 @@ function detail(p){
     ${ours}
     ${sizeBox(p, i)}
     </section>
-    <section class="dsec" id="sec-overview" aria-labelledby="dsh-o"><h3 class="dsh" id="dsh-o">Overview</h3>
+    <section class="dsec" id="sec-overview" aria-labelledby="dsh-o"><h3 class="dsh" id="dsh-o">Overview</h3>${lastEdited(p,"overview")}
     <div class="dtop">${thumb(p)}<div style="display:flex;flex-direction:column;gap:8px;min-width:0">${(places||p.placements.length)?`<div class="row">${gbbChips(p)}${places}</div>`:""}${p.spec.length?`<span class="small">${esc(p.spec.join(" · "))}</span>`:""}${codesOf(p).length?`<details class="codes"><summary>Product codes (${codesOf(p).length})</summary><span class="small">${esc(codesOf(p).join(", "))}</span></details>`:""}${(p.flyers||[]).length?`<span class="row" style="gap:8px">${flyLinks(p)}</span>`:""}${reasonsOf(p)?`<div class="why"><span class="lb">Selling points${teamTag("why_buy")}</span><ol>${reasonsOf(p).map(r=>`<li>${esc(r)}</li>`).join("")}</ol></div>`:""}</div></div>
     </section>
     ${secWrap("sec-internal", internalBox(p))}
@@ -3097,6 +3129,218 @@ function renderGres(){
 
 /* ---------- editor ---------- */
 let editing = null;
+/* ---------- Edit product (Paula, 30 Nov 2026) ----------
+   Paula and the category manager who owns the category keep Overview and Why people buy up to date. It goes live straight away.
+   The database (save_product_info) checks who is saving and changes only these fields: hiding the button is not the security.
+   Prices stay in Edit prices (Paula only). Discontinuing and Good, Better, Best stay with Paula. */
+const canEditP = p => !!(p && crOwns(p) && window.CPB && CPB.saveProductInfo);
+function editBtns(p){
+  const ep = S.canWrite, ed = canEditP(p);
+  if(!ep && !ed) return "";
+  const bPrice = cls => `<button type="button" class="btn${cls}" data-edit="${esc(p.id)}">Edit prices</button>`;
+  const bProd = cls => `<button type="button" class="btn${cls}" data-pedit="${esc(p.id)}">Edit product</button>`;
+  const desk = `<span class="edw">${ep?bPrice(" primary"):""}${ed?bProd(ep?"":" primary"):""}</span>`;
+  /* Phone and tablet: both sit under one Edit button. */
+  const small = ep && ed
+    ? `<span class="edm"><button type="button" class="btn primary" data-edmenu aria-expanded="false" aria-controls="edMenu">Edit</button><span class="edmenu" id="edMenu" hidden>${bPrice("")}${bProd("")}</span></span>`
+    : `<span class="edm">${ep?bPrice(" primary"):bProd(" primary")}</span>`;
+  return desk + small;
+}
+const focusVis = sel => { const b = [...document.querySelectorAll(sel)].find(x=>x.offsetParent!==null); if(b) b.focus(); };
+function setEdMenu(open){ const b=document.querySelector("[data-edmenu]"), m=$("#edMenu"); if(!b||!m) return; b.setAttribute("aria-expanded", open?"true":"false"); m.hidden = !open; if(open){ const f=m.querySelector("button"); if(f) f.focus(); } }
+const lastEdited = (p, sec) => { const e = p && p.edits && p.edits[sec]; if(!e || !e.at) return ""; return `<p class="small ledit">Last edited by ${esc(e.by||"Team")}, ${esc(fmtDate(e.at.slice(0,10)))}</p>`; };
+
+let PE = null;
+const PE_RES = ["Better","Same","Worse","Not proven","Not found"], PE_SRC = ["Aidacare","manufacturer","retailer"];
+function peModel(p){
+  const sz = p.sizes && p.sizes.rows ? p.sizes.rows.map((r,i)=>({order:(p.sizes.orders||[])[i]!=null ? p.sizes.orders[i] : i+1, code:r[0], codes:r[1]||""})) : [];
+  return {
+    overview:{name:p.name||"", flag:p.flag||"", status:p.status||"", replacement:p.instead||"", specs:(p.spec||[]).slice(), codes:(p.codes||[]).slice(),
+      sizes:sz, sizesNote:(p.sizes&&p.sizes.note)||"", points:(p.reasons||[]).slice(), flyers:(p.flyers||[]).slice()},
+    why:{reasons:((p.wpb&&p.wpb.reasons)||[]).slice().sort((a,b)=>a.no-b.no).map(r=>({id:r.id, title:r.title, feature:r.feature, say:r.say, need:r.need, measure:r.measure, status:r.status||"Proposed",
+      comps:r.comps.map(c=>({id:c.id, comp:c.comp, ours:c.ours, theirs:c.theirs, result:c.result, note:c.note, ourUrl:c.ourUrl, ourType:c.ourType, url:c.url, type:c.type}))}))}
+  };
+}
+const peLines = v => String(v||"").split("\n").map(x=>x.trim()).filter(Boolean);
+const peTa = (id, label, val, rows, hint) => `<div class="fld wide"><label for="${id}">${label}</label>${hint?`<span class="hint" id="${id}-h">${hint}</span>`:""}<textarea id="${id}" rows="${rows||3}"${hint?` aria-describedby="${id}-h"`:""}>${esc(val)}</textarea></div>`;
+const peIn = (id, label, val, hint, wide) => `<div class="fld${wide?" wide":""}"><label for="${id}">${label}</label>${hint?`<span class="hint" id="${id}-h">${hint}</span>`:""}<input id="${id}" value="${esc(val)}"${hint?` aria-describedby="${id}-h"`:""}></div>`;
+const peSel = (id, label, val, opts, blank) => `<div class="fld"><label for="${id}">${label}</label><select id="${id}">${blank?`<option value="">${blank}</option>`:""}${opts.map(o=>`<option ${o===val?"selected":""}>${esc(o)}</option>`).join("")}</select></div>`;
+function peHtml(){
+  const p = S.prods.get(PE.pid), m = PE.m, o = m.overview;
+  const sizes = o.sizes.length ? `<div class="pesz"><h4>Sizes</h4><p class="small">Item codes for each size. Adding a size, its size code and its price stay with Paula.</p>
+      <div class="ours-grid">${o.sizes.map((z,i)=>peIn("peSz"+i, "Item codes, "+esc(SZ[z.code]||z.code), z.codes, "", true)).join("")}${peIn("peSzN", "Sizes note", o.sizesNote, "", true)}</div></div>` : "";
+  const reasons = m.why.reasons.map((r,ri)=>`<fieldset class="pers"><legend>Reason ${ri+1}</legend>
+      <div class="ours-grid">${peIn(`peR${ri}t`, "Reason, written as the need", r.title, "For example: Light enough for the carer to keep lifting it", true)}${peSel(`peR${ri}st`, "Status", r.status, ["Proposed","Confirmed"])}</div>
+      <div class="ours-grid">${peTa(`peR${ri}f`, "Feature", r.feature, 2)}${peTa(`peR${ri}s`, "What people say", r.say, 2)}${peTa(`peR${ri}n`, "Real need", r.need, 3, "What the person keeps or avoids")}${peTa(`peR${ri}m`, "Measure", r.measure, 2, "Something you can compare")}</div>
+      <h4>Comparison rows</h4>
+      ${r.comps.length ? r.comps.map((c,ci)=>`<div class="pecr"><div class="ours-grid">
+          ${peIn(`peC${ri}_${ci}p`, "Competitor product", c.comp, "", true)}${peSel(`peC${ri}_${ci}r`, "Result", c.result, PE_RES, "No result yet")}
+          ${peIn(`peC${ri}_${ci}o`, "Our value", c.ours, "", true)}${peIn(`peC${ri}_${ci}t`, "Competitor value", c.theirs, "", true)}
+          ${peIn(`peC${ri}_${ci}ou`, "Our source link", c.ourUrl, "", true)}${peSel(`peC${ri}_${ci}ot`, "Our source type", c.ourType, PE_SRC, "Not set")}
+          ${peIn(`peC${ri}_${ci}u`, "Competitor source link", c.url, "", true)}${peSel(`peC${ri}_${ci}ut`, "Competitor source type", c.type, PE_SRC, "Not set")}
+          ${peTa(`peC${ri}_${ci}n`, "Note", c.note, 2)}</div>
+          <button type="button" class="linkbtn perm" data-pecdel="${ri}:${ci}">Remove comparison row ${ci+1} from reason ${ri+1}</button></div>`).join("") : `<p class="small">No comparison rows yet.</p>`}
+      <div class="row" style="gap:8px"><button type="button" class="btn" data-pecadd="${ri}">Add a comparison row</button><button type="button" class="btn" data-perdel="${ri}">Remove reason ${ri+1}</button></div>
+    </fieldset>`).join("");
+  const ask = PE.ask ? `<div class="peask" role="alert"><span>You have changes that are not saved. Close without saving?</span><button type="button" class="btn" id="peKeep">Keep editing</button><button type="button" class="btn" id="peDiscard">Close without saving</button></div>` : "";
+  return `<div class="hd">${thumb(p)}<div><h2 id="peName">Edit product: ${esc(p.name)}</h2><p class="small" style="margin:6px 0 0">Changes go live as soon as you save. Prices stay in Edit prices.</p></div><button class="close" type="button" id="peClose" aria-label="Close">×</button></div>
+    <div class="sec"><h3>1. Overview</h3>
+      <div class="ours-grid">${peIn("peNm", "Name", o.name, "", true)}${peIn("peFl", "Flag", o.flag, "For example: Launch date TBC", true)}
+        ${peIn("peSt", "Status note", o.status, "Shown when the product is discontinued", true)}${peIn("peRp", "Replacement", o.replacement, "For example: Sell instead: VIDA 450", true)}
+        ${peTa("peSp", "Specs, one per line", o.specs.join("\n"), 4)}${peTa("peCd", "Product codes, one per line", o.codes.join("\n"), 3)}
+        ${peTa("pePt", "Selling points, one per line", o.points.join("\n"), 3)}${peTa("peFy", "Flyer links, one per line", o.flyers.join("\n"), 2, "Each link starts with https://")}</div>
+      ${sizes}
+    </div>
+    <div class="sec"><h3>2. Why people buy</h3><p class="small">Up to 3 reasons. Each one runs feature, what people say, real need, measure, then the result against each competitor product.</p>
+      ${reasons || `<p class="small">No reasons yet.</p>`}
+      ${m.why.reasons.length < 3 ? `<button type="button" class="btn" data-peradd>Add a reason</button>` : ""}
+    </div>
+    <div class="ft">${ask}<span class="saved" id="peMsg" aria-live="polite">${esc(PE.msg||"")}</span>
+      <button class="btn" type="button" id="peCancel">Cancel</button><button class="btn primary" type="button" id="peSave">Save</button></div>`;
+}
+function peRead(){
+  if(!PE) return;
+  const v = id => { const el = document.getElementById(id); return el ? el.value : ""; };
+  const o = PE.m.overview;
+  o.name = v("peNm").trim(); o.flag = v("peFl").trim(); o.status = v("peSt").trim(); o.replacement = v("peRp").trim();
+  o.specs = peLines(v("peSp")); o.codes = v("peCd").split(/[\n,]+/).map(x=>x.trim()).filter(Boolean); o.points = peLines(v("pePt")); o.flyers = peLines(v("peFy"));
+  o.sizes.forEach((z,i)=>{ z.codes = v("peSz"+i).trim(); }); if(o.sizes.length) o.sizesNote = v("peSzN").trim();
+  PE.m.why.reasons.forEach((r,ri)=>{
+    r.title = v(`peR${ri}t`).trim(); r.status = v(`peR${ri}st`) || "Proposed"; r.feature = v(`peR${ri}f`).trim(); r.say = v(`peR${ri}s`).trim(); r.need = v(`peR${ri}n`).trim(); r.measure = v(`peR${ri}m`).trim();
+    r.comps.forEach((c,ci)=>{ const k = `peC${ri}_${ci}`;
+      c.comp = v(k+"p").trim(); c.result = v(k+"r"); c.ours = v(k+"o").trim(); c.theirs = v(k+"t").trim(); c.ourUrl = v(k+"ou").trim(); c.ourType = v(k+"ot"); c.url = v(k+"u").trim(); c.type = v(k+"ut"); c.note = v(k+"n").trim(); });
+  });
+}
+const peJson = x => JSON.stringify(x);
+function peDirty(){ peRead(); return !!PE && peJson(PE.m) !== PE.orig; }
+function peRender(focusSel){
+  const sh = $("#psheet"), ov = $("#pov"), top = ov.scrollTop;
+  sh.innerHTML = peHtml(); ov.scrollTop = top;
+  sh.querySelectorAll("textarea").forEach(grow);
+  if(focusSel) setTimeout(()=>{ const el = sh.querySelector(focusSel); if(el) el.focus(); }, 0);
+}
+function openProdEditor(pid){
+  const p = S.prods.get(pid); if(!p || !canEditP(p)) return;
+  const m = peModel(p);
+  PE = {pid, m, orig:peJson(m), ask:false, msg:""};
+  peRender();
+  $("#pov").classList.add("open");
+  $("#psheet").querySelectorAll("textarea").forEach(grow);
+  setTimeout(()=>{ const touch = window.matchMedia && matchMedia("(pointer:coarse)").matches; const f = touch ? $("#peClose") : $("#peNm"); if(f) f.focus(); },0);
+}
+function closeProdEditor(force){
+  if(!PE) { $("#pov").classList.remove("open"); return; }
+  if(!force && peDirty()){ PE.ask = true; peRender("#peKeep"); return; }
+  const pid = PE.pid; PE = null; $("#pov").classList.remove("open"); $("#psheet").innerHTML = "";
+  focusVis(`[data-pedit="${CSS.escape(pid)}"], [data-edmenu]`);
+}
+function peCheck(){
+  const o = PE.m.overview, bad = (id, t) => ({id, t});
+  if(!o.name) return bad("peNm", "The product needs a name.");
+  const url = u => /^https?:\/\/[^\s<>"]+$/i.test(u);
+  if(o.flyers.some(u=>!url(u))) return bad("peFy", "Each flyer link must start with https:// and have no spaces.");
+  for(const [ri, r] of PE.m.why.reasons.entries()){
+    if(!r.title) return bad(`peR${ri}t`, `Reason ${ri+1} needs a title.`);
+    for(const [ci, c] of r.comps.entries()){
+      if(!c.comp) return bad(`peC${ri}_${ci}p`, `Comparison row ${ci+1} of reason ${ri+1} needs a competitor product.`);
+      if(c.ourUrl && !url(c.ourUrl)) return bad(`peC${ri}_${ci}ou`, "Links must start with https:// and have no spaces.");
+      if(c.url && !url(c.url)) return bad(`peC${ri}_${ci}u`, "Links must start with https:// and have no spaces.");
+    }
+  }
+  return null;
+}
+async function saveProdEditor(){
+  if(!PE) return;
+  peRead();
+  const msg = t => { const m = $("#peMsg"); if(m) m.textContent = t; if(PE) PE.msg = t; };
+  document.querySelectorAll("#psheet [aria-invalid]").forEach(el=>el.removeAttribute("aria-invalid"));
+  const err = peCheck();
+  if(err){ msg(err.t); const el = document.getElementById(err.id); if(el){ el.setAttribute("aria-invalid","true"); el.focus(); } return; }
+  const orig = JSON.parse(PE.orig), o = PE.m.overview, w = PE.m.why, pid = PE.pid, p = S.prods.get(pid);
+  const ovChanged = peJson(o) !== peJson(orig.overview), whyChanged = peJson(w) !== peJson(orig.why);
+  if(!ovChanged && !whyChanged){ msg("Nothing to save."); return; }
+  const btn = $("#peSave"); if(btn) btn.disabled = true; msg("Saving…");
+  try{
+    if(ovChanged){
+      const d = {name:o.name, flag:o.flag, status:o.status, replacement:o.replacement, specs:o.specs, codes:o.codes, points:o.points, flyers:o.flyers};
+      if(o.sizes.length){ d.sizes = o.sizes.map(z=>({sort_order:z.order, item_codes:z.codes})); d.sizes_note = o.sizesNote; }
+      await CPB.saveProductInfo(pid, "overview", d);
+    }
+    if(whyChanged){
+      await CPB.saveProductInfo(pid, "why_buy", {reasons:w.reasons.map(r=>({id:r.id||null, reason_title:r.title, feature:r.feature, what_people_say:r.say, real_need:r.need, measure:r.measure, status:r.status,
+        comps:r.comps.map(c=>({id:c.id||null, competitor_product:c.comp, our_value:c.ours, competitor_value:c.theirs, result:c.result, note:c.note,
+          our_source_url:c.ourUrl, our_source_type:c.ourType, source_url:c.url, source_type:c.type}))}))});
+    }
+    if(S.hist) delete S.hist[pid];
+    S.peSaved = {pid, until:Date.now()+10000};
+    PE = null; $("#pov").classList.remove("open"); $("#psheet").innerHTML = "";
+    const dm = $("#dMsg"); if(dm) dm.textContent = "Saved. It's live now.";
+    focusVis(`[data-pedit="${CSS.escape(pid)}"], [data-edmenu]`);
+  }catch(e){
+    if(btn) btn.disabled = false;
+    msg((e && e.code==="invalid_argument") ? "Not saved: "+String(e.message||"this login can't change this product.").replace(/^Error:\s*/,"") : "Not saved. Check your connection and try again.");
+    /* The first save may have gone through, so start the next compare from what is live. */
+    if(ovChanged && whyChanged && p) { /* nothing more: the page refreshes from the database */ }
+  }
+}
+/* History (team only): every change to the product information, with who and when. */
+const H_LBL = {name:"Name", flag:"Flag", status:"Status note", replacement:"Replacement", sizes_note:"Sizes note", list_price:"LIST price", discontinued:"Discontinued", comparison_flag:"Check comparison",
+  category_id:"Category", kind:"Kind", reference_size:"Reference size", size_type:"Sizes by", is_aspire:"Aspire", image_path:"Photo", sort_order:"Order",
+  reason_title:"title", feature:"feature", what_people_say:"what people say", real_need:"real need", measure:"measure", status_r:"status",
+  competitor_product:"competitor product", our_value:"our value", competitor_value:"competitor value", result:"result", note:"note", our_source_url:"our source link", our_source_type:"our source type", source_url:"competitor source link", source_type:"competitor source type",
+  item_codes:"item codes", uses_product_list:"uses product LIST"};
+const hv = v => { const t = v==null || v==="" ? "empty" : String(v); return t.length > 90 ? t.slice(0,87)+"…" : t; };
+function histLines(h){
+  const o = h.old || {}, n = h.new || {}, r = h.action==="delete" ? o : n, out = [];
+  const diff = (skip, lbl) => Object.keys(Object.assign({}, o, n)).filter(k=>!skip.includes(k) && String(o[k]??"")!==String(n[k]??"")).forEach(k=>out.push(`${lbl(k)}: ${hv(o[k])} to ${hv(n[k])}`));
+  const one = {product_specs:["Spec line","spec","line_no"], product_codes:["Product code","item_code","sort_order"], product_selling_points:["Selling point","point","sort_order"], product_flyers:["Flyer link","url","sort_order"]}[h.table];
+  if(one){ const [lb, col, no] = one;
+    if(h.action==="insert") out.push(`${lb} ${r[no]} added: ${hv(r[col])}`);
+    else if(h.action==="delete") out.push(`${lb} ${r[no]} removed: ${hv(r[col])}`);
+    else if(String(o[col]??"")!==String(n[col]??"")) out.push(`${lb} ${r[no]}: ${hv(o[col])} to ${hv(n[col])}`);
+    else if(o[no]!==n[no]) out.push(`${lb} ${o[no]} moved to line ${n[no]}`);
+    return out; }
+  if(h.table==="products"){
+    if(h.action==="insert") out.push("Product added"); else if(h.action==="delete") out.push("Product removed");
+    else diff(["updated_at","product_id"], k=>H_LBL[k]||k);
+    return out; }
+  if(h.table==="product_sizes"){
+    const z = SZ[r.size_code]||r.size_code||"size";
+    if(h.action==="insert") out.push(`Size added: ${z}`); else if(h.action==="delete") out.push(`Size removed: ${z}`);
+    else diff(["product_id","sort_order"], k=>`${z} ${H_LBL[k]||k}`);
+    return out; }
+  if(h.table==="why_people_buy"){
+    if(h.action==="insert") out.push(`Reason ${r.reason_no} added: ${hv(r.reason_title)}`);
+    else if(h.action==="delete") out.push(`Reason ${r.reason_no} removed: ${hv(r.reason_title)}`);
+    else diff(["date_checked","product","category","category_manager","product_id","reason_id"], k=>k==="reason_no" ? `Reason ${o.reason_no} number` : `Reason ${n.reason_no} ${k==="status"?"status":(H_LBL[k]||k)}`);
+    return out; }
+  if(h.table==="why_people_buy_comparison"){
+    if(h.action==="insert") out.push(`Reason ${r.reason_no} comparison added: ${hv(r.competitor_product)}`);
+    else if(h.action==="delete") out.push(`Reason ${r.reason_no} comparison removed: ${hv(r.competitor_product)}`);
+    else diff(["date_checked","reason_no","product_id","reason_id","comparison_id"], k=>`Reason ${n.reason_no}, ${hv(n.competitor_product)}, ${H_LBL[k]||k}`);
+    return out; }
+  return out;
+}
+function histEdits(pid){
+  const h = S.hist && S.hist[pid];
+  if(!h) return `<p class="small">Loading changes…</p>`;
+  if(h.err) return `<p class="small">Changes could not be loaded. Reload the page to try again.</p>`;
+  const groups = [];
+  h.rows.forEach(x=>{ const lines = histLines(x); if(!lines.length) return; const key = String(x.at).slice(0,19)+"|"+x.by; const g = groups[groups.length-1];
+    if(g && g.key===key) g.lines.push(...lines); else groups.push({key, at:x.at, by:x.by, lines:lines.slice()}); });
+  if(!groups.length) return `<p class="small">No changes to the product information yet.</p>`;
+  const when = a => { try{ return new Date(a).toLocaleString("en-AU",{day:"numeric", month:"short", year:"numeric", hour:"numeric", minute:"2-digit"}); }catch(_){ return fmtDate(String(a).slice(0,10)); } };
+  return `<ul class="phl">${groups.slice(0,15).map(g=>`<li><span class="small"><b>${esc(when(g.at))}</b>, ${esc(g.by)}</span><ul>${g.lines.slice(0,6).map(l=>`<li>${esc(l)}</li>`).join("")}${g.lines.length>6?`<li class="small">and ${g.lines.length-6} more</li>`:""}</ul></li>`).join("")}</ul>${groups.length>15?`<p class="small">Showing the latest 15 changes.</p>`:""}`;
+}
+async function loadHist(pid){
+  if(!S.team || !window.CPB || !CPB.productHistory) return;
+  S.hist = S.hist || {};
+  if(S.hist[pid] && !S.hist[pid].err && Date.now() - S.hist[pid].t < 60000) return;
+  try{ const rows = await CPB.productHistory(pid); S.hist[pid] = {rows, t:Date.now()}; }
+  catch(_){ S.hist[pid] = {err:true, rows:[], t:Date.now()}; }
+  const box = document.querySelector(`[data-phist="${CSS.escape(pid)}"]`); if(box) box.innerHTML = histEdits(pid);
+}
+
 function openEditor(id){
   const p0 = S.prods.get(id); if(!p0) return;
   editing = JSON.parse(JSON.stringify(p0));
@@ -3175,7 +3419,7 @@ function updateCalc(){
     <span>GM% proposed: <b>${gmOf(prop,cost)==null?"n/a":gmOf(prop,cost).toFixed(1)+"%"}</b></span>`;
 }
 let lastEdit = null;
-function closeEditor(){ const was = $("#ov").classList.contains("open"); $("#ov").classList.remove("open"); editing=null; if(was && lastEdit){ const b=document.querySelector(`[data-edit="${lastEdit}"]`); if(b) b.focus(); } }
+function closeEditor(){ const was = $("#ov").classList.contains("open"); $("#ov").classList.remove("open"); editing=null; if(was && lastEdit) focusVis(`[data-edit="${CSS.escape(lastEdit)}"], [data-edmenu]`); }
 async function saveEditor(){
   if(!S.db || !editing) return;
   const p = readEditor(); const btn=$("#edSave"); btn.disabled=true; $("#edMsg").textContent="Saving…";
@@ -3270,6 +3514,7 @@ document.addEventListener("toggle", e=>{ const d=e.target; if(d && d.dataset && 
 document.addEventListener("click", e=>{
   const t = e.target;
   const hit = sel => t.closest(sel);
+  if($("#edMenu") && !$("#edMenu").hidden && !hit("#edMenu") && !hit("[data-edmenu]")) setEdMenu(false);
   const jb = hit("[data-jump]"); if(jb){ const sec=document.getElementById(jb.dataset.jump); if(sec){ if(sec.tagName==="DETAILS" && !sec.open){ sec.open = true; S.fold = S.fold || {}; S.fold[sec.id] = true; } const rm = matchMedia("(prefers-reduced-motion: reduce)").matches; sec.scrollIntoView({behavior: rm?"auto":"smooth", block:"start"}); const h=sec.querySelector("h2,h3"); if(h){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); } } return; }
   if(hit("#srchBtn")){ setSearch(!$("#top").classList.contains("srch-open")); return; }
   if(hit("[data-tabcats]")){ setSheet(!S.csOpen); return; }
@@ -3300,7 +3545,7 @@ document.addEventListener("click", e=>{
   if((el=hit("[data-open]"))){ go(el.dataset.open); return; }
   if(hit("#dClose") || t.id==="dbg"){ closeDrawer(); return; }
   if((el=hit("[data-export]"))){ const p=S.prods.get(el.dataset.export); if(p){ const d=productData(p), msg=$("#dMsg"); if(S.dl) saveCsv(p.id+"-"+today()+".csv", d, msg); else copyTsv(d, msg); } return; }
-  if((el=hit("[data-edit]"))){ lastEdit=el.dataset.edit; openEditor(el.dataset.edit); return; }
+  if((el=hit("[data-edit]"))){ setEdMenu(false); lastEdit=el.dataset.edit; openEditor(el.dataset.edit); return; }
   if((el=hit("[data-show]"))){ const v=el.dataset.show; S.f = (S.f===v && v!=="all") ? "all" : v; render(); focusAfter(`[data-show="${v}"]`); return; }
   if((el=hit("[data-act]"))){ const v=el.dataset.act; S.act = S.act===v ? null : v; render(); focusAfter(`[data-act="${v}"]`); return; }
   if((el=hit("[data-tact]"))){ const v=el.dataset.tact; S.tact = S.tact===v ? null : v; render(); focusAfter(`[data-tact="${v}"]`); return; }
@@ -3336,6 +3581,17 @@ document.addEventListener("click", e=>{
   if(hit("#copyReport")){ copyTsv(reportData(), $("#repMsg")); return; }
   if(hit("#editSites") && S.team){ openSites(); focusAfter("#visForm input"); return; }
   if(hit("#edClose") || hit("#edCancel") || t.id==="ov"){ closeEditor(); return; }
+  /* Edit product */
+  if(hit("[data-edmenu]")){ setEdMenu($("#edMenu") ? $("#edMenu").hidden : false); return; }
+  if((el=hit("[data-pedit]"))){ setEdMenu(false); openProdEditor(el.dataset.pedit); return; }
+  if(hit("#peClose") || hit("#peCancel") || t.id==="pov"){ closeProdEditor(false); return; }
+  if(hit("#peKeep")){ PE.ask = false; peRender("#peSave"); return; }
+  if(hit("#peDiscard")){ closeProdEditor(true); return; }
+  if(hit("#peSave")){ saveProdEditor(); return; }
+  if(hit("[data-peradd]")){ peRead(); PE.m.why.reasons.push({id:null, title:"", feature:"", say:"", need:"", measure:"", status:"Proposed", comps:[]}); peRender(`#peR${PE.m.why.reasons.length-1}t`); return; }
+  if((el=hit("[data-perdel]"))){ peRead(); const i=+el.dataset.perdel; PE.m.why.reasons.splice(i,1); peRender(PE.m.why.reasons.length ? `#peR${Math.max(0,i-1)}t` : "[data-peradd]"); return; }
+  if((el=hit("[data-pecadd]"))){ peRead(); const i=+el.dataset.pecadd, r=PE.m.why.reasons[i]; r.comps.push({id:null, comp:"", ours:"", theirs:"", result:"", note:"", ourUrl:"", ourType:"", url:"", type:""}); peRender(`#peC${i}_${r.comps.length-1}p`); return; }
+  if((el=hit("[data-pecdel]"))){ peRead(); const [i,j]=el.dataset.pecdel.split(":").map(Number); PE.m.why.reasons[i].comps.splice(j,1); peRender(`[data-pecadd="${i}"]`); return; }
   if(hit("#edSave")){ saveEditor(); return; }
   if(hit("#sitesCancel") || t.id==="ovSites"){ $("#ovSites").classList.remove("open"); return; }
   if(hit("#sitesSave")){ saveSites(); return; }
@@ -3367,6 +3623,7 @@ document.addEventListener("input", e=>{
   else if(t.closest("#sheet")) updateCalc();
 });
 
+document.addEventListener("input", e=>{ const t = e.target; if(t && t.tagName==="TEXTAREA" && t.closest("#psheet")) grow(t); });
 document.addEventListener("keydown", e=>{
   const t = e.target;
   if(t.id==="gq"){
@@ -3382,6 +3639,8 @@ document.addEventListener("keydown", e=>{
   if(e.key==="Escape"){
     if(S.csOpen){ setSheet(false); return; }
     if($("#top").classList.contains("srch-open") && $("#gres").hidden && isPhone()){ setSearch(false); return; }
+    if($("#pov").classList.contains("open")){ if(PE && PE.ask){ PE.ask = false; peRender("#peSave"); } else closeProdEditor(false); return; }
+    if($("#edMenu") && !$("#edMenu").hidden){ setEdMenu(false); const b=document.querySelector("[data-edmenu]"); if(b) b.focus(); return; }
     if($("#ov").classList.contains("open")){ closeEditor(); return; }
     if($("#ovSites").classList.contains("open")){ $("#ovSites").classList.remove("open"); return; }
     if(!$("#gres").hidden){ hideGres(false); $("#gq").focus(); return; }
@@ -3390,7 +3649,8 @@ document.addEventListener("keydown", e=>{
   }
   if(e.key==="Tab"){
     let box = null;
-    if($("#ov").classList.contains("open")) box=$("#ov");
+    if($("#pov").classList.contains("open")) box=$("#pov");
+    else if($("#ov").classList.contains("open")) box=$("#ov");
     else if($("#ovSites").classList.contains("open")) box=$("#ovSites");
     else if(document.body.classList.contains("open-d")) box=$("#drawer");
     if(!box) return;
