@@ -389,19 +389,8 @@ details.rsec > :not(summary){margin:0 16px 14px}
 .why{display:flex;flex-direction:column;gap:4px}
 .why .lb,.cmpsel span{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:none;color:var(--text)}
 .why ol,.cmpt ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--ink)}
-.cmpsel{display:flex;flex-direction:column;gap:4px;max-width:420px}
-.cmpsel select{min-height:42px;padding:0 10px;border:1px solid var(--field);border-radius:10px;background:var(--surface);font:inherit;color:var(--ink)}
-.cmpw{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;padding:16px;border:2px solid var(--teal);border-radius:14px;background:var(--surface)}
-.cmpt{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
-.cmpt th,.cmpt td{padding:9px 10px;border-top:1px solid var(--line2);text-align:left;vertical-align:top}
-.cmpt th{width:190px;color:var(--text);font-weight:600;font-size:13px}
-.cmpt td{width:calc(50% - 95px)}
-.cmpt tr.hd th,.cmpt tr.hd td{border-top:0}
-.cmpt .ch2{display:flex;align-items:center;gap:10px} .cmpt .ch2 .small{display:block}
-.cmph{margin:10px 0 0;font-size:14px;color:var(--ink)} .cmpl{display:flex;flex-wrap:wrap;gap:8px} .cmpl .btn{white-space:normal;text-align:left;height:auto;min-height:40px}
 .cmpb{margin-left:auto;font-size:13px;color:var(--teal)}
 .ch:has(.cmpb){display:flex;align-items:center;gap:8px}
-@media (max-width:700px){ .cmpt th{width:auto} .cmpt tr{display:grid;grid-template-columns:1fr 1fr} .cmpt th{grid-column:1/-1;padding-bottom:0;border-top:1px solid var(--line2)} .cmpt td{border-top:0;width:auto} }
 .kp{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px}
 .chart{border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
 .chart .axis .t > .lg{background:var(--panel)}
@@ -1247,6 +1236,105 @@ body.pop-open{overflow:hidden}
   #popRoot .popbox{max-height:90%;border-radius:20px 20px 0 0}
 }
 
+/* ===== Product page, option A, and the Compare tab (Paula, 30 Nov 2026) ===== */
+.dhead .dtabs{grid-area:jump;justify-self:start;display:inline-flex;gap:4px;padding:4px;margin-top:6px;border:2px solid var(--band-soft);border-radius:14px}
+.dtab{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:transparent;color:var(--on-band);font:600 15px/1 var(--body);cursor:pointer;white-space:nowrap}
+.dtab:hover{background:color-mix(in srgb,var(--on-band) 14%,transparent)}
+.dtab[aria-selected="true"]{background:var(--surface);color:var(--ink);font-weight:700}
+.dhead.min .dtabs{margin-top:0}
+.psec,.absec,.ctsec{background:var(--panel);border:1px solid var(--panel-line);border-radius:var(--panel-r);box-shadow:var(--panel-shadow)}
+.psec{display:flex;flex-wrap:wrap;gap:24px;padding:22px}
+.psec h3,.absec h3,.wlc2 h3,.ctsec h3{font:700 18px/1.25 var(--display);color:var(--ink);margin:0;letter-spacing:0}
+.pmain{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.plg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--ink)}
+.plg span{display:inline-flex;align-items:center;gap:6px}
+.plg i.our{width:3px;height:16px;background:var(--teal)}
+.plg i.avg{width:0;height:16px;border-left:2px dashed var(--coal)}
+.pl{display:flex;flex-direction:column}
+.plr,.plx{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr) 78px;gap:14px;align-items:center}
+.plr{padding:8px 0;border-bottom:1px solid var(--line2)}
+.plr .pn{display:flex;flex-direction:column;min-width:0}
+.plr .pn b{color:var(--ink);font-weight:700}
+.plr .pn a{color:var(--teal-ink)}
+.plr .pp{text-align:right;font:700 15px/1.2 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+.plr.ours .pn b,.plr.ours .pp{color:var(--teal-ink)}
+.plr.ours .pp{font-weight:800}
+.plt{position:relative;height:24px}
+.plt::before{content:"";position:absolute;left:0;right:0;top:11px;height:2px;background:var(--line2)}
+.plt i{position:absolute;display:block}
+.plt .lo{top:0;bottom:0;width:3px;margin-left:-1px;background:var(--teal)}
+.plt .la{top:0;bottom:0;width:0;border-left:2px dashed var(--coal)}
+.plt .ld{top:6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--coal)}
+.plr.ours .ld{top:5px;width:14px;height:14px;margin-left:-7px;background:var(--teal)}
+.plx{padding-top:6px;font-size:12px;color:var(--text)}
+.plxt{position:relative;height:16px}
+.plxt span{position:absolute;top:0;white-space:nowrap}
+.pfoot{margin:4px 0 0}
+.pside{flex:1 1 240px;display:flex;flex-direction:column;gap:12px;align-self:flex-start;background:var(--page-tint);border-radius:14px;padding:18px}
+.pside h3{font-size:16px}
+.psr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:var(--ink)}
+.psr .small{display:block}
+.psr b{font:800 17px/1.2 var(--display);color:var(--ink)}
+.pside p{margin:0;padding-top:10px;border-top:1px solid var(--line2)}
+.pside .linkbtn,.psec .linkbtn,.absec .linkbtn{align-self:flex-start;min-height:44px;font-weight:600}
+.wlsec{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.wlc2{border-radius:var(--panel-r);padding:20px;display:flex;flex-direction:column;gap:10px}
+.wlc2.win{background:var(--dkgreen)}
+.wlc2.win h3,.wlc2.win p{color:var(--on-dark)}
+.wlc2.lose{background:var(--panel);border:2px solid var(--graphite)}
+.wlc2 p{margin:0;color:var(--ink)}
+.wli{display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;padding:12px 14px;border-radius:12px;background:transparent;cursor:pointer;border:1px solid var(--line2);color:var(--ink)}
+.wlc2.win .wli{border-color:color-mix(in srgb,var(--on-dark) 55%,transparent);color:var(--on-dark)}
+.wli:hover{box-shadow:inset 0 0 0 1px currentColor}
+.wli b{font:700 16px/1.3 var(--display)}
+.wli span{font-size:14px;line-height:1.4}
+.blk.rsn .bs{font-size:14px}
+.blk .rsee{display:inline-flex;align-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--teal-ink);margin-top:auto}
+.blk .rsee .bch{color:var(--teal-ink);width:16px;height:16px}
+.absec{display:flex;flex-wrap:wrap;gap:24px;padding:22px}
+.abc{flex:1 1 240px;display:flex;flex-direction:column;gap:8px;color:var(--ink)}
+.abc ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.abc p{margin:0}
+.ctsec{display:flex;flex-direction:column;gap:12px;padding:20px 20px 12px}
+.ctwrap{overflow-x:auto}
+.ctab{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;color:var(--ink)}
+.ctab th,.ctab td{padding:12px 10px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+.ctab tbody tr:last-child th,.ctab tbody tr:last-child td{border-bottom:0}
+.ctab thead th{border-bottom:2px solid var(--line2)}
+.ctab th[scope="row"],.ctab thead th:first-child{position:sticky;left:0;z-index:1;background:var(--panel)}
+.ctab th[scope="row"]{width:180px;font-weight:700}
+.ctab thead th:first-child{width:180px}
+.ctab th[scope="row"] .small{display:block;font-weight:400;margin-top:2px}
+.ctab .co{background:var(--green-tint)}
+.ctab thead .co{border-bottom-color:var(--dkgreen);border-radius:12px 12px 0 0}
+.ctab .cph{display:flex;align-items:center;gap:10px;font:700 15px/1.25 var(--display)}
+.ctab .cph small{display:block;font:400 12px/1.3 var(--body);color:var(--text)}
+.ctab .cph .thumb{width:44px;height:44px;flex:none}
+.ctab .cpv{display:block;font:800 18px/1.2 var(--display);font-variant-numeric:tabular-nums}
+.ctab .cv{display:block;margin-bottom:4px}
+.ctab .cvl{display:block;font-size:12px;color:var(--text)}
+.ctab .cnote{display:block;margin-top:6px}
+.ctab .pill{margin-top:6px;font-size:12px;padding:2px 9px}
+.ctab .linkbtn{min-height:44px;font-weight:600}
+.won{display:inline-flex;margin:6px 6px 0 0;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}
+.won.we{background:var(--dkgreen);color:var(--on-dark)}
+.won.they{border:2px solid var(--graphite);color:var(--ink);padding:0 8px}
+.won.other{border:1px dashed var(--mist);color:var(--text);padding:1px 8px}
+.cadd label{display:block;font-size:12px;font-weight:700;margin-bottom:4px}
+.cadd select{width:100%;min-height:44px;padding:0 8px;border:1px solid var(--field);border-radius:10px;background:var(--surface);font:inherit;color:var(--ink)}
+@media (max-width:600px){
+  .psec,.absec,.ctsec{padding:16px}
+  .ctab th[scope="row"],.ctab thead th:first-child{width:118px;font-size:13px}
+  .plr{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+  .plr .plt{grid-column:1/-1;grid-row:2;height:18px}
+  .plr .plt::before{top:8px}
+  .plr .plt .ld{top:3px} .plr.ours .plt .ld{top:2px}
+  .plx{grid-template-columns:minmax(0,1fr)}
+  .plx > span:first-child,.plx > span:last-child{display:none}
+  .dhead .dtabs{justify-self:stretch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dtab{padding:0 8px;white-space:normal;line-height:1.2}
+}
+
 /* Home blocks */
 .qcards.hblocks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .blk.hpos .bv{font-size:36px}
@@ -2053,15 +2141,6 @@ function histBox(p){
   return edits + `<div style="display:flex;flex-direction:column;gap:10px"><h3>Changes found by the price check${teamTag("price_changes")}</h3>${h.length ? `<div class="cbox">${h.slice(0,20).map(c=>c.type && c.type!=="Price" ? `<div class="cr"><span>${esc(fmtDate(c.date))}, ${esc(c.type)}${c.site?" at "+esc(c.site):""}<span class="nt">${esc(c.who||"")}${c.detail?": "+esc(c.detail):""}</span></span><span></span><span></span></div>`
     : `<div class="cr"><span>${esc(fmtDate(c.date))}, ${esc(c.site||"")}${c.state?" ("+esc(c.state)+")":""}<span class="nt">${esc(c.who||"")}</span></span><span class="p">${money(num(c.old))} to ${money(num(c.new))}</span><span class="small">${gapTxt(gapOf(num(c.new),num(c.old)))}</span></div>`).join("")}</div>` : `<p class="small">No price changes recorded yet.</p>`}</div>`;
 }
-function cmpPick(p){
-  if(isLeave(p)) return "";
-  const cs = compsOf(p).map((c,i)=>({c,i})).filter(x=>x.c.sites.some(s=>num(s.p)!=null));
-  const ours = prodsIn(p.cat).filter(x=>x.id!==p.id);
-  if(!cs.length && !ours.length) return "";
-  const cur = S.cmp && S.cmp.pid===p.id ? S.cmp.k : "";
-  return `<label class="cmpsel"><span>Compare with</span><select id="cmpSel"><option value="">Choose a product</option>${cs.length?`<optgroup label="Competitors">${cs.map(x=>`<option value="c:${x.i}" ${cur==="c:"+x.i?"selected":""}>${esc(x.c.name)}</option>`).join("")}</optgroup>`:""}${ours.length?`<optgroup label="Our range">${ours.map(o=>`<option value="p:${esc(o.id)}" ${cur==="p:"+o.id?"selected":""}>${esc(o.name)}</option>`).join("")}</optgroup>`:""}</select></label>`;
-}
-/* Why people buy in Compare (Paula, 27 Nov 2026): the reasons, so the team has them to hand when someone asks. */
 /* A comparison row belongs to the board competitor whose name it starts with (the longest match wins), e.g.
    "Karma Ergo Lite Deluxe Transit (for AP)" belongs to "Karma Ergo Lite Deluxe", never to "Karma Ergo Lite 2". */
 const lc = s => String(s||"").trim().toLowerCase();
@@ -2069,11 +2148,6 @@ function compOfRow(rowName, names){
   const r = lc(rowName).replace(/\s*\(.*\)\s*$/,"");
   const hits = names.filter(n=>{ const b = lc(n).replace(/\s*\(.*\)\s*$/,""); return r===b || r.startsWith(b+" "); });
   return hits.sort((a,b)=>b.length-a.length)[0] || null;
-}
-function cmpWhy(q){
-  const rs = ((q.wpb && q.wpb.reasons) || []).slice().sort((a,b)=>a.no-b.no);
-  if(!rs.length) return `<span class="small">Not filled in yet</span>`;
-  return `<ol>${rs.map(r=>`<li><b>${esc(r.title)}</b>${S.team && r.status!=="Confirmed"?` <span class="tag sno" style="margin:0">Proposed</span>`:""}<span class="small" style="display:block">${esc(r.need)}</span></li>`).join("")}</ol>`;
 }
 /* Where we win / where they win (David's ask, Paula 29 Nov 2026): read straight from the Why people buy results.
    Better = we win, Worse = they win. Same, Not proven and Not found are counted as still to check. Nothing is invented. */
@@ -2102,54 +2176,72 @@ function wlBox(p){
   return `<div class="wlbox"><div class="wlc win"><h4>Where we win</h4>${wlList(w.win, null, "No clear win proven yet.")}</div><div class="wlc lose"><h4>Where they win</h4>${wlList(w.lose, null, "None found so far.")}</div>
     ${w.open?`<p class="small wlf">${w.open} not proven yet.</p>`:""}</div>`;
 }
-function cmpWhyRows(p, compName){
-  const rs = ((p.wpb && p.wpb.reasons) || []).slice().sort((a,b)=>a.no-b.no);
-  if(!rs.length) return [["Why people buy", `<span class="small">Not filled in yet</span>`, ""]];
-  const w = winLose(p, compName);
-  const wl = ["Where we win and where they win", `<span class="small" style="display:block;font-weight:700">Where we win</span>${wlList(w.win, compName, "No clear win proven yet.")}`, `<span class="small" style="display:block;font-weight:700">Where they win</span>${wlList(w.lose, compName, "None found so far.")}`];
-  return [wl].concat(rs.map(r=>{
-    const names = compsOf(p).map(c=>c.name);
-    const rows = r.comps.filter(c=>compOfRow(c.comp, names)===compName);
-    const label = `${r.no}. ${esc(r.title)}${S.team && r.status!=="Confirmed"?` <span class="tag sno" style="margin:0">Proposed</span>`:""}<span class="small" style="display:block;font-weight:400">${esc(r.need)}</span><span class="small" style="display:block;font-weight:400">Measure: ${esc(r.measure)}</span>`;
-    if(!rows.length) return [label, `<span class="small">Not compared yet</span>`, ""];
-    const ours = rows.map(c=>`<div>${rows.length>1?`<span class="small">${esc(c.comp)}: </span>`:""}${esc(c.ours||"Not found")}</div>`).join("");
-    const theirs = rows.map(c=>`<div>${c.result && S.team?`<span class="tag ${WPB_RES[c.result]||"sno"}" style="margin:0 6px 0 0">${esc(c.result)}</span>`:""}${esc(c.theirs||"Not found")}${c.note && S.team?`<span class="small" style="display:block">${esc(c.note)}</span>`:""}</div>`).join("");
-    return [label, ours, theirs];
-  }));
-}
-function cmpBox(p){
-  if(!S.cmp || S.cmp.pid!==p.id || !S.cmp.k) return "";
-  const a = info(p), k = S.cmp.k, units = q => { const s=q.sales; if(!s||s.units==null) return "n/a"; const ch=unitChg(q); return s.units.toLocaleString("en-AU")+(ch!=null?` <span class="small">(${pct(ch)} on last year)</span>`:""); };
-  const gmv = q => { const c=num(q.price.cost), g=gmOf(num(q.price.list),c); return g!=null ? g.toFixed(1)+"%" : (q.sales&&q.sales.gm!=null ? q.sales.gm.toFixed(1)+"%" : "n/a"); };
-  const why = q => reasonsOf(q) ? `<ol>${reasonsOf(q).map(r=>`<li>${esc(r)}</li>`).join("")}</ol>` : `<span class="small">Not on the board</span>`;
-  const head = (q) => `<div class="ch2">${thumb(q)}<b>${esc(q.name)}</b></div>`;
-  let rows = [], title = "";
-  if(k.startsWith("p:")){
-    const b = S.prods.get(k.slice(2)); if(!b) return ""; const bi = info(b); title = b.name;
-    rows = [["", head(p), head(b)],
-      ["GBB", gbbChips(p)||"n/a", gbbChips(b)||"n/a"],
-      [LL("LIST"), a.listC!=null?money0(a.listC):"Not set", bi.listC!=null?money0(bi.listC):"Not set"],
-      ["Market average", a.m.n?money0(a.m.avg):"n/a", bi.m.n?money0(bi.m.avg):"n/a"],
-      ["Vs market", a.gap!=null?gapTxt(a.gap):"n/a", bi.gap!=null?gapTxt(bi.gap):"n/a"],
-      ...(vis("online_prices") ? [["Online average", a.o.n?money0(a.o.avg):"n/a", bi.o.n?money0(bi.o.avg):"n/a"]] : []),
-      ...(S.team ? [["Units, last 12 months", units(p), units(b)], ["GM%", gmv(p), gmv(b)]] : []),
-      ["Spec", esc(p.spec.join(" · "))||"n/a", esc(b.spec.join(" · "))||"n/a"],
-      ["Selling points", why(p), why(b)],
-      ...(vis("why_buy") ? [["Why people buy", cmpWhy(p), cmpWhy(b)]] : []),
-      ...(vis("decisions") ? [["Decision", actPill(actionOf(p).k,p), actPill(actionOf(b).k,b)]] : [])];
-  } else {
-    const c = compsOf(p)[+k.slice(2)]; if(!c) return ""; title = c.name;
-    const st = c.sites.filter(s=>num(s.p)!=null), v = st.map(s=>num(s.p)), avg = v.length ? v.reduce((x,y)=>x+y,0)/v.length : null;
-    rows = [["", head(p), `<div class="ch2"><b>${esc(c.name)}</b><span class="small">Competitor</span></div>`],
-      ["Price", a.listC!=null?money0(a.listC)+` <span class="small">${esc(LL("LIST"))}</span>`:"Not set", avg!=null?money0(avg)+` <span class="small">average of ${v.length} website${v.length>1?"s":""}</span>`:"n/a"],
-      ["Our LIST vs this competitor", a.listC!=null&&avg!=null?gapTxt(gapOf(a.listC,avg)):"n/a", ""],
-      ["Price range", "", v.length>1?money(Math.min(...v))+" to "+money(Math.max(...v)):(v.length?money(v[0]):"n/a")],
-      ["Websites", "", st.map(s=>`<div>${esc(s.site)} ${money(num(s.p))}${safeUrl(s.url)?` <a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">Open page</a>`:""}</div>`).join("")],
-      ["Spec", esc(p.spec.join(" · "))||"n/a", `<span class="small">Not on the board yet</span>`],
-      ["Selling points", why(p), `<span class="small">Not on the board</span>`],
-      ...(vis("why_buy") ? cmpWhyRows(p, c.name) : [])];
+/* Our price against the market (Paula, 30 Nov 2026, product page option A): every competitor price as a dot on one
+   line, lowest first, with our LIST and the market average marked. Prices not used in the average say so. */
+function priceSec(p, i){
+  const pv = stView(p), sk = i.sku ? skuOf(pv) : null, showC = vis("competitor_prices");
+  const used = sk && sk.b ? new Set(sk.b.use.map(x=>x.ci+"|"+x.site+"|"+x.p)) : null;
+  const ourLbl = i.sz ? basisWord(i) : "Our LIST", rows = [];
+  if(showC) pv.comps.forEach((c,ci)=>{ if(!c.name) return; c.sites.forEach(x=>{ const v = num(x.p); if(v==null) return;
+    rows.push({name:c.name, site:x.site||"", note:x.note||"", url:safeUrl(x.url), v, inAvg: used ? used.has(ci+"|"+x.site+"|"+v) : true}); }); });
+  const nComp = rows.length;
+  if(i.listC!=null) rows.push({ours:true, name:p.name+", ours", site:ourLbl, v:i.listC, inAvg:true});
+  rows.sort((a,b)=>a.v-b.v || (a.ours?-1:b.ours?1:0));
+  const noPrice = showC ? compsOf(pv).filter(c=>!c.sites.some(x=>num(x.p)!=null)).map(c=>c.name) : [];
+  const dates = [...new Set(pv.comps.flatMap(c=>c.sites.filter(x=>num(x.p)!=null).map(x=>x.date)).filter(Boolean))].sort().map(fmtDate);
+  let list = "";
+  if(nComp){
+    const vals = rows.map(r=>r.v).concat(i.m.avg!=null?[i.m.avg]:[]); let lo = Math.min(...vals), hi = Math.max(...vals); const span = (hi-lo) || hi*0.2 || 100;
+    const step = [10,20,25,50,100,200,250,500,1000,2000,2500,5000,10000,20000].find(s=>span/s<=4) || 50000;
+    lo = Math.max(0, Math.floor((lo-span*0.04)/step)*step); hi = Math.ceil((hi+span*0.04)/step)*step; if(hi<=lo) hi = lo+step;
+    const pos = x => ((x-lo)/(hi-lo)*100).toFixed(1)+"%", ticks = []; for(let t=lo; t<=hi+0.001; t+=step) ticks.push(t);
+    const lines = `${i.listC!=null?`<i class="lo" style="left:${pos(i.listC)}"></i>`:""}${i.m.avg!=null?`<i class="la" style="left:${pos(i.m.avg)}"></i>`:""}`;
+    list = `<div class="plg"><span><i class="our"></i>${esc(ourLbl)}</span>${i.m.avg!=null?`<span><i class="avg"></i>Market average ${money0(i.m.avg)}</span>`:""}</div>
+      <div class="pl" role="list" aria-label="Every price, lowest first">${rows.map(r=>`<div class="plr${r.ours?" ours":""}" role="listitem"><span class="pn"><b>${esc(r.name)}</b><span class="small">${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.site)}</a>`:esc(r.site)}${r.note?", "+esc(r.note):""}${r.inAvg?"":", not in the average"}</span></span><span class="plt" aria-hidden="true">${lines}<i class="ld" style="left:${pos(r.v)}"></i></span><span class="pp">${money0(r.v)}</span></div>`).join("")}</div>
+      <div class="plx" aria-hidden="true"><span></span><span class="plxt">${ticks.map((t,k)=>`<span style="left:${pos(t)};transform:translateX(${k===0?"0":k===ticks.length-1?"-100%":"-50%"})">${money0(t)}</span>`).join("")}</span><span></span></div>`;
   }
-  return `<section class="cmpw" aria-labelledby="cmpH"><div class="row" style="justify-content:space-between;align-items:center"><h3 id="cmpH" tabindex="-1">${esc(p.name)} vs ${esc(title)}</h3><button type="button" class="btn" id="cmpX">Close comparison</button></div><table class="cmpt"><tbody>${rows.map(([l,x,y],ri)=>`<tr${ri===0?' class="hd"':""}><th scope="row">${l}</th><td>${x}</td><td>${y}</td></tr>`).join("")}</tbody></table></section>`;
+  const foot = showC ? `<p class="small pfoot">${noPrice.length?esc(noPrice.join(", "))+": no price online. ":""}${dates.length?"Prices checked "+esc(dates.join(dates.length===2?" and ":", "))+".":""}</p>${nComp?`<button type="button" class="linkbtn" data-pop="comps" aria-haspopup="dialog">More price detail</button>`:""}` : "";
+  const skR = i.sku ? skuOf(pv) : null, kind = (p.sizes||{}).kind==="type" ? "type" : "size", szr = skR ? skR.rows.filter(r=>r.k!=="?" && r.list!=null) : [];
+  const side = `<aside class="pside" aria-labelledby="bh-list"><h3 id="bh-list">${szr.length>1?"Our LIST by "+kind:"Our LIST"}</h3>${szr.length>1 ? szr.map(r=>`<div class="psr"><span>${esc(SZ[r.k]||r.k)}${skR.b && r.k===skR.b.k?`<span class="small">Used to compare</span>`:""}</span><b>${money0(withGst(r.list))}</b></div>`).join("") : `<div class="psr"><span>${esc(ourLbl)}</span><b>${i.listC!=null?money0(i.listC):"Not set"}</b></div>`}
+    <p class="small">${szr.length>1 ? "The market average uses competitor prices for the same "+kind+"." : "The market average counts each competitor once."}</p><button type="button" class="linkbtn" data-pop="price" aria-haspopup="dialog">How it is worked out</button></aside>`;
+  return `<section class="psec" aria-labelledby="bh-price"><div class="pmain"><h3 id="bh-price">${showC?"Our price against the market":"Our price"}${showC?teamTag("competitor_prices"):""}</h3>${showC ? (nComp ? list : `<p class="small">No competitor prices yet.</p>`)+foot : ""}</div>${side}</section>`;
+}
+/* Compare tab (Paula, 30 Nov 2026, option B): our product next to every competitor at once, plus one of ours if picked.
+   Visitors see We win and They win only; the team also sees Same, Not proven and Not found, and the working notes. */
+function cmpTab(p, i, rs){
+  const pv = stView(p), sk = i.sku ? skuOf(pv) : null, names = compsOf(p).map(c=>c.name);
+  const cs = vis("competitor_prices") ? compsOf(pv).filter(c=>c.sites.some(x=>num(x.p)!=null)) : [];
+  const range = prodsIn(p.cat).filter(x=>x.id!==p.id);
+  if(!cs.length && !range.length) return null;
+  const ex = S.cmp && S.cmp.pid===p.id && /^p:/.test(S.cmp.k||"") ? S.prods.get(S.cmp.k.slice(2)) : null, xi = ex ? info(ex) : null;
+  const ourLbl = i.sz ? basisWord(i) : "Our LIST", last = !!(ex || range.length), blank = last ? "<td></td>" : "";
+  const strip = s => String(s||"").replace(/[.\s]+$/,"");
+  const pill = g => { if(g==null) return ""; const c = gapClass(g); return `<span class="pill ${c}">${posIco(c)}${c==="inline" ? "In line" : "Ours "+Math.abs(g).toFixed(0)+"% "+(c==="below"?"below":"above")}</span>`; };
+  const priceOf = c => { let v = c.sites.map(x=>num(x.p)).filter(x=>x!=null), same = false;
+    if(sk && sk.b){ const u = sk.b.use.filter(x=>x.comp===c.name).map(x=>x.p); if(u.length){ v = u; same = true; } }
+    return {v, same, avg: v.reduce((a,b)=>a+b,0)/v.length}; };
+  const mark = rr => { const b = rr.some(x=>x.result==="Better"), w = rr.some(x=>x.result==="Worse"), other = S.team ? [...new Set(rr.map(x=>x.result).filter(x=>x && x!=="Better" && x!=="Worse"))] : [];
+    return `${b?`<span class="won we">✓ We win</span>`:""}${w?`<span class="won they">They win</span>`:""}${other.map(x=>`<span class="won other">${esc(x)}</span>`).join("")}`; };
+  const head = `<tr><th scope="col"><span class="sr">What people compare</span></th><th scope="col" class="co"><span class="cph">${thumb(p)}<span>${esc(p.name)}<small>Ours</small></span></span></th>${cs.map(c=>`<th scope="col"><span class="cph"><span>${esc(c.name)}<small>Competitor</small></span></span></th>`).join("")}${ex
+      ? `<th scope="col"><span class="cph">${thumb(ex)}<span>${esc(ex.name)}<small>Ours</small></span></span><button type="button" class="linkbtn" data-cmpx="1">Remove ${esc(ex.name)}</button></th>`
+      : range.length ? `<th scope="col" class="cadd"><label for="cmpAdd">Add one of ours</label><select id="cmpAdd"><option value="">Choose a product</option>${range.map(q=>`<option value="${esc(q.id)}">${esc(q.name)}</option>`).join("")}</select></th>` : ""}</tr>`;
+  const R = [];
+  R.push(`<tr><th scope="row">Price</th><td class="co"><span class="cpv">${i.listC!=null?money0(i.listC):"Not set"}</span><span class="cvl">${esc(ourLbl)}</span></td>${cs.map(c=>{ const q = priceOf(c), lo = Math.min(...q.v), hi = Math.max(...q.v);
+      return `<td><span class="cpv">${lo===hi?money0(lo):money0(lo)+" to "+money0(hi)}</span><span class="cvl">${q.v.length>1?q.v.length+" prices, average "+money0(q.avg):"1 price"}${q.same?", same "+((p.sizes||{}).kind==="type"?"type":"size"):""}</span>${pill(gapOf(i.listC, q.avg))}</td>`; }).join("")}${ex ? `<td><span class="cpv">${xi.listC!=null?money0(xi.listC):"Not set"}</span><span class="cvl">${esc(xi.sz?basisWord(xi):"Our LIST")}</span>${xi.gap!=null?gapPill(xi.gap):""}</td>` : blank}</tr>`);
+  rs.forEach(r=>{ const ov = [...new Set(r.comps.map(c=>strip(c.ours)).filter(Boolean))];
+    R.push(`<tr><th scope="row">${esc(r.title)}${r.measure?`<span class="small">${esc(r.measure)}</span>`:""}</th><td class="co">${ov.length?ov.map(v=>`<span class="cv">${esc(v)}</span>`).join(""):`<span class="small">Not recorded</span>`}</td>${cs.map(c=>{ const rr = r.comps.filter(x=>compOfRow(x.comp, names)===c.name);
+        return rr.length ? `<td>${rr.map(x=>`<span class="cv">${rr.length>1?`<span class="cvl">${esc(String(x.comp).startsWith(c.name) && String(x.comp).slice(c.name.length).trim() ? String(x.comp).slice(c.name.length).trim() : x.comp)}</span>`:""}${esc(strip(x.theirs)||"Not found")}</span>`).join("")}${mark(rr)}${S.team?rr.filter(x=>x.note).map(x=>`<span class="small cnote">${esc(x.note)}</span>`).join(""):""}</td>` : `<td><span class="small">Not compared yet</span></td>`; }).join("")}${ex?`<td><span class="small">Not compared</span></td>`:blank}</tr>`); });
+  if(ex){
+    R.push(`<tr><th scope="row">Specs</th><td class="co">${esc(p.spec.join(" · "))||"n/a"}</td>${cs.map(()=>`<td><span class="small">Not on the board</span></td>`).join("")}<td>${esc(ex.spec.join(" · "))||"n/a"}</td></tr>`);
+    if(S.team){ const units = q => { const s=q.sales; if(!s||s.units==null) return "n/a"; const ch=unitChg(q); return s.units.toLocaleString("en-AU")+(ch!=null?` <span class="small">(${pct(ch)} on last year)</span>`:""); };
+      const gmv = q => { const c=num(q.price.cost), g=gmOf(num(q.price.list),c); return g!=null ? g.toFixed(1)+"%" : (q.sales&&q.sales.gm!=null ? q.sales.gm.toFixed(1)+"%" : "n/a"); };
+      R.push(`<tr><th scope="row">Units, last 12 months <span class="tag sno">Team only</span></th><td class="co">${units(p)}</td>${cs.map(()=>"<td></td>").join("")}<td>${units(ex)}</td></tr>`);
+      R.push(`<tr><th scope="row">GM% <span class="tag sno">Team only</span></th><td class="co">${gmv(p)}</td>${cs.map(()=>"<td></td>").join("")}<td>${gmv(ex)}</td></tr>`); }
+  }
+  R.push(`<tr><th scope="row">Where to buy</th><td class="co">Aidacare</td>${cs.map(c=>`<td>${c.sites.filter(x=>num(x.p)!=null).sort((a,b)=>num(a.p)-num(b.p)).map(x=>`<span class="cv">${esc(x.site)} ${money0(num(x.p))}${safeUrl(x.url)?` · <a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">Open page</a>`:""}</span>`).join("")}</td>`).join("")}${ex?`<td>Aidacare</td>`:blank}</tr>`);
+  const nCols = 2 + cs.length + (last?1:0);
+  return {n: cs.length, html:`<section class="ctsec" aria-labelledby="bh-cmp"><div class="bsh"><h3 id="bh-cmp">${esc(p.name)} next to ${cs.length?"every competitor":"our range"}</h3>${nCols>4?`<span class="small">Scroll sideways to see them all</span>`:""}</div>
+    <div class="ctwrap" role="region" aria-label="Comparison table" tabindex="0"><table class="ctab" style="min-width:${180 + (nCols-1)*210}px"><caption class="sr">${esc(p.name)} compared side by side</caption><thead>${head}</thead><tbody>${R.join("")}</tbody></table></div></section>`};
 }
 /* ---------- product review with David: agree the competitors ---------- */
 const PRV = [["agree","Agreed"],["remove","Remove"],["replace","Replace"]];
@@ -3013,7 +3105,7 @@ function detail(p){
     <div class="dtop">${thumb(p)}<div style="display:flex;flex-direction:column;gap:8px;min-width:0">${(places||p.placements.length)?`<div class="row">${gbbChips(p)}${places}</div>`:""}${p.spec.length?`<span class="small">${esc(p.spec.join(" · "))}</span>`:""}${codesOf(p).length?`<details class="codes"><summary>Product codes (${codesOf(p).length})</summary><span class="small">${esc(codesOf(p).join(", "))}</span></details>`:""}${(p.flyers||[]).length?`<span class="row" style="gap:8px">${flyLinks(p)}</span>`:""}${reasonsOf(p)?`<div class="why"><span class="lb">Selling points${teamTag("why_buy")}</span><ol>${reasonsOf(p).map(r=>`<li>${esc(r)}</li>`).join("")}</ol></div>`:""}</div></div>
 `};
   const cps = compsOf(p), nPr = cps.reduce((t,c)=>t+c.sites.filter(x=>num(x.p)!=null).length, 0);
-  if(vis("competitor_prices")) POP.comps = {title:"Competitor prices", html:`${lv?"":changeBox(p)}<div style="display:flex;flex-direction:column;gap:10px">${cmpPick(p)}<div class="row" style="justify-content:space-between"><h3>Competitor prices${teamTag("competitor_prices")}</h3><span class="small">${dates?"Checked "+esc(dates):""}</span></div>${lv?"":deliveredLine(p)}${lanes}${comps||`<p class="small">No competitors listed.</p>`}</div>`};
+  if(vis("competitor_prices")) POP.comps = {title:"Competitor prices", html:`${lv?"":changeBox(p)}<div style="display:flex;flex-direction:column;gap:10px"><div class="row" style="justify-content:space-between"><h3>Competitor prices${teamTag("competitor_prices")}</h3><span class="small">${dates?"Checked "+esc(dates):""}</span></div>${lv?"":deliveredLine(p)}${lanes}${comps||`<p class="small">No competitors listed.</p>`}</div>`};
   const w = wpbOf(p), rs = vis("why_buy") && !lv ? w.reasons.slice().sort((a,b)=>a.no-b.no) : [], wl = rs.length ? winLose(p) : null, chk = S.team && !lv ? w.checks.filter(c=>!c.resolved) : [];
   const nm = list => list.length>2 ? list.slice(0,2).join(", ")+" and "+(list.length-2)+" more" : list.join(" and ");
   if(wl){
@@ -3022,9 +3114,6 @@ function detail(p){
     POP.lose = {title:"Where they win", html: wl.lose.length ? wlItems(wl.lose, "lose") : `<p class="small">None found so far.</p>`};
   }
   if(chk.length) POP.checks = {title:"To confirm", html: wpbChecks(p)};
-  /* Compare side by side (Paula, 30 Nov 2026): its own block. Pick a competitor product or another of ours; the table opens at the top. */
-  const cmpC = lv ? [] : cps.map((c,ci)=>({c,ci})).filter(x=>x.c.sites.some(s=>num(s.p)!=null)), cmpO = lv ? [] : prodsIn(p.cat).filter(x=>x.id!==p.id && !isLeave(x));
-  if(cmpC.length || cmpO.length) POP.cmp = {title:"Compare side by side", html:`<p class="small" style="margin:0">Pick a product to see it next to ${esc(p.name)}.</p>${cmpC.length?`<h4 class="cmph">Competitors</h4><div class="cmpl">${cmpC.map(x=>`<button type="button" class="btn" data-cmp="c:${x.ci}">${esc(x.c.name)}</button>`).join("")}</div>`:""}${cmpO.length?`<h4 class="cmph">Our range</h4><div class="cmpl">${cmpO.map(q=>`<button type="button" class="btn" data-cmp="p:${esc(q.id)}">${esc(q.name)}</button>`).join("")}</div>`:""}`};
   rs.forEach(r=>{ POP["r"+r.no] = {title:r.title, html: reasonPop(r)}; });
   const tally = r => ["Better","Same","Worse","Not proven","Not found"].map(k=>[k, r.comps.filter(c=>c.result===k).length]).filter(x=>x[1])
     .map(([k,n])=>`<span class="rchip ${k==="Better"?"better":k==="Same"?"same":k==="Worse"?"worse":"open"}">${k==="Better"?"✓":k==="Same"?"=":k==="Worse"?"✕":"?"} ${k} ${n}</span>`).join("");
@@ -3037,23 +3126,18 @@ function detail(p){
   const hiH = lv ? "" : histBox(p); if(hiH) POP.hist = {title:"History", html: hiH};
   S.popHtml = POP;
   const fl = (p.flyers||[]).map(u=>safeUrl(u)).filter(Boolean);
-  const specs = p.spec.slice(0,1).join(""), specMore = p.spec.slice(1,3).join(" · ");
   const sw = T && T.o.swot ? T.o.swot.status : "none", nAct = (T && T.o.actions || []).filter(actOpen).length, cr = crOf(p), crSt = cr.status||{};
-  const glance = [
-    POP.comps ? blk("comps", "Competitor prices", cps.length, cps.length ? esc(nm(cps.map(c=>c.name)))+(nPr?`, ${plural(nPr,"price")}`:"") : "None listed yet") : "",
-    POP.cmp ? blk("cmp", "Compare side by side", cmpC.length + cmpO.length, cmpC.length ? "Competitor products and our own range" : "Other products in our range") : "",
-    POP.win ? blk("win", "Where we win", wl.win.length, wl.win.length ? esc(wl.win[0].r.title) : "No clear win proven yet", "win") : "",
-    POP.lose ? blk("lose", "Where they win", wl.lose.length, wl.lose.length ? esc(wl.lose[0].r.title) : "None found so far", "lose") : "",
-    POP.checks ? blk("checks", "To confirm", chk.length, "Facts where the sources disagree", "chk") : "",
-    blk("price", "Price details", i.listC!=null?money0(i.listC):"Not set", i.sz ? "By size or type, and how the market average is worked out" : "How the market average is worked out")
-  ].join("");
-  const why = rs.map(r=>`<button type="button" class="blk rsn" data-pop="r${r.no}" aria-haspopup="dialog"><span class="rt"><span class="rn">${r.no}</span><span>${esc(r.title)}</span></span>${S.team ? `<span class="bchips">${tally(r)}</span>` : ""}</button>`).join("");
-  const about = [
-    blk("over", "Specs", specs ? esc(specs) : "See specs", specMore ? esc(specMore) : "Specs, codes and selling points"),
-    fl.length ? `<a class="blk" href="${esc(fl[0])}" target="_blank" rel="noopener"><span class="bl">Flyer<svg class="bch" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span><span class="bv">PDF</span><span class="bs">Opens in a new tab</span></a>` : "",
-    POP.swot && !S.team ? blk("swot", "SWOT", "Reviewed", "Strengths, weaknesses, opportunities, threats") : ""
-  ].join("");
+  /* Overview, option A (Paula, 30 Nov 2026): the page shows the answers; the pop-outs keep the detail. */
+  const why = rs.map(r=>`<button type="button" class="blk rsn" data-pop="r${r.no}" aria-haspopup="dialog"><span class="rt"><span class="rn">${r.no}</span><span>${esc(r.title)}</span></span>${r.need?`<span class="bs">${esc(r.need)}</span>`:""}${S.team ? `<span class="bchips">${tally(r)}</span>` : ""}<span class="rsee">See the details${chev}</span></button>`).join("");
+  const wlItems = (items, empty) => items.length ? items.map(x=>{ const pairs = [...new Set(x.rows.map(c=>"Ours "+String(c.ours||"Not found").replace(/[.\s]+$/,"")+" · theirs "+String(c.theirs||"Not found").replace(/[.\s]+$/,"")))].slice(0,2);
+      return `<button type="button" class="wli" data-pop="r${x.r.no}" aria-haspopup="dialog"><b>${esc(x.r.title)}</b><span>Against ${esc(x.who.join(", "))}</span>${pairs.map(t=>`<span>${esc(t)}</span>`).join("")}</button>`; }).join("") : `<p>${empty}</p>`;
+  const wlSec = wl ? `<section class="wlsec" aria-label="Where we win and where they win"><div class="wlc2 win"><h3>Where we win</h3>${wlItems(wl.win, "No clear win proven yet.")}</div><div class="wlc2 lose"><h3>Where they win</h3>${wlItems(wl.lose, "None found so far.")}</div></section>` : "";
+  const sp = reasonsOf(p);
+  const aboutSec = `<section class="absec" aria-label="About the product"><div class="abc"><h3>Specs</h3>${p.spec.length?`<ul>${p.spec.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="small">No specs yet.</p>`}</div>
+      ${sp?`<div class="abc"><h3>Selling points${teamTag("why_buy")}</h3><ul>${sp.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+      <div class="abc"><h3>${fl.length>1?"Flyers":"Flyer"}</h3>${fl.length?`<span class="row" style="gap:8px">${flyLinks(p)}</span>`:`<p class="small">No flyer yet.</p>`}<button type="button" class="linkbtn" data-pop="over" aria-haspopup="dialog">Codes and more</button>${POP.swot && !S.team ? `<button type="button" class="linkbtn" data-pop="swot" aria-haspopup="dialog">SWOT, reviewed</button>` : ""}</div></section>`;
   const team = [
+    POP.checks ? blk("checks", "To confirm", chk.length, "Facts where the sources disagree", "chk") : "",
     POP.dec ? blk("dec", "Flag or decision", a.k==="none" ? "Not flagged" : actMeta(a.k)[1], a.mine ? "Decided"+(a.date?" "+esc(fmtDate(a.date)):"") : "Suggested by the price check") : "",
     POP.swot && S.team ? blk("swot", "SWOT", SWOT_ST[sw]||"Not started", sw==="reviewed" ? "Reviewed" : "Strengths, weaknesses, opportunities, threats") : "",
     POP.act ? blk("act", "Actions", nAct, nAct ? "Open" : "Nothing open") : "",
@@ -3061,12 +3145,16 @@ function detail(p){
     POP.int ? blk("int", "Our internal prices", "GP", "Cost, price levels and sell price") : "",
     POP.hist ? blk("hist", "History", "Changes", "Who changed what, and when") : ""
   ].join("");
-  return `<div class="dhead${S.dMin?" min":""}"><span class="dtile${p.img?"":" none"}">${p.img?`<img src="${esc(p.img)}" alt="">`:"No photo yet"}</span><h2 id="dName" tabindex="-1">${esc(p.name)}</h2><div class="dkeys"><span class="dk"><small>${LL(i.sz ? basisWord(i) : "Our LIST")}</small><b>${i.listC!=null?money0(i.listC):"Not set"}</b></span><span class="dk"><small>Market average</small><b>${i.m.n?money0(i.m.avg):"n/a"}</b></span>${i.gap!=null ? `<span class="dpos">${gapPill(i.gap)}</span>` : ""}</div><div class="dacts"><span class="small" id="dMsg" aria-live="polite">${S.peSaved && S.peSaved.pid===p.id && Date.now()<S.peSaved.until ? "Saved. It's live now." : ""}</span><button type="button" class="btn" data-export="${esc(p.id)}">${S.dl?"Export to Excel":"Copy for Excel"}</button>${editBtns(p)}</div><button type="button" class="xbtn" id="dClose" aria-label="Close details"><span class="xi" aria-hidden="true">×</span><svg class="bi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
-  <div class="blocks">${cmpBox(p)}
-    <section class="bsec" aria-label="At a glance"><div class="bgrid">${glance}</div></section>
+  /* Overview and Compare tabs (Paula, 30 Nov 2026). Compare shows only when there is something to compare with. */
+  const cmpT = lv ? null : cmpTab(p, i, rs), tab = cmpT && S.dtab && S.dtab.pid===p.id && S.dtab.tab==="compare" ? "compare" : "overview";
+  const tabs = cmpT ? `<div class="dtabs" role="tablist" aria-label="Product views"><button type="button" role="tab" class="dtab" id="dt-overview" data-dtab="overview" aria-selected="${tab==="overview"}" aria-controls="dpanel" tabindex="${tab==="overview"?0:-1}">Overview</button><button type="button" role="tab" class="dtab" id="dt-compare" data-dtab="compare" aria-selected="${tab==="compare"}" aria-controls="dpanel" tabindex="${tab==="compare"?0:-1}">${cmpT.n ? "Compare ("+cmpT.n+" competitor"+(cmpT.n>1?"s":"")+")" : "Compare"}</button></div>` : "";
+  return `<div class="dhead${S.dMin?" min":""}"><span class="dtile${p.img?"":" none"}">${p.img?`<img src="${esc(p.img)}" alt="">`:"No photo yet"}</span><h2 id="dName" tabindex="-1">${esc(p.name)}</h2><div class="dkeys"><span class="dk"><small>${LL(i.sz ? basisWord(i) : "Our LIST")}</small><b>${i.listC!=null?money0(i.listC):"Not set"}</b></span><span class="dk"><small>Market average</small><b>${i.m.n?money0(i.m.avg):"n/a"}</b></span>${i.gap!=null ? `<span class="dpos">${gapPill(i.gap)}</span>` : ""}</div><div class="dacts"><span class="small" id="dMsg" aria-live="polite">${S.peSaved && S.peSaved.pid===p.id && Date.now()<S.peSaved.until ? "Saved. It's live now." : ""}</span><button type="button" class="btn" data-export="${esc(p.id)}">${S.dl?"Export to Excel":"Copy for Excel"}</button>${editBtns(p)}</div><button type="button" class="xbtn" id="dClose" aria-label="Close details"><span class="xi" aria-hidden="true">×</span><svg class="bi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>${tabs}</div>
+  <div class="blocks" id="dpanel"${cmpT?` role="tabpanel" aria-labelledby="dt-${tab}"`:""}>${tab==="compare" ? cmpT.html : `
+    ${priceSec(p, i)}
+    ${wlSec}
     ${why?`<section class="bsec" aria-labelledby="bh-why"><div class="bsh"><h3 id="bh-why">Why people buy it${teamTag("why_buy")}</h3>${S.team ? `<span class="small">${rs.every(r=>r.status==="Confirmed")?"Confirmed":"Proposed until the category manager confirms"}</span>` : ""}</div>${lastEdited(p,"why_buy")}<div class="bgrid why">${why}</div></section>`:""}
-    <section class="bsec" aria-labelledby="bh-about"><div class="bsh"><h3 id="bh-about">About the product</h3></div><div class="bgrid">${about}</div></section>
-    ${team?`<section class="bsec" aria-labelledby="bh-team"><div class="bsh"><h3 id="bh-team">Team</h3><span class="tag sno">Team only</span></div><div class="bgrid">${team}</div></section>`:""}
+    ${aboutSec}
+    ${team?`<section class="bsec" aria-labelledby="bh-team"><div class="bsh"><h3 id="bh-team">Team</h3><span class="tag sno">Team only</span></div><div class="bgrid">${team}</div></section>`:""}`}
   </div>`;
 }
 
@@ -3937,6 +4025,8 @@ async function saveQuick(pid, clear){
   catch(e){ btns.forEach(b=>b.disabled=false); msg.textContent = (e&&e.code==="invalid_argument") ? "You can view this page but not change it." : "Not saved, try again."; }
 }
 document.addEventListener("submit", e=>{ const mc=e.target.closest && e.target.closest("[data-mcform]"); if(mc){ e.preventDefault(); saveMc(mc.dataset.mcform); return; } const pr=e.target.closest && e.target.closest("[data-prv]"); if(pr){ e.preventDefault(); clearTimeout(PRV_T[pr.dataset.prv]); delete PRV_T[pr.dataset.prv]; saveProdReview(pr.dataset.prv); return; } const f=e.target.closest && e.target.closest("[data-qd]"); if(f){ e.preventDefault(); saveQuick(f.dataset.qd, false); } });
+/* Product tabs: Left and Right arrows, Home and End move between Overview and Compare. */
+document.addEventListener("keydown", e=>{ const t = e.target; if(!t || !t.classList || !t.classList.contains("dtab") || !["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return; e.preventDefault(); const tb = [...document.querySelectorAll(".dtab")]; let k = tb.indexOf(t); k = e.key==="Home" ? 0 : e.key==="End" ? tb.length-1 : (k + (e.key==="ArrowRight"?1:-1) + tb.length) % tb.length; tb[k].click(); });
 document.addEventListener("toggle", e=>{ const d=e.target; if(d && d.dataset && d.dataset.fold){ S.fold = S.fold || {}; S.fold[d.dataset.fold] = d.open; } }, true);
 document.addEventListener("click", e=>{
   const t = e.target;
@@ -3993,8 +4083,9 @@ document.addEventListener("click", e=>{
   if(hit("#dlGbb")){ exportGbb(); return; }
   if((el=hit("#copyGbb"))){ copyTsv(gbbCopyRows(el.dataset.cat||null), $("#gbbMsg")); return; }
   if((el=hit("#copyMgr"))){ copyTsv(mgrCopyRows(el.dataset.mgr), $("#mgrMsg")); return; }
-  if((el=hit("[data-cmp]"))){ if(S.pop){ S.pop = null; renderPop(null); } S.cmp = {pid:drawerFor, k:el.dataset.cmp}; renderDrawer(route()); const d=$("#drawer"); if(d) d.scrollTop=0; setTimeout(()=>{ const h=$("#cmpH"); if(h) h.focus({preventScroll:true}); }, 0); return; }
-  if(hit("#cmpX")){ S.cmp = null; renderDrawer(route()); setTimeout(()=>focusVis('[data-pop="cmp"]'), 0); return; }
+  if((el=hit("[data-dtab]"))){ if(S.pop){ S.pop = null; renderPop(null); } S.dtab = {pid:drawerFor, tab:el.dataset.dtab}; renderDrawer(route()); setTimeout(()=>{ const t=$("#dt-"+S.dtab.tab); if(t) t.focus(); }, 0); return; }
+  if((el=hit("[data-cmp]"))){ if(S.pop){ S.pop = null; renderPop(null); } S.dtab = {pid:drawerFor, tab:"compare"}; renderDrawer(route()); setTimeout(()=>{ const t=$("#dt-compare"); if(t) t.focus(); }, 0); return; }
+  if(hit("[data-cmpx]")){ S.cmp = null; renderDrawer(route()); setTimeout(()=>{ const x=$("#cmpAdd"); if(x) x.focus(); }, 0); return; }
   if((el=hit("[data-ours]"))){ const v=el.dataset.ours||null; S.ours = v; render(); focusAfter(`[data-ours="${v||""}"]`); return; }
   if((el=hit("[data-cv]"))){ S.cv = el.dataset.cv; render(); focusAfter(`[data-cv="${S.cv}"]`); return; }
   if((el=hit("#dlMgr"))){ exportMgr(el.dataset.mgr); return; }
@@ -4050,7 +4141,7 @@ document.addEventListener("input", e=>{
   else if(t.id==="tq"){ S.tq=t.value; render(); }
   else if(t.id==="tsort"){ const k=t.value; S.sortKey=k; S.sortDir=(k==="cat"||k==="name"||k==="status")?1:-1; render(); focusAfter("#tsort"); }
   else if(t.id==="gq"){ S.gq=t.value; renderGres(); }
-  else if(t.id==="cmpSel"){ S.cmp = {pid:drawerFor, k:t.value}; S.pop = null; renderDrawer(route()); const d=$("#drawer"); if(d) d.scrollTop=0; }
+  else if(t.id==="cmpAdd"){ S.cmp = t.value ? {pid:drawerFor, k:"p:"+t.value} : null; renderDrawer(route()); setTimeout(()=>{ const x=$("[data-cmpx]"); if(x) x.focus(); }, 0); }
   else if(t.closest("#sheet")) updateCalc();
 });
 
