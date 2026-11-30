@@ -339,7 +339,7 @@ table.pt{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;fon
 .gx .gc a{font-size:14px;font-weight:600;line-height:1.3;color:var(--ink);text-decoration:none} .gx .gc a:hover,.gx .gl a:hover,.gx .gpn a:hover{text-decoration:underline;color:var(--teal)}
 .gx .gc:has(.gcb){padding:0} .gx .gcb{all:unset;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;width:100%;height:100%;padding:10px 12px;cursor:pointer}
 .gx .gcb:hover{background:var(--sunk)} .gx .gcb:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
-.gx .gcn{font-size:14px;font-weight:600;line-height:1.3;color:var(--teal)} .gx .gcb:hover .gcn{text-decoration:underline}
+.gx .gcn{font-size:14px;font-weight:600;line-height:1.3;color:var(--teal-ink)} .gx .gcb:hover .gcn{text-decoration:underline}
 .gx .gcn .chev{display:inline-block;margin-left:6px;transition:transform .15s} .gx .gcb[aria-expanded="true"] .chev{transform:rotate(90deg)}
 .gx .gcb[aria-expanded="true"]{background:var(--sunk)} .gx .gcnt{color:var(--muted)}
 .gx .gp{grid-column:1/-1;display:grid;grid-template-columns:minmax(110px,240px) minmax(0,1fr) minmax(0,1fr);grid-template-columns:subgrid;background:var(--row-tint);border-top:1px solid var(--line2);padding:4px 0 10px}
@@ -998,6 +998,272 @@ button.qcard:hover{box-shadow:inset 0 0 0 2px var(--teal)}
 @media (max-width:700px){ .vtabs{flex-wrap:wrap} }
 .csheet a.csgbb{gap:10px} .csheet a.csgbb svg{width:20px;height:20px;flex:none}
 [hidden]{display:none!important}
+/* ===== Visual refresh option 2: bolder (prototype for Paula, 30 Nov 2026) =====
+   Layers and texture, 100% Aidacare Brand Guide 2025. Tokens first; components below use only these and the brand variables.
+   Page: soft Dark Green tint. Panels: white, deeper shadow, rounder. Band: Dark Green with fine diagonal lines, joined to the top bar.
+   Coal side menu (phone: Coal tab bar) with white text and a Green marker on the active page. */
+:root{
+  --page-tint:color-mix(in srgb,var(--dkgreen) 9%,var(--surface));
+  --panel:var(--surface);
+  --panel-r:16px; --tile-r:12px;
+  --panel-line:color-mix(in srgb,var(--dkgreen) 9%,var(--surface));
+  --panel-line-hover:color-mix(in srgb,var(--dkgreen) 40%,var(--surface));
+  --panel-shadow:0 1px 3px color-mix(in srgb,var(--coal) 10%,transparent),0 10px 28px color-mix(in srgb,var(--coal) 10%,transparent);
+  --panel-shadow-hover:0 2px 6px color-mix(in srgb,var(--coal) 12%,transparent),0 14px 34px color-mix(in srgb,var(--coal) 15%,transparent);
+  --raised-shadow:0 24px 56px color-mix(in srgb,var(--coal) 30%,transparent),0 6px 14px color-mix(in srgb,var(--coal) 12%,transparent);
+  --hover-tint:color-mix(in srgb,var(--dkgreen) 7%,var(--surface));
+  --photo-tile:color-mix(in srgb,var(--dkgreen) 7%,var(--surface));
+  --band:var(--dkgreen); --on-band:var(--on-dark);
+  --band-soft:var(--on-dark);
+  --band-ink:color-mix(in srgb,var(--dkgreen) 93%,var(--on-dark));
+  --band-pattern:repeating-linear-gradient(135deg,var(--band-ink) 0 1.2px,transparent 1.2px 9px);
+  --band-mask:radial-gradient(70% 140% at 100% 85%,black 0,transparent 80%);
+  --band-pad:34px; --band-title:34px; --band-overlap:48px;
+  --dtile:104px; --dtile-phone:64px; --dname:28px;
+  --menu:var(--coal); --on-menu:var(--on-dark);
+  --menu-soft:color-mix(in srgb,var(--on-dark) 86%,var(--coal));
+  --menu-hover:color-mix(in srgb,var(--on-dark) 9%,var(--coal));
+  --menu-active:color-mix(in srgb,var(--on-dark) 15%,var(--coal));
+  --menu-marker:var(--green);
+}
+/* Two levels: the tinted page and white panels on it. A third, raised level only for things that open. */
+body{background:var(--page-tint)}
+:root{--page:var(--page-tint);--shadow:var(--panel-shadow);--shadow-up:var(--raised-shadow)}
+.qcard,.mgr,.gx,.card,.catcard,.hgap,.side,.qpanel,.tablewrap,.slwrap,.chart,.rtl,.acts,.dec,.swwait,.mrow,.cols .box,.actgb,.swct,.swcc,details.rsec,.wrap > .dsec,.wrap > .sumwrap,.wrap .szbox > .sumwrap,.myal li,.pkey,.rvbox,.prv,.cmpw,.wrap > .msg:not(#status){background:var(--panel);border:1px solid var(--panel-line);border-radius:var(--panel-r);box-shadow:var(--panel-shadow)}
+.card:hover,.catcard:hover,.hgap:hover,.mrow:hover{box-shadow:var(--panel-shadow-hover);border-color:var(--panel-line-hover)}
+.qcard{background:var(--panel)}
+button.qcard:hover{box-shadow:var(--panel-shadow-hover),inset 0 0 0 2px var(--teal)}
+.pkey{padding:14px 16px;margin-top:4px}
+.wrap > .dsec{padding:16px}
+.mgr .mcat:hover{background:var(--hover-tint)}
+.sheet,.csheet,.gres{box-shadow:var(--raised-shadow);border-color:var(--panel-line)}
+.overlay,.csbg{background:color-mix(in srgb,var(--coal) 55%,transparent)}
+/* Photos: every photo sits on the same soft tinted tile, so different photo backgrounds read as one set. */
+.thumb,.mcat .im,.catcard .imgs span{background:var(--photo-tile);border:0;border-radius:var(--tile-r);padding:4px}
+.thumb img,.mcat .im img,.catcard .imgs img,.gr img{mix-blend-mode:multiply}
+.thumb.none{color:var(--ink)}
+/* Header band: page title and key numbers in white, a fine pattern on the band only, panels overlap its bottom. */
+.band{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:14px;margin:-24px -32px 0;padding:var(--band-pad) 32px calc(var(--band-pad) - 4px);background:var(--band);color:var(--on-band);box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax)}
+.band.ov{padding-bottom:calc(var(--band-overlap) + 24px)}
+.band.ov + *{position:relative;margin-top:calc(-1 * var(--band-overlap) - 18px)}
+.band::before,.dhead::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--band-pattern);-webkit-mask-image:var(--band-mask);mask-image:var(--band-mask)}
+.band .ph{align-items:flex-end}
+.band h1,.band .ph h2{font:800 var(--band-title)/1.12 var(--display);color:var(--on-band);margin:0}
+.band .sub,.band .small,.band .ph > div > .small{color:var(--band-soft)}
+.band .ph > div > .small{display:block;margin-top:6px;font-size:14px}
+.band a:not(.btn),.band .linkbtn{color:var(--on-band);text-decoration:underline;text-underline-offset:3px}
+.band a:not(.btn):hover,.band .linkbtn:hover{color:var(--on-band);text-decoration-thickness:2px}
+.band .qtag{color:var(--on-band);border-bottom:2px solid var(--green);padding-bottom:2px}
+.band :focus-visible,.dhead :focus-visible{outline-color:var(--on-band)}
+.band .btn,.dhead .btn,.dhead .jbtn,.dhead .xbtn{background:var(--band);color:var(--on-band);border:1px solid var(--band-soft)}
+.dhead .xbtn{border-color:transparent}
+.band .btn:hover,.dhead .btn:hover,.dhead .jbtn:hover,.dhead .xbtn:hover{background:var(--surface);color:var(--ink);border-color:var(--surface)}
+.band .btn.primary,.dhead .btn.primary{background:var(--surface);color:var(--ink);border-color:var(--surface)}
+.band .btn.primary:hover,.dhead .btn.primary:hover{background:var(--photo-tile);color:var(--ink);filter:none}
+.band .vtabs{background:var(--band);box-shadow:inset 0 0 0 1px var(--band-soft);margin:0}
+.band .vtab{color:var(--on-band)}
+.band .vtab:hover{color:var(--on-band);text-decoration:underline;text-underline-offset:4px}
+.band .vtab[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:none}
+.band .vtab[aria-pressed="true"]:hover{color:var(--ink)}
+.bkeys{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 24px;color:var(--on-band);font-size:13px;font-weight:600}
+.bkeys li{display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap}
+.bkeys b{font:800 22px/1 var(--display);font-variant-numeric:tabular-nums}
+.bkeys svg{width:14px;height:14px;align-self:center;flex:none}
+@media (min-width:1024px){ .band{margin:-24px -32px 0;padding-left:32px;padding-right:32px} }
+@media (max-width:1023px){
+  .band{margin:-16px -14px 0;padding:6px 14px 18px;gap:12px}
+  .band.ov{padding-bottom:calc(var(--band-overlap) + 16px)}
+  .band.ov + *{margin-top:calc(-1 * var(--band-overlap) - 18px)}
+  .band .ph > div > .small,.band .sub{font-size:13px}
+  .band .ph h2{font-size:22px}
+  .bkeys{margin-top:10px;gap:6px 18px}
+  .bkeys b{font-size:19px}
+  /* phone header is the top of the band: page title in white */
+  .top{background:var(--band);border-bottom:0}
+  .top :focus-visible{outline-color:var(--on-band)}
+  .top .gsearch input:focus-visible{outline-color:var(--on-band);outline-offset:2px}
+  .ptitle{color:var(--on-band)}
+  .top .pback{color:var(--on-band)}
+  .top .pback:hover{background:var(--surface);color:var(--ink)}
+  .top .acct{background:var(--band);color:var(--on-band);border-color:var(--band-soft)}
+  .top .acct:hover{background:var(--surface);color:var(--ink)}
+  .top.srch-open .srchbtn{background:var(--surface);color:var(--ink)}
+  .top .gsearch input{border-color:var(--surface)}
+  /* phone: the filter bar is the first panel on the category page */
+  .band.ov + .layout:not(.side-open) .content > .row:first-child{background:var(--panel);border:1px solid var(--panel-line);border-radius:var(--panel-r);box-shadow:var(--panel-shadow);padding:8px 8px 8px 14px}
+  .tabbar{box-shadow:0 -4px 16px color-mix(in srgb,var(--coal) 8%,transparent)}
+}
+/* Product page: the band holds the photo on a white tile, the name, our LIST, market average and the position pill. */
+.drawer{background:linear-gradient(to bottom,var(--band) calc(var(--dh,170px) + var(--band-overlap) + 10px),var(--page-tint) 0) local,var(--page-tint)}
+.dhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"tile name acts close" "tile keys keys keys" "jump jump jump jump";column-gap:20px;row-gap:6px;align-items:center;isolation:isolate;background:var(--band);color:var(--on-band);border-bottom:0;padding:18px max(16px,calc((100% - 1200px)/2)) 14px}
+.dtile{grid-area:tile;align-self:start;width:var(--dtile);height:var(--dtile);border-radius:var(--tile-r);background:var(--surface);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px}
+.dtile img{max-width:100%;max-height:100%;object-fit:contain}
+.dtile.none{font-size:11px;line-height:1.2;color:var(--ink);text-align:center}
+.dhead h2{grid-area:name;align-self:end;font:800 var(--dname)/1.15 var(--display);color:var(--on-band);min-width:0}
+.dkeys{grid-area:keys;align-self:start;display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 28px}
+.dk{display:flex;flex-direction:column;gap:2px}
+.dk small{font-size:12px;font-weight:600;color:var(--band-soft)}
+.dk b{font:800 22px/1.1 var(--display);color:var(--on-band);font-variant-numeric:tabular-nums}
+.dhead .dpos{align-self:flex-end;padding-bottom:1px}
+.dhead .pill{box-shadow:0 0 0 2px var(--on-band);font-size:13px;padding:4px 12px}
+.dacts{grid-area:acts;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.dacts #dMsg{color:var(--band-soft)}
+.dhead .xbtn{grid-area:close;color:var(--on-band)}
+.dhead .jump{grid-area:jump;padding-top:8px}
+.dhead.min{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"name keys acts close" "jump jump jump jump";padding-top:10px;padding-bottom:10px}
+.dhead.min .dkeys{align-self:center}
+.dhead.min .dpos{align-self:center;padding:0}
+.dhead.min .dtile,.dhead.min .dk{display:none}
+.dhead.min h2{font-size:19px}
+.dhead.min .jump{padding-top:2px}
+.dbody{padding-top:8px}
+.drawer .dsec,.drawer .dcol > .actbox{background:var(--panel);border:1px solid var(--panel-line);border-radius:var(--panel-r);box-shadow:var(--panel-shadow);padding:18px}
+.drawer .dcol > .actbox{border-left:5px solid var(--c,var(--coal))}
+.dwide{display:flex;flex-direction:column;gap:18px}
+.drawer details.dfold > summary{border:0;box-shadow:none;background:none;padding:0;min-height:44px}
+.drawer .dtop .thumb{width:120px;height:120px}
+@media (max-width:1023px){
+  .dhead{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"close name acts" "tile keys keys" "jump jump jump";column-gap:10px;row-gap:8px;padding:8px 12px 10px}
+  .dhead .xbtn,.dhead h2,.dhead .dpos,.dhead [data-export],.dhead #dMsg,.dhead .btn.primary[data-edit],.dhead .jump{grid-column:auto;grid-row:auto}
+  .dhead .xbtn{grid-area:close;margin:0}
+  .dhead h2{grid-area:name;align-self:center;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dacts{grid-area:acts;max-width:52vw}
+  .dacts .btn{min-height:44px;padding:0 12px}
+  .dtile{width:var(--dtile-phone);height:var(--dtile-phone);padding:4px;align-self:center}
+  .dkeys{grid-area:keys;align-self:center;gap:6px 18px}
+  .dk b{font-size:19px}
+  .dk small{font-size:11px}
+  .dhead .jump{grid-area:jump;padding-top:2px}
+  .dhead.min{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"close name acts" "keys keys keys" "jump jump jump";padding-top:8px;padding-bottom:10px}
+  .drawer details.dfold.dsec{padding:4px 16px}
+  .drawer details.dfold[open].dsec{padding-bottom:16px}
+  .drawer .dsec,.drawer .dcol > .actbox{padding:16px 14px}
+  .dbody{padding:6px 12px 32px;gap:16px}
+  .dcol{gap:16px}
+}
+@media (min-width:1024px){ .drawer details.dfold.dsec{padding:18px} }
+@media (max-width:1023px){
+  /* phone band: the sub line and the button share the first row, key numbers get the full width */
+  .band .ph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}
+  .band .ph > div:first-child{display:contents}
+  .band .ph > div:first-child > *{grid-column:1}
+  .band .ph > .row{grid-column:2;grid-row:1}
+  .band .ph > div:first-child > .bkeys{grid-column:1/-1;margin-top:2px}
+  .band .ph .sub,.band .ph > div > .small{margin:0}
+}
+/* Option 2: Coal side menu, white text, Green marker on the active page; the top bar joins the band. */
+@media (min-width:1024px){
+  .bar{background:var(--menu);border-right:0;box-shadow:4px 0 24px color-mix(in srgb,var(--coal) 18%,transparent)}
+  .bar :focus-visible{outline-color:var(--on-menu)}
+  .brand,.brand:hover{color:var(--on-menu)}
+  .brand img{box-sizing:content-box;width:156px;padding:12px 14px;background:var(--surface);border-radius:var(--tile-r)}
+  .brand span{color:var(--on-menu);padding-left:2px}
+  nav.main > a,.navddb{color:var(--on-menu)}
+  nav.main > a:hover,.navddb:hover{background:var(--menu-hover);color:var(--on-menu)}
+  nav.main > a[aria-current="page"],.navddb[aria-current="page"]{background:var(--menu-active);color:var(--on-menu);font-weight:700;box-shadow:inset 4px 0 0 var(--menu-marker)}
+  nav.main .navddp a,nav.main .navddp a.ddm{color:var(--on-menu)}
+  nav.main .navddp a.ddc{color:var(--menu-soft)}
+  nav.main .navddp a:hover{background:var(--menu-hover);color:var(--on-menu)}
+  nav.main .navddp a[aria-current="page"]{background:var(--menu-active);color:var(--on-menu);box-shadow:inset 3px 0 0 var(--menu-marker)}
+  .top{background:var(--band);border-bottom:0}
+  .top :focus-visible{outline-color:var(--on-band)}
+  .top .pback{color:var(--on-band)}
+  .top .pback:hover{background:var(--surface);color:var(--ink)}
+  .top .gsearch input{border-color:var(--surface)}
+  .top .acct{background:var(--band);color:var(--on-band);border-color:var(--band-soft)}
+  .top .acct:hover{background:var(--surface);color:var(--ink);border-color:var(--surface)}
+}
+@media (max-width:1023px){
+  .tabbar{background:var(--menu);border-top:0;box-shadow:0 -6px 20px color-mix(in srgb,var(--coal) 18%,transparent)}
+  .tabbar a,.tabbar button{color:var(--menu-soft)}
+  .tabbar a:hover,.tabbar button:hover{color:var(--on-menu)}
+  .tabbar [aria-current="page"],.tabbar [aria-expanded="true"]{color:var(--on-menu);background:var(--menu-active);box-shadow:inset 0 3px 0 var(--menu-marker)}
+  .tabbar :focus-visible{outline-color:var(--on-menu);outline-offset:-3px}
+}
+/* ===== End of visual refresh option 2 ===== */
+
+/* ===== Blocks and pop-outs (Paula, 30 Nov 2026) =====
+   Each block shows one number or word; a click opens the detail in a pop-out. Colour helps, but every block also says it in words. */
+.blocks{display:flex;flex-direction:column;gap:24px;padding:20px max(16px,calc((100% - 1200px)/2)) 40px}
+.bsec{display:flex;flex-direction:column;gap:10px}
+.bsh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
+.bsh h3{font:700 18px/1.25 var(--display);color:var(--ink);margin:0;letter-spacing:0}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.bgrid.why{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.blk{display:flex;flex-direction:column;gap:8px;text-align:left;min-height:128px;padding:16px 18px;border-radius:var(--panel-r);background:var(--panel);border:1px solid var(--panel-line);box-shadow:var(--panel-shadow);color:var(--ink);cursor:pointer;font:inherit;text-decoration:none;box-sizing:border-box}
+.blk:hover{box-shadow:var(--panel-shadow-hover);border-color:var(--panel-line-hover);color:var(--ink)}
+.blk .bl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text)}
+.blk .bch{flex:none;color:var(--ink)}
+.blk .bv{font:800 28px/1.05 var(--display);color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.blk .bs{font-size:14px;line-height:1.35;color:var(--ink)}
+.blk.win{background:var(--dkgreen);border-color:var(--dkgreen)}
+.blk.win .bl,.blk.win .bv,.blk.win .bs,.blk.win .bch{color:var(--on-dark)}
+.blk.lose{border:2px solid var(--graphite)}
+.blk.chk{background:var(--warn-tint);border-color:var(--warn-line)}
+.blk.rsn{min-height:0;gap:12px}
+.blk .rt{display:flex;gap:10px;align-items:flex-start;font:700 16px/1.25 var(--display);color:var(--ink)}
+.blk .rn{flex:none;width:32px;height:32px;border-radius:10px;background:var(--green-tint);color:var(--green-ink);display:inline-flex;align-items:center;justify-content:center;font:800 15px/1 var(--display)}
+.bchips{display:flex;flex-wrap:wrap;gap:6px}
+.rchip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.rchip.better{background:var(--green-tint);color:var(--green-ink)}
+.rchip.same{background:var(--sunk2);color:var(--ink)}
+.rchip.worse{background:var(--danger-tint);color:var(--danger)}
+.rchip.open{background:var(--surface);color:var(--text);border:1px dashed var(--mist);padding:2px 9px}
+#popRoot .popov{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+#popRoot .popbg{position:absolute;inset:0;border:0;padding:0;margin:0;background:color-mix(in srgb,var(--coal) 62%,transparent);cursor:pointer}
+#popRoot .popbox{position:relative;width:100%;max-width:780px;max-height:calc(100% - 8px);overflow:auto;background:var(--surface);border-radius:20px;box-shadow:var(--raised-shadow);color:var(--text)}
+#popRoot .pophd{position:sticky;top:0;z-index:2;background:var(--surface);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px 12px;border-bottom:1px solid var(--line2)}
+#popRoot .pophd h3{font:800 20px/1.2 var(--display);color:var(--ink);margin:0;letter-spacing:0}
+#popRoot .popx{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:var(--sunk);color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+#popRoot .popbd{padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px}
+#popRoot .popbd > .szbox,#popRoot .popbd > .dsec{border:0;box-shadow:none;padding:0;background:none}
+#popRoot .wlp{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:14px}
+#popRoot .wlp.win{background:var(--green-tint)} #popRoot .wlp.win b{color:var(--green-ink)}
+#popRoot .wlp.lose{border:2px solid var(--graphite)}
+#popRoot .wlp b{font:700 16px/1.3 var(--display);color:var(--ink)}
+#popRoot .wlr{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:14px;color:var(--ink);padding-top:6px;border-top:1px solid var(--line2)}
+#popRoot .rneed{margin:0;font-size:16px;line-height:1.45;color:var(--ink)}
+#popRoot .rrows{display:flex;flex-direction:column;gap:8px}
+#popRoot .rrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--sunk)}
+#popRoot .rrow .rc{font-weight:700;color:var(--ink)}
+#popRoot .rrow .rv{grid-column:1/-1;font-size:14px;color:var(--ink)}
+#popRoot .rrow a,#popRoot .wlp a{color:var(--teal-ink)}
+.linkbtn{color:var(--teal-ink)}
+#popRoot .rrow .rnote{grid-column:1/-1;font-size:13px}
+#popRoot .rrow .rnote summary{cursor:pointer;color:var(--teal-ink);font-weight:600;min-height:32px;display:inline-flex;align-items:center}
+body.pop-open{overflow:hidden}
+#popRoot .popbd > .szbox > .row:first-child > h3,#popRoot .popbd > .szbox > .row:first-child > span > h3{display:none}
+@media (max-width:600px){
+  .bgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .bgrid.why{grid-template-columns:1fr}
+  .blk{min-height:112px;padding:14px}
+  .blk .bv{font-size:24px}
+  .blk .bs{font-size:13px}
+  #popRoot .popov{align-items:flex-end;padding:0}
+  #popRoot .popbox{max-height:90%;border-radius:20px 20px 0 0}
+}
+
+/* Home blocks */
+.qcards.hblocks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.blk.hpos .bv{font-size:36px}
+.blk.hpos .bs{font-weight:700}
+.hsg{width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font:800 20px/1 var(--display)}
+.hsg.below{background:var(--pos-below);color:var(--on-below)}
+.hsg.inline{background:var(--pos-inline);color:var(--on-inline)}
+.hsg.above{background:var(--pos-above);color:var(--on-above)}
+.hsg.none{background:var(--sunk2);color:var(--ink)}
+.bgrid.hmgrs{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.blk.hmgr{gap:10px}
+.blk.hmgr .hmn{font:800 18px/1.2 var(--display);color:var(--ink)}
+.blk.hmgr .pbar{width:100%}
+#popRoot .prow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--sunk);color:var(--ink);text-decoration:none;min-height:56px}
+#popRoot .prow:hover{background:var(--hover-tint)}
+#popRoot .prow .pim{width:48px;height:48px;border-radius:10px;background:var(--photo-tile);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#popRoot .prow .pim img{max-width:88%;max-height:88%;object-fit:contain;mix-blend-mode:multiply}
+#popRoot .prow .pnm{display:flex;flex-direction:column;font-weight:700}
+#popRoot .prow .pgap{font:800 16px/1 var(--display);display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+#popRoot .popmgr{border:0;box-shadow:none;padding:0;background:none}
+@media (max-width:900px){ .qcards.hblocks{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} }
 </style>
 </head>
 <body>
@@ -1036,6 +1302,7 @@ button.qcard:hover{box-shadow:inset 0 0 0 2px var(--teal)}
 <div class="overlay" id="pov" role="dialog" aria-modal="true" aria-labelledby="peName">
   <div class="sheet" id="psheet"></div>
 </div>
+<div id="popRoot"></div>
 <div class="overlay" id="ovSites" role="dialog" aria-modal="true" aria-labelledby="sitesTitle">
   <div class="sheet" style="width:min(560px,100%)">
     <div class="sec" id="loginSec" hidden><h3 id="loginTitle">Team logins</h3>
@@ -1416,11 +1683,38 @@ function render(){
   else if(r.v==="detail") $("#app").innerHTML = renderDetail(r.dpid);
   else if(r.v==="coverage") $("#app").innerHTML = renderCoverage();
   if(S.authNote) $("#app").insertAdjacentHTML("afterbegin", `<div class="stbar" role="status">${esc(S.authNote)}</div>`);
+  bandify(r);
   setTimeout(focusScrollers, 0);
   if(keep==="q"||keep==="tq"||/^rv-/.test(keep||"")){ const el=document.getElementById(keep); if(el){ el.focus(); try{ el.setSelectionRange(caret,caret); }catch(_){} } }
   renderDrawer(r);
 }
 
+/* Visual refresh: every page starts with a header band holding the title and key numbers; the first panels overlap its bottom. */
+function bkeys(items){ const xs = items.filter(x=>x[0]); return xs.length ? `<ul class="bkeys" aria-label="Key numbers">${xs.map(([n,l,ic])=>`<li>${ic?posIco(ic):""}<b>${n}</b> ${esc(l)}</li>`).join("")}</ul>` : ""; }
+function bandify(r){
+  const app = $("#app"), band = document.createElement("div");
+  band.className = "band";
+  if(r.v==="home"){
+    const hd = app.querySelector("section.hsec > .row"); if(!hd) return;
+    const live = S.cats.filter(c=>c.type!=="list").flatMap(c=>prodsIn(c.id)), nCats = S.cats.filter(c=>c.type!=="list").length;
+    hd.className = "ph"; hd.removeAttribute("style");
+    const t = document.createElement("div"); t.append(...hd.childNodes); hd.append(t);
+    t.insertAdjacentHTML("beforeend", bkeys([[nCats, nCats===1?"category":"categories"],[MGRS.length, MGRS.length===1?"category manager":"category managers"]]));
+    band.append(hd);
+  } else {
+    const ph = app.querySelector(":scope > .ph"); if(!ph) return;
+    if(r.v==="cat"){ const c = catOf(r.cat), list = prodsIn(r.cat).filter(p=>!isLeave(p));
+      if(c){ const n = c.type==="list" ? null : posCount(list);
+        ph.firstElementChild.insertAdjacentHTML("beforeend", bkeys([[list.length, list.length===1?"product":"products"]].concat(n ? [[n.below,"below market","below"],[n.inline,"in line","inline"],[n.above,"above market","above"],[n.none,"no market price"]] : []))); } }
+    const nx = ph.nextElementSibling;
+    band.append(ph);
+    if(nx && nx.classList.contains("row") && nx.querySelector(".vtabs")) band.append(nx);
+  }
+  const sr = app.querySelector(":scope > h1.sr"); if(sr) sr.after(band); else app.prepend(band);
+  /* the band's bottom is overlapped only when a panel comes next */
+  const nx2 = band.nextElementSibling;
+  if(nx2 && nx2.matches(".hsec:has(> .qcards:first-child),.layout,.cats,.slwrap,.chart,.gx,.qcards,.dsec,.sumwrap,.tablewrap,.leave,.rtl,.acts,.qcards")) band.classList.add("ov");
+}
 function salesSum(list){
   const t={u:0,p:0,rev:0,gp:0,n:0};
   list.forEach(p=>{ const s=p.sales; if(!s||s.units==null) return; t.n++; t.u+=s.units; t.p+=s.prior||0; if(s.net!=null){ const r=s.units*s.net; t.rev+=r; if(s.gm!=null) t.gp+=r*s.gm/100; } });
@@ -1504,6 +1798,7 @@ function renderHome(){
     ${tile("below", T.below, "Below market", `more than ${band()}% under`)}
     ${tile("review", T.review, "To review", `${L.g}%+ from market or units down ${L.u}%+`)}
   </div>${T.none?`<p class="small">${plural(T.none,"product")} with no competitor price yet.</p>`:""}`;
+  const mgrRows = {};
   const mgrs = MGRS.map(m=>{ const cats = mgrCats(m.id);
     const rows = mgrEntries(m.id).filter(e=>e.g || e.c.type!=="list" || prodsIn(e.c.id).length).map(e=>{
       if(e.g){ const list=grpProds(e.g), h=heroOf(list), n=posCount(list);
@@ -1514,6 +1809,7 @@ function renderHome(){
       if(c.type==="list") return `<a class="mcat" href="#cat/${esc(c.id)}">${im}<span><span class="ln"><span class="nm">${esc(c.name)}</span><span>${plural(list.length,"product")}</span></span></span></a>`;
       const n = posCount(list);
       return `<a class="mcat" href="#cat/${esc(c.id)}">${im}<span><span class="ln"><span class="nm">${esc(c.name)}</span><span>${plural(list.length,"product")}${n.review?` · <b class="rv">${n.review} to review</b>`:""}</span></span>${posBar(n)}${posWords(n)}</span></a>`; }).join("");
+    mgrRows[m.id] = rows;
     return `<div class="mgr"><a class="mh" href="#mgr/${m.id}">${esc(m.name)}<span aria-hidden="true">›</span></a>${rows || `<p class="small">No categories on the board yet.</p>`}</div>`; }).join("");
   /* Biggest gap above and below market in each category, as bars on one scale: below market to the left, above to the right.
      Products marked "Check comparison" are left out. */
@@ -1546,16 +1842,37 @@ function renderHome(){
   const gapHtml = `<section class="hsec" aria-labelledby="gapH"><div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px"><h2 id="gapH">Biggest gaps by category</h2><span class="small">Click a category to see all its products.</span></div>
     <div class="gx"><div class="gg"><div class="gh gh0">Category</div><div class="gh b">Most below market</div><div class="gh a">Most above market</div>${gRows}</div></div>
     <p class="small">Our ${esc(LL("LIST"))} against the competitors' average online price. Within ${band()}% is not shown.</p></section>`;
-  const sCard = (cls, n, k, sub, tf) => `<button type="button" class="qcard ${cls}" data-gotf="${tf}"><span class="qk">${k}</span><span class="qv">${n}</span><span class="qs">${sub}</span></button>`;
+  /* Home as blocks (Paula, 30 Nov 2026): one number per block; the list opens in a pop-out. */
+  const PP = {};
+  const chev = `<svg class="bch" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
+  const pList = (st, title, sub, tf, dir) => { const xs = live.map(p=>({p, i:info(p)})).filter(x=>(st==="none" ? x.i.gap==null : x.i.st===st)).sort((a,b)=>dir*((a.i.gap||0)-(b.i.gap||0)));
+    PP[st] = {title, html:`<p class="small">${sub}</p><div class="rrows">${xs.slice(0,10).map(x=>`<a class="prow" href="${pLink("cat",x.p)}" data-pid="${esc(x.p.id)}">${x.p.img?`<span class="pim"><img src="${esc(x.p.img)}" alt="" loading="lazy"></span>`:`<span class="pim"></span>`}<span class="pnm">${esc(x.p.name)}<span class="small">${esc((catOf(x.p.cat)||{}).name||"")}</span></span><span class="pgap">${x.i.gap!=null?posIco(x.i.st)+" "+Math.round(Math.abs(x.i.gap))+"%":""}</span></a>`).join("")}</div>${xs.length>10?`<button type="button" class="btn" data-gotf="${tf}">See all ${xs.length} in Summary</button>`:""}`}; };
+  pList("below", "Below market", `More than ${band()}% under the market. Furthest first.`, "below", 1);
+  pList("inline", "In line", `Within ${band()}% of the market.`, "inline", 1);
+  pList("above", "Above market", `More than ${band()}% over the market. Furthest first.`, "above", -1);
+  pList("none", "No market price yet", "No competitor price found online yet.", "nocomp", 1);
+  const pos = (st, n, label, sign) => `<button type="button" class="blk hpos ${st}" data-pop="${st}" aria-haspopup="dialog"><span class="bl"><span class="hsg ${st}" aria-hidden="true">${sign}</span>${chev}</span><span class="bv">${n}</span><span class="bs">${label}</span></button>`;
   const strip = `<section class="hsec" aria-labelledby="nowH"><div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px"><h2 id="nowH">Where we stand</h2><span class="small">${plural(live.length,"current product")}. Tap a box to see the products.</span></div>
-    <div class="qcards">${sCard("below", T.below, "Below market", `more than ${band()}% under`, "below")}${sCard("inline", T.inline, "In line", `within ${band()}%`, "inline")}${sCard("above", T.above, "Above market", `more than ${band()}% over`, "above")}${sCard("none", T.none, "No market price", "no competitor price yet", "nocomp")}</div></section>`;
+    <div class="qcards hblocks">${pos("below", T.below, "Below market", "↓")}${pos("inline", T.inline, "In line", "=")}${pos("above", T.above, "Above market", "↑")}${pos("none", T.none, "No market price yet", "–")}</div></section>`;
+  /* Category managers: one block each; their categories open in a pop-out. */
+  const mBlocks = MGRS.map(m=>{ const list = mgrCats(m.id).filter(c=>c.type!=="list").flatMap(c=>prodsIn(c.id)), n = posCount(list), nc = mgrEntries(m.id).filter(e=>e.g || e.c.type!=="list").length;
+    PP["m:"+m.id] = {title:m.name, html:`<div class="mgr popmgr">${mgrRows[m.id]||`<p class="small">No categories on the board yet.</p>`}</div><a class="btn" href="#mgr/${m.id}">Open ${esc(m.name.split(" ")[0])}'s page</a>`};
+    return `<button type="button" class="blk hmgr" data-pop="m:${esc(m.id)}" aria-haspopup="dialog"><span class="bl"><span class="hmn">${esc(m.name)}</span>${chev}</span><span class="bs">${nc} ${nc===1?"category":"categories"}, ${plural(list.length,"product")}</span>${posBar(n)}${posWords(n)}</button>`; }).join("");
+  PP.gaps = {title:"Biggest gaps by category", html: gapHtml};
+  const sw = swotHome();
+  if(sw) PP.swot = {title:"SWOT progress", html: sw};
+  S.pagePopHtml = PP;
+  const nGap = gCats.reduce((t,g)=>t+g.cs.filter(c=>gPick(c).xs.length).length, 0);
+  const more = [
+    `<button type="button" class="blk" data-pop="gaps" aria-haspopup="dialog"><span class="bl">Biggest gaps${chev}</span><span class="bv">${nGap}</span><span class="bs">categories with prices, furthest product each side</span></button>`,
+    sw ? `<button type="button" class="blk" data-pop="swot" aria-haspopup="dialog"><span class="bl">SWOT progress${chev}</span><span class="bv">${(()=>{ const cats = S.cats.filter(c=>c.type!=="list"); const r = cats.filter(c=>c.swot && c.swot.status==="reviewed").length; return r+" of "+cats.length; })()}</span><span class="bs">categories reviewed</span></button>` : "",
+    S.team ? `<a class="blk" href="#coverage"><span class="bl">Coverage${chev}</span><span class="bv">Open</span><span class="bs">How much revenue and margin is checked. Target 70%.</span></a>` : ""
+  ].join("");
   return `<h1 class="sr">Aidacare Category Management</h1>
   ${strip}
-  ${myActions()}
-  ${swotHome()}
-  <section class="hsec" aria-labelledby="mgrH"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 id="mgrH">By category manager</h2></div><div class="mgrs">${mgrs}</div></section>
-  ${gapHtml}
-  ${S.team?`<p class="foot"><a href="#coverage">Coverage</a>${S.canWrite && window.CPB && CPB.isAdmin && CPB.isAdmin() ? ` · <button type="button" class="linkbtn" data-settings="logins">Team logins</button>` : ""} · <button type="button" class="linkbtn" data-settings="visible">Visible to sales</button> · <button type="button" class="linkbtn" data-settings="settings">Price settings</button></p>`:""}`;
+  <section class="hsec" aria-labelledby="mgrH"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 id="mgrH">By category manager</h2><span class="small">Tap a name to see the categories</span></div><div class="bgrid hmgrs">${mBlocks}</div></section>
+  <section class="hsec" aria-labelledby="moreH"><div class="row"><h2 id="moreH">More</h2></div><div class="bgrid">${more}</div></section>
+  ${S.team?`<p class="foot">${S.canWrite && window.CPB && CPB.isAdmin && CPB.isAdmin() ? `<button type="button" class="linkbtn" data-settings="logins">Team logins</button> · ` : ""}<button type="button" class="linkbtn" data-settings="visible">Visible to sales</button> · <button type="button" class="linkbtn" data-settings="settings">Price settings</button></p>`:""}`;
 }
 function renderMgr(id){
   const m = mgrOf(id), cats = mgrCats(id), view = "mgr/"+id;
@@ -1659,21 +1976,31 @@ function renderDrawer(r){
   const was = drawerFor;
   if(S.qd && (!p || S.qd.pid!==p.id)) S.qd = null;
   if(!p || (r.v==="cat" && p.cat!==r.cat)){
+    if(S.pop && S.pop.pid) S.pop = null;
+    renderPop(null);
     document.body.classList.remove("open-d"); document.body.style.overflow="";
     if(was){ drawerFor=null; const c=[...document.querySelectorAll(`[data-pid="${CSS.escape(was)}"]`)].find(e=>{ const w=e.closest(".tablewrap,.mlist"); return !w || w.offsetParent!==null; }); if(c){ const dt=c.closest("details"); if(dt) dt.open=true; c.focus({preventScroll:false}); } }
     return;
   }
   const d = $("#drawer"), keepScroll = was===p.id ? d.scrollTop : 0;
-  const ae = document.activeElement, kf = was===p.id && ae && d.contains(ae) && ae.closest("[data-prv],[data-wpbf],[data-wpbcm],[data-crp],[data-swot],[data-swc]")
+  const pr = $("#popRoot"), ae = document.activeElement, inPop = !!(ae && pr.contains(ae)), kf = was===p.id && ae && (d.contains(ae) || inPop) && ae.closest("[data-prv],[data-wpbf],[data-wpbcm],[data-crp],[data-swot],[data-swc]")
     ? { scope: ae.closest("form.prv") ? "form.prv " : "", sel: ae.id ? "#"+ae.id : ae.dataset.prk ? `[data-prc="${ae.dataset.prc}"][data-prk="${ae.dataset.prk}"]` : ae.dataset.prn!=null ? `[data-prn="${ae.dataset.prn}"]` : ae.dataset.crin ? `[data-crin="${CSS.escape(ae.dataset.crin)}"][data-crf="${ae.dataset.crf}"]` : ae.dataset.cradd ? `[data-cradd="${ae.dataset.cradd}"]` : ae.type==="submit" ? "button[type=submit]" : null, a: ae.selectionStart, b: ae.selectionEnd } : null;
+  if(was!==p.id) S.dMin = false;
   d.innerHTML = detail(p);
   d.scrollTop = keepScroll;
-  if(kf && kf.sel){ const n = d.querySelector(kf.scope+kf.sel); if(n){ n.focus({preventScroll:true}); if(kf.a!=null){ try{ n.setSelectionRange(kf.a, kf.b); }catch(_){} } } }
+  if(was!==p.id) S.pop = null;
+  renderPop(p);
+  if(kf && kf.sel){ const n = (inPop ? pr : d).querySelector(kf.scope+kf.sel); if(n){ n.focus({preventScroll:true}); if(kf.a!=null){ try{ n.setSelectionRange(kf.a, kf.b); }catch(_){} } } }
   document.body.classList.add("open-d"); document.body.style.overflow="hidden";
+  const dh = d.querySelector(".dhead"); if(dh && !S.dMin) d.style.setProperty("--dh", dh.offsetHeight+"px");
   if(was!==p.id){ drawerFor=p.id; const x=$("#dName"); if(x) x.focus({preventScroll:true}); }
   setTimeout(focusScrollers, 0);
   if(S.team && !isLeave(p)) loadHist(p.id);
 }
+function setDMin(on){ const h = document.querySelector("#drawer .dhead"); if(!h || h.classList.contains("min")===on) return; h.classList.toggle("min", on); S.dMin = on; }
+document.getElementById("drawer").addEventListener("scroll", e=>{ const d = e.currentTarget, st = d.scrollTop;
+  if(st > 96 && d.scrollHeight - d.clientHeight > 320) setDMin(true); else if(st <= 0) setDMin(false); }, {passive:true});
+window.addEventListener("resize", ()=>{ const d = $("#drawer"), h = d.querySelector(".dhead"); if(h && !S.dMin && document.body.classList.contains("open-d")) d.style.setProperty("--dh", h.offsetHeight+"px"); });
 function closeDrawer(){ const r=route(); if(r.pid) go(pageKey(r)); }
 const QOPTS = p => isLeave(p) ? ["runout","keep"] : ["keep","up","down","watch"];
 function quickForm(p){
@@ -1872,6 +2199,36 @@ document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState=
 const WPB_RES = {"Better":"sst", "Same":"eq", "Worse":"lo", "Not proven":"sno", "Not found":"sno"};
 const wpbOf = p => p.wpb || {reasons:[], checks:[], progress:""};
 const srcLink = (u, t, l) => safeUrl(u) ? `<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(l)}${t?" ("+esc(t)+")":""}</a>` : "";
+/* Open checks for the To confirm pop-out (team can tick and comment). */
+function wpbChecks(p){
+  const w = wpbOf(p);
+  return `<div class="szbox wpb" data-wpbp="${esc(p.id)}" style="border:0;padding:0;box-shadow:none">${w.checks.map(c=>`<div class="wpbck">
+      <label class="small" style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-size:14px"><input type="checkbox" data-wpbck="${esc(c.id)}" ${c.resolved?"checked":""} ${S.canWrite?"":"disabled"} aria-label="Resolved"><span>${c.resolved?`<span class="tag sst" style="margin:0 6px 0 0">Resolved</span>`:""}${esc(c.issue)}</span></label>
+      ${c.urls.length?`<span class="small">${c.urls.map((u,i)=>srcLink(u,"","Source "+(i+1))).filter(Boolean).join(" · ")}</span>`:""}
+      ${S.canWrite?`<div class="row" style="gap:6px"><input id="wpbcm-${esc(c.id)}" data-wpbcm="${esc(c.id)}" aria-label="Comment" placeholder="Comment" value="${esc(S.wpbCm && S.wpbCm[c.id]!=null ? S.wpbCm[c.id] : c.comment)}" style="flex:1;min-width:0;min-height:40px;border:1px solid var(--field);border-radius:8px;padding:0 10px"><button type="button" class="btn" data-wpbcs="${esc(c.id)}">Save comment</button></div>`:(c.comment?`<span class="small">Comment: ${esc(c.comment)}</span>`:"")}</div>`).join("")}<span class="small" data-wpbmsg aria-live="polite">${S.wpbMsg && S.wpbMsg.pid===p.id ? esc(S.wpbMsg.t) : ""}</span></div>`;
+}
+/* One reason, in its pop-out: the need first, then each competitor with our value, theirs and the result. */
+function reasonPop(r){
+  const chip = k => k ? `<span class="rchip ${k==="Better"?"better":k==="Same"?"same":k==="Worse"?"worse":"open"}">${k==="Better"?"✓":k==="Same"?"=":k==="Worse"?"✕":"?"} ${esc(k)}</span>` : "";
+  return `<p class="rneed">${esc(r.need||"")}</p>
+    ${r.measure?`<span class="small"><b>Measure:</b> ${esc(r.measure)}</span>`:""}
+    <div class="rrows">${r.comps.map(c=>`<div class="rrow"><span class="rc">${esc(c.comp)}</span>${chip(c.result)}<span class="rv">Ours ${esc(c.ours||"Not found")}${c.ourUrl?` ${srcLink(c.ourUrl, c.ourType, "Source")}`:""}</span><span class="rv">Theirs ${esc(c.theirs||"Not found")}${c.url?` ${srcLink(c.url, c.type, "Source")}`:""}</span>${c.note?`<details class="rnote"><summary>Note</summary><span class="small">${esc(c.note)}</span></details>`:""}</div>`).join("") || `<p class="small">No competitor compared yet.</p>`}</div>
+    <span class="small">Feature: ${esc(String(r.feature||"Not recorded").replace(/[.\s]+$/,""))}. People say: ${esc(String(r.say||"Not recorded").replace(/[.\s]+$/,""))}.${r.date?" Checked "+esc(fmtDate(r.date))+".":""}${r.status==="Confirmed"?" Confirmed.":" Proposed."}</span>`;
+}
+/* The pop-out over the product page: opened from a block, closed with ×, the background or Escape. */
+function renderPop(p){
+  const root = $("#popRoot"); let x = null;
+  if(S.pop){ if(S.pop.pid){ if(p && S.pop.pid===p.id && S.popHtml) x = S.popHtml[S.pop.key]; } else if(S.pagePopHtml && S.pop.view===route().v) x = S.pagePopHtml[S.pop.key]; }
+  if(!x){ if(root.innerHTML) root.innerHTML = ""; document.body.classList.remove("pop-open"); return; }
+  root.innerHTML = `<div class="popov"><button type="button" class="popbg" data-popx="1" aria-label="Close" tabindex="-1"></button><div class="popbox" role="dialog" aria-modal="true" aria-labelledby="popT"><div class="pophd"><h3 id="popT" tabindex="-1">${esc(x.title)}</h3><button type="button" class="popx" data-popx="1" aria-label="Close">×</button></div><div class="popbd">${x.html}</div></div></div>`;
+  document.body.classList.add("pop-open");
+  root.querySelectorAll("textarea").forEach(grow);
+  setTimeout(focusScrollers, 0);
+}
+function openPop(key){ const pid = document.body.classList.contains("open-d") ? drawerFor : null;
+  S.pop = pid ? {pid, key} : {key, view:route().v}; renderPop(pid ? S.prods.get(pid) : null);
+  setTimeout(()=>{ const h = $("#popT"); if(h) h.focus(); }, 0); if(pid && key==="hist") loadHist(pid); }
+function closePop(){ const k = S.pop && S.pop.key; S.pop = null; renderPop(null); if(k) setTimeout(()=>focusVis(`[data-pop="${CSS.escape(k)}"]`), 0); }
 function wpbBox(p){
   if(!vis("why_buy")) return "";
   const w = wpbOf(p), reasons = w.reasons.slice().sort((a,b)=>a.no-b.no), ed = S.canWrite && S.wpbEd && S.wpbEd.pid===p.id ? S.wpbEd : null;
@@ -2021,7 +2378,7 @@ function crBox(p){
   const msg = S.crMsg && S.crMsg.pid===p.id ? esc(S.crMsg.t) : "";
   return `<div class="szbox crbox" data-crp="${id}"><div class="row" style="justify-content:space-between;align-items:baseline"><h3>Competitor review${teamTag("review")}</h3><span class="small">${can?"You review this category":"Category manager reviews"}</span></div>
     <div style="display:flex;flex-direction:column;gap:4px">${crStatus(p)}</div>
-    ${(()=>{ S.fold = S.fold || {}; const fk = "cr-"+p.id; return `<details class="wpbd" data-fold="${esc(fk)}" ${S.fold[fk]?"open":""}><summary><span>${can?"Review the competitors":"See the answers"} (${comps.length})</span><span class="chev" aria-hidden="true">›</span></summary>
+    ${(()=>{ S.fold = S.fold || {}; const fk = "cr-"+p.id; return `<details class="wpbd" data-fold="${esc(fk)}" ${S.fold[fk]===false?"":"open"}><summary><span>${can?"Review the competitors":"See the answers"} (${comps.length})</span><span class="chev" aria-hidden="true">›</span></summary>
     ${comps.length ? comps.map(lineHtml).join("") : `<p class="small" style="margin:0">No competitors listed yet.</p>`}
     ${stage1?`<div class="row" style="gap:8px">${stage1}</div>`:""}${stage2}${add}</details>`; })()}${sugHtml}
     <span class="small" data-crmsg aria-live="polite">${msg}</span></div>`;
@@ -2628,9 +2985,12 @@ function detail(p){
   const dates = [...new Set(p.comps.flatMap(c=>c.sites.map(x=>x.date)).concat(p.online.sites.map(x=>x.date)).filter(Boolean))].sort().map(fmtDate).join(", ");
   const exS = i.list!=null && gstF()>1 ? money(i.list)+" ex GST. " : "";
   const listS = i.propC!=null ? LL("Proposed")+" "+money0(i.propC)+(i.m.avg!=null?", "+Math.abs(gapOf(i.propC,i.m.avg)).toFixed(1)+"% "+(gapOf(i.propC,i.m.avg)<0?"below":"above")+" market":"") : "";
-  return `<div class="dhead"><h2 id="dName" tabindex="-1">${esc(p.name)}</h2>${(()=>{ const ii=info(p); return ii.gap!=null ? `<span class="dpos">${gapPill(ii.gap)}</span>` : ""; })()}<span class="small" id="dMsg" aria-live="polite">${S.peSaved && S.peSaved.pid===p.id && Date.now()<S.peSaved.until ? "Saved. It's live now." : ""}</span><button type="button" class="btn" data-export="${esc(p.id)}">${S.dl?"Export to Excel":"Copy for Excel"}</button>${editBtns(p)}${jumpNav(p)}<button type="button" class="xbtn" id="dClose" aria-label="Close details"><span class="xi" aria-hidden="true">×</span><svg class="bi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
-  <div class="dbody">${cmpBox(p)}<div class="dcol">
-    <section class="dsec" id="sec-prices" aria-labelledby="dsh-p"><h3 class="dsh" id="dsh-p">Price and position</h3>
+
+  /* Blocks and pop-outs (Paula, 30 Nov 2026): one number or word per block; the detail opens in a pop-out. */
+  const lv = isLeave(p), T = swT("p:"+p.id), POP = {};
+  const chev = `<svg class="bch" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
+  const blk = (key, label, value, sub, cls) => `<button type="button" class="blk${cls?" "+cls:""}" data-pop="${key}" aria-haspopup="dialog"><span class="bl">${label}${chev}</span><span class="bv">${value}</span>${sub?`<span class="bs">${sub}</span>`:""}</button>`;
+  POP.price = {title:"Price details", html:`
     <div class="stats">
       <div><span class="k">${LL(i.sz ? basisWord(i) : "Our LIST")}</span><span class="v">${i.listC!=null?money0(i.listC):"Not set"}</span><span class="s">${p.listSrc?esc(p.listSrc)+" ":""}${p.price.listNote?esc(p.price.listNote)+" ":""}${exS}${listS || (i.gapL!=null && i.basis==="online" ? "LIST "+(gapClass(i.gapL)==="inline"?"in line with market":Math.abs(i.gapL).toFixed(1)+"% "+(i.gapL<0?"below":"above")+" market") : "")}</span></div>
       ${isLeave(p)||!vis("online_prices")||!i.o.n?"":`<div><span class="k">Online average${teamTag("online_prices")}</span><span class="v">${i.o.n?money0(i.o.avg):"n/a"}</span><span class="s">${i.o.n?(i.o.n>1?"Average of "+i.o.n+" websites, "+money(i.o.low)+" to "+money(i.o.high):"1 website"):(p.online.sites.some(x=>num(x.p)!=null) && i.sz ? "No "+esc((SZ[i.sz]||i.sz).toLowerCase())+" online price. Our online prices are for other "+((p.sizes||{}).kind==="type"?"types":"sizes")+"." : "No online price yet")}</span></div>`}
@@ -2641,21 +3001,62 @@ function detail(p){
       ${gmTile?`<div><span class="k">${gmTile[0]}</span><span class="v">${gmTile[1]}</span><span class="s">${gmTile[2]}</span></div>`:""}
     </div>
     ${p.compFlag?`<div class="actbox" style="--c:var(--lime)"><div class="row"><span class="act a-watch">Check comparison</span></div><p>${esc(p.compFlag)}</p></div>`:""}
-    ${actBox(p)}
-    ${ours}
-    ${sizeBox(p, i)}
-    </section>
-    <section class="dsec" id="sec-overview" aria-labelledby="dsh-o"><h3 class="dsh" id="dsh-o">Overview</h3>${lastEdited(p,"overview")}
+    ${ours}${sizeBox(p, i)}`};
+  POP.over = {title:"About the product", html:`${lastEdited(p,"overview")}
     <div class="dtop">${thumb(p)}<div style="display:flex;flex-direction:column;gap:8px;min-width:0">${(places||p.placements.length)?`<div class="row">${gbbChips(p)}${places}</div>`:""}${p.spec.length?`<span class="small">${esc(p.spec.join(" · "))}</span>`:""}${codesOf(p).length?`<details class="codes"><summary>Product codes (${codesOf(p).length})</summary><span class="small">${esc(codesOf(p).join(", "))}</span></details>`:""}${(p.flyers||[]).length?`<span class="row" style="gap:8px">${flyLinks(p)}</span>`:""}${reasonsOf(p)?`<div class="why"><span class="lb">Selling points${teamTag("why_buy")}</span><ol>${reasonsOf(p).map(r=>`<li>${esc(r)}</li>`).join("")}</ol></div>`:""}</div></div>
-    </section>
-    ${secWrap("sec-internal", internalBox(p))}
-  </div><div class="dcol">
-    ${isLeave(p) ? "" : changeBox(p)}
-    ${vis("competitor_prices")?foldWrap("sec-comps", "Competitors ("+compsOf(p).length+")", `<div style="display:flex;flex-direction:column;gap:10px">${cmpPick(p)}<div class="row" style="justify-content:space-between"><h3>Competitor prices${teamTag("competitor_prices")}</h3><span class="small">${dates?"Checked "+esc(dates):""}</span></div>${isLeave(p)?"":deliveredLine(p)}${lanes}${comps||`<p class="small">No competitors listed.</p>`}</div>`):""}
-    ${secWrap("sec-why", isLeave(p) ? "" : wpbBox(p))}
-    ${secWrap("sec-review", isLeave(p) ? "" : crBox(p))}
-    ${foldWrap("sec-history", "History", isLeave(p) ? "" : histBox(p))}
-  </div>${(()=>{ const h = swotBox(swT("p:"+p.id)), ac = isLeave(p) ? "" : actionsBox(swT("p:"+p.id)); return h||ac ? `<div class="dwide">${secWrap("sec-swot", h)}${secWrap("sec-actions", ac)}</div>` : ""; })()}</div>`;
+`};
+  const cps = compsOf(p), nPr = cps.reduce((t,c)=>t+c.sites.filter(x=>num(x.p)!=null).length, 0);
+  if(vis("competitor_prices")) POP.comps = {title:"Competitor prices", html:`${lv?"":changeBox(p)}<div style="display:flex;flex-direction:column;gap:10px">${cmpPick(p)}<div class="row" style="justify-content:space-between"><h3>Competitor prices${teamTag("competitor_prices")}</h3><span class="small">${dates?"Checked "+esc(dates):""}</span></div>${lv?"":deliveredLine(p)}${lanes}${comps||`<p class="small">No competitors listed.</p>`}</div>`};
+  const w = wpbOf(p), rs = vis("why_buy") && !lv ? w.reasons.slice().sort((a,b)=>a.no-b.no) : [], wl = rs.length ? winLose(p) : null, chk = vis("why_buy") && !lv ? w.checks.filter(c=>!c.resolved) : [];
+  const nm = list => list.length>2 ? list.slice(0,2).join(", ")+" and "+(list.length-2)+" more" : list.join(" and ");
+  if(wl){
+    const wlItems = (items, cls) => items.map(x=>`<div class="wlp ${cls}"><b>${esc(x.r.title)}</b><span class="small">Against ${esc(x.who.join(", "))}</span>${x.rows.map(c=>`<span class="wlr"><span>${esc(c.comp)}</span><span>Ours ${esc(c.ours||"Not found")} · Theirs ${esc(c.theirs||"Not found")}</span></span>`).join("")}</div>`).join("");
+    POP.win = {title:"Where we win", html: wl.win.length ? wlItems(wl.win, "win") : `<p class="small">No clear win proven yet.</p>`};
+    POP.lose = {title:"Where they win", html: wl.lose.length ? wlItems(wl.lose, "lose") : `<p class="small">None found so far.</p>`};
+  }
+  if(chk.length) POP.checks = {title:"To confirm", html: wpbChecks(p)};
+  rs.forEach(r=>{ POP["r"+r.no] = {title:r.title, html: reasonPop(r)}; });
+  const tally = r => ["Better","Same","Worse","Not proven","Not found"].map(k=>[k, r.comps.filter(c=>c.result===k).length]).filter(x=>x[1])
+    .map(([k,n])=>`<span class="rchip ${k==="Better"?"better":k==="Same"?"same":k==="Worse"?"worse":"open"}">${k==="Better"?"✓":k==="Same"?"=":k==="Worse"?"✕":"?"} ${k} ${n}</span>`).join("");
+  const a = actionOf(p), showDec = S.team && vis("decisions") && !lv && (a.k!=="none" || a.mine || S.canWrite);
+  if(showDec) POP.dec = {title:"Flag or decision", html: actBox(p)};
+  const swH = swotBox(T); if(swH) POP.swot = {title:"SWOT", html: swH};
+  const acH = lv ? "" : actionsBox(T); if(acH) POP.act = {title:"Actions and projects", html: acH};
+  const crH = lv ? "" : crBox(p); if(crH) POP.rev = {title:"Competitor review", html: crH};
+  const inH = internalBox(p); if(inH) POP.int = {title:"Our internal prices", html: inH};
+  const hiH = lv ? "" : histBox(p); if(hiH) POP.hist = {title:"History", html: hiH};
+  S.popHtml = POP;
+  const fl = (p.flyers||[]).map(u=>safeUrl(u)).filter(Boolean);
+  const specs = p.spec.slice(0,1).join(""), specMore = p.spec.slice(1,3).join(" · ");
+  const sw = T && T.o.swot ? T.o.swot.status : "none", nAct = (T && T.o.actions || []).filter(actOpen).length, cr = crOf(p), crSt = cr.status||{};
+  const glance = [
+    POP.comps ? blk("comps", "Competitor prices", cps.length, cps.length ? esc(nm(cps.map(c=>c.name)))+(nPr?`, ${plural(nPr,"price")}`:"") : "None listed yet") : "",
+    POP.win ? blk("win", "Where we win", wl.win.length, wl.win.length ? esc(wl.win[0].r.title) : "No clear win proven yet", "win") : "",
+    POP.lose ? blk("lose", "Where they win", wl.lose.length, wl.lose.length ? esc(wl.lose[0].r.title) : "None found so far", "lose") : "",
+    POP.checks ? blk("checks", "To confirm", chk.length, "Facts where the sources disagree", "chk") : "",
+    blk("price", "Price details", i.listC!=null?money0(i.listC):"Not set", i.sz ? "By size or type, and how the market average is worked out" : "How the market average is worked out")
+  ].join("");
+  const why = rs.map(r=>`<button type="button" class="blk rsn" data-pop="r${r.no}" aria-haspopup="dialog"><span class="rt"><span class="rn">${r.no}</span><span>${esc(r.title)}</span></span><span class="bchips">${tally(r)}</span></button>`).join("");
+  const about = [
+    blk("over", "Specs", specs ? esc(specs) : "See specs", specMore ? esc(specMore) : "Specs, codes and selling points"),
+    fl.length ? `<a class="blk" href="${esc(fl[0])}" target="_blank" rel="noopener"><span class="bl">Flyer<svg class="bch" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span><span class="bv">PDF</span><span class="bs">Opens in a new tab</span></a>` : "",
+    POP.swot && !S.team ? blk("swot", "SWOT", "Reviewed", "Strengths, weaknesses, opportunities, threats") : ""
+  ].join("");
+  const team = [
+    POP.dec ? blk("dec", "Flag or decision", a.k==="none" ? "Not flagged" : actMeta(a.k)[1], a.mine ? "Decided"+(a.date?" "+esc(fmtDate(a.date)):"") : "Suggested by the price check") : "",
+    POP.swot && S.team ? blk("swot", "SWOT", SWOT_ST[sw]||"Not started", sw==="reviewed" ? "Reviewed" : "Strengths, weaknesses, opportunities, threats") : "",
+    POP.act ? blk("act", "Actions", nAct, nAct ? "Open" : "Nothing open") : "",
+    POP.rev ? blk("rev", "Competitor review", crConfirmed(p) ? "Confirmed" : crSt.done ? "Stage 2" : "Stage 1", crConfirmed(p) ? "Both stages agreed" : crSt.done ? "Waiting for David or Luke" : "Category manager to check") : "",
+    POP.int ? blk("int", "Our internal prices", "GP", "Cost, price levels and sell price") : "",
+    POP.hist ? blk("hist", "History", "Changes", "Who changed what, and when") : ""
+  ].join("");
+  return `<div class="dhead${S.dMin?" min":""}"><span class="dtile${p.img?"":" none"}">${p.img?`<img src="${esc(p.img)}" alt="">`:"No photo yet"}</span><h2 id="dName" tabindex="-1">${esc(p.name)}</h2><div class="dkeys"><span class="dk"><small>${LL(i.sz ? basisWord(i) : "Our LIST")}</small><b>${i.listC!=null?money0(i.listC):"Not set"}</b></span><span class="dk"><small>Market average</small><b>${i.m.n?money0(i.m.avg):"n/a"}</b></span>${i.gap!=null ? `<span class="dpos">${gapPill(i.gap)}</span>` : ""}</div><div class="dacts"><span class="small" id="dMsg" aria-live="polite">${S.peSaved && S.peSaved.pid===p.id && Date.now()<S.peSaved.until ? "Saved. It's live now." : ""}</span><button type="button" class="btn" data-export="${esc(p.id)}">${S.dl?"Export to Excel":"Copy for Excel"}</button>${editBtns(p)}</div><button type="button" class="xbtn" id="dClose" aria-label="Close details"><span class="xi" aria-hidden="true">×</span><svg class="bi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+  <div class="blocks">${cmpBox(p)}
+    <section class="bsec" aria-label="At a glance"><div class="bgrid">${glance}</div></section>
+    ${why?`<section class="bsec" aria-labelledby="bh-why"><div class="bsh"><h3 id="bh-why">Why people buy it${teamTag("why_buy")}</h3><span class="small">${rs.every(r=>r.status==="Confirmed")?"Confirmed":"Proposed until the category manager confirms"}</span></div>${lastEdited(p,"why_buy")}<div class="bgrid why">${why}</div></section>`:""}
+    <section class="bsec" aria-labelledby="bh-about"><div class="bsh"><h3 id="bh-about">About the product</h3></div><div class="bgrid">${about}</div></section>
+    ${team?`<section class="bsec" aria-labelledby="bh-team"><div class="bsh"><h3 id="bh-team">Team</h3><span class="tag sno">Team only</span></div><div class="bgrid">${team}</div></section>`:""}
+  </div>`;
 }
 
 /* ---------- price table ---------- */
@@ -3600,6 +4001,8 @@ document.addEventListener("click", e=>{
   if(hit("#edClose") || hit("#edCancel") || t.id==="ov"){ closeEditor(); return; }
   /* Edit product */
   if(hit("[data-edmenu]")){ setEdMenu($("#edMenu") ? $("#edMenu").hidden : false); return; }
+  if((el=hit("[data-pop]"))){ openPop(el.dataset.pop); return; }
+  if(hit("[data-popx]")){ closePop(); return; }
   if((el=hit("[data-swstart]"))){ S.swStart = S.swStart || {}; S.swStart[el.dataset.swstart] = true; S.swotTab = S.swotTab || {}; S.swotTab[el.dataset.swstart] = "fill"; render(); focusAfter(`#swot-${CSS.escape(swT(el.dataset.swstart).dom)} textarea`); return; }
   if((el=hit("[data-pedit]"))){ setEdMenu(false); openProdEditor(el.dataset.pedit); return; }
   if(hit("#peClose") || hit("#peCancel") || t.id==="pov"){ closeProdEditor(false); return; }
@@ -3636,7 +4039,7 @@ document.addEventListener("input", e=>{
   else if(t.id==="tq"){ S.tq=t.value; render(); }
   else if(t.id==="tsort"){ const k=t.value; S.sortKey=k; S.sortDir=(k==="cat"||k==="name"||k==="status")?1:-1; render(); focusAfter("#tsort"); }
   else if(t.id==="gq"){ S.gq=t.value; renderGres(); }
-  else if(t.id==="cmpSel"){ S.cmp = {pid:drawerFor, k:t.value}; renderDrawer(route()); const d=$("#drawer"); if(d) d.scrollTop=0; }
+  else if(t.id==="cmpSel"){ S.cmp = {pid:drawerFor, k:t.value}; S.pop = null; renderDrawer(route()); const d=$("#drawer"); if(d) d.scrollTop=0; }
   else if(t.closest("#sheet")) updateCalc();
 });
 
@@ -3654,6 +4057,7 @@ document.addEventListener("keydown", e=>{
     return;
   }
   if(e.key==="Escape"){
+    if(S.pop && !$("#pov").classList.contains("open") && !$("#ov").classList.contains("open")){ closePop(); return; }
     if(S.mcEdit && t.closest && t.closest("#mcForm")){ const id = S.mcEdit; S.mcEdit = null; render(); focusAfter(`[data-mcedit="${CSS.escape(id)}"]`); return; }
     if(S.csOpen){ setSheet(false); return; }
     if($("#top").classList.contains("srch-open") && $("#gres").hidden && isPhone()){ setSearch(false); return; }
@@ -3668,6 +4072,7 @@ document.addEventListener("keydown", e=>{
   if(e.key==="Tab"){
     let box = null;
     if($("#pov").classList.contains("open")) box=$("#pov");
+    else if(S.pop && $("#popRoot .popbox")) box=$("#popRoot .popbox");
     else if($("#ov").classList.contains("open")) box=$("#ov");
     else if($("#ovSites").classList.contains("open")) box=$("#ovSites");
     else if(document.body.classList.contains("open-d")) box=$("#drawer");
