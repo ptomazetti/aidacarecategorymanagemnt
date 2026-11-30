@@ -954,12 +954,8 @@ button.qcard:hover{box-shadow:inset 0 0 0 2px var(--teal)}
   .swcr [role="cell"][data-l="Company"]::before{display:none}
   .swcr .swc-later{display:none}
 }
-/* SWOT progress on Home and status on cards */
-.swq{grid-template-columns:repeat(2,minmax(0,1fr))}
-.swwait{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--lime);border-radius:var(--r);padding:10px 14px}
-.swwait ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+/* SWOT status on cards */
 .card .swcard{margin-top:2px}
-@media (max-width:700px){ .swq{grid-template-columns:1fr} }
 /* Actions and projects */
 .actbx{display:flex;flex-direction:column;gap:10px}
 .actl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -1022,7 +1018,7 @@ button.qcard:hover{box-shadow:inset 0 0 0 2px var(--teal)}
 /* Two levels: the tinted page and white panels on it. A third, raised level only for things that open. */
 body{background:var(--page-tint)}
 :root{--page:var(--page-tint);--shadow:var(--panel-shadow);--shadow-up:var(--raised-shadow)}
-.qcard,.mgr,.gx,.card,.catcard,.hgap,.side,.qpanel,.tablewrap,.slwrap,.chart,.rtl,.acts,.dec,.swwait,.mrow,.cols .box,.actgb,.swct,.swcc,details.rsec,.wrap > .dsec,.wrap > .sumwrap,.wrap .szbox > .sumwrap,.myal li,.pkey,.rvbox,.prv,.cmpw,.wrap > .msg:not(#status){background:var(--panel);border:1px solid var(--panel-line);border-radius:var(--panel-r);box-shadow:var(--panel-shadow)}
+.qcard,.mgr,.gx,.card,.catcard,.hgap,.side,.qpanel,.tablewrap,.slwrap,.chart,.rtl,.acts,.dec,.mrow,.cols .box,.actgb,.swct,.swcc,details.rsec,.wrap > .dsec,.wrap > .sumwrap,.wrap .szbox > .sumwrap,.myal li,.pkey,.rvbox,.prv,.cmpw,.wrap > .msg:not(#status){background:var(--panel);border:1px solid var(--panel-line);border-radius:var(--panel-r);box-shadow:var(--panel-shadow)}
 .card:hover,.catcard:hover,.hgap:hover,.mrow:hover{box-shadow:var(--panel-shadow-hover);border-color:var(--panel-line-hover)}
 .qcard{background:var(--panel)}
 button.qcard:hover{box-shadow:var(--panel-shadow-hover),inset 0 0 0 2px var(--teal)}
@@ -1362,6 +1358,12 @@ body.pop-open{overflow:hidden}
 .hlinks{display:flex;flex-wrap:wrap;gap:8px}
 .hlinks a{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 14px;border:1px solid var(--band-soft);border-radius:999px;color:var(--on-band);text-decoration:none;font-size:14px;font-weight:600}
 .hlinks a:hover{background:var(--surface);color:var(--ink);border-color:var(--surface)}
+@media (max-width:1023px){
+  .hlinks{flex-wrap:nowrap;overflow-x:auto;padding:3px;margin:-3px;scrollbar-width:none}
+  .hlinks::-webkit-scrollbar{display:none}
+  .hlinks a{flex:none;white-space:nowrap}
+}
+#popRoot .poph4{margin:16px 0 8px;font:700 15px/1.3 var(--display);color:var(--ink)}
 .hwork,.hhealth,.hcard{background:var(--panel);border:1px solid var(--panel-line);border-radius:var(--panel-r);box-shadow:var(--panel-shadow)}
 .hwork{padding:22px;gap:14px}
 .hwork h2,.hhealth h2,.hhl h2{font:800 20px/1.2 var(--display);color:var(--ink);margin:0;letter-spacing:0}
@@ -1440,6 +1442,7 @@ body.pop-open{overflow:hidden}
 #popRoot .prow .pim{width:48px;height:48px;border-radius:10px;background:var(--photo-tile);display:flex;align-items:center;justify-content:center;overflow:hidden}
 #popRoot .prow .pim img{max-width:88%;max-height:88%;object-fit:contain;mix-blend-mode:multiply}
 #popRoot .prow .pnm{display:flex;flex-direction:column;font-weight:700}
+#popRoot .prow:not(:has(.pim)){grid-template-columns:minmax(0,1fr) auto}
 #popRoot .prow .pgap{font:800 16px/1 var(--display);display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
 #popRoot .popmgr{border:0;box-shadow:none;padding:0;background:none}
 @media (max-width:900px){ .qcards.hblocks{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} }
@@ -1997,12 +2000,14 @@ function renderHome(){
      Products marked "Check comparison" are left out. */
   const nChk = live.filter(p=>p.compFlag && info(p).gap!=null).length;
   const gCats = MGRS.map(m=>({m, cs:mgrCats(m.id).filter(c=>c.type!=="list")})).filter(g=>g.cs.length);
-  const gPick = c => { const xs = prodsIn(c.id).map(p=>({p, i:info(p)})).filter(x=>x.i.gap!=null && !x.p.compFlag);
-    return {xs, up:xs.filter(x=>x.i.st==="above").sort((a,b)=>b.i.gap-a.i.gap)[0], dn:xs.filter(x=>x.i.st==="below").sort((a,b)=>a.i.gap-b.i.gap)[0]}; };
+  /* The biggest gap only counts products with 2 or more competitor prices (Paula, 30 Nov 2026); the panel still lists every compared product. */
+  const gPick = c => { const xs = prodsIn(c.id).map(p=>({p, i:info(p)})).filter(x=>x.i.gap!=null && !x.p.compFlag), ok = xs.filter(x=>x.i.m.n>=2);
+    return {xs, up:ok.filter(x=>x.i.st==="above").sort((a,b)=>b.i.gap-a.i.gap)[0], dn:ok.filter(x=>x.i.st==="below").sort((a,b)=>a.i.gap-b.i.gap)[0],
+      up1:xs.some(x=>x.i.st==="above" && x.i.m.n<2), dn1:xs.some(x=>x.i.st==="below" && x.i.m.n<2)}; };
   const gMax = Math.max(70, ...gCats.flatMap(g=>g.cs.map(c=>{ const k=gPick(c); return Math.max(k.up?Math.abs(k.up.i.gap):0, k.dn?Math.abs(k.dn.i.gap):0); })));
-  const gSide = (x, cls) => x
+  const gSide = (x, cls, one) => x
     ? `<div class="${cls}"><span class="gl"><a href="${pLink("cat",x.p)}" data-pid="${esc(x.p.id)}">${esc(x.p.name)}</a> <b>${Math.round(Math.abs(x.i.gap))}%</b></span><span class="gbar" style="width:${Math.round(Math.min(Math.abs(x.i.gap),gMax)/gMax*100)}%"></span></div>`
-    : `<div class="${cls}"><span class="gn">None</span></div>`;
+    : `<div class="${cls}"><span class="gn">${one?"None with 2 or more prices":"None"}</span></div>`;
   /* Click a category name to open every compared product in it on the same scale, most below first. */
   const gBar = (x, cls) => `<div class="${cls}${x.i.st==="inline"?" gi":""}"><span class="gl"><b>${x.i.st==="inline"?"In line, ":""}${Math.round(Math.abs(x.i.gap))}%</b></span><span class="gbar" style="width:${Math.max(1,Math.round(Math.min(Math.abs(x.i.gap),gMax)/gMax*100))}%"></span></div>`;
   const gPanel = (c, xs, ck) => {
@@ -2012,18 +2017,18 @@ function renderHome(){
     return `<div class="gp" id="gx-${esc(c.id)}"${S.gxOpen.has(c.id)?"":" hidden"}>${ys.map(x=>`<div class="gpn"><a href="${pLink("cat",x.p)}" data-pid="${esc(x.p.id)}">${esc(x.p.name)}</a><span class="gsub">${x.i.m.n} price${x.i.m.n>1?"s":""}</span></div>${x.i.gap<0?gBar(x,"gb"):`<div class="gb"></div>`}${x.i.gap<0?`<div class="ga"></div>`:gBar(x,"ga")}`).join("")}
       <div class="gpf">${ck.length?`<span>Check comparison, not shown: ${pl(ck)}</span>`:""}${none.length?`<span>No market price: ${pl(none)}</span>`:""}<a href="#cat/${esc(c.id)}">Open ${esc(c.name)}</a></div></div>`; };
   const gRows = gCats.map(({m, cs})=>({m, cs:cs.filter(c=>gPick(c).xs.length)})).filter(g=>g.cs.length).map(({m, cs})=>`<div class="gm">${esc(m.name)}</div>`+cs.map(c=>{
-      const {xs, up, dn} = gPick(c), g = grpOfCat(c.id), op = S.gxOpen.has(c.id);
+      const {xs, up, dn, up1, dn1} = gPick(c), g = grpOfCat(c.id), op = S.gxOpen.has(c.id);
       const ck = prodsIn(c.id).filter(p=>p.compFlag && info(p).gap!=null);
       const cl = xs.length
         ? `<div class="gc"><button type="button" class="gcb" data-gx="${esc(c.id)}" aria-expanded="${op}" aria-controls="gx-${esc(c.id)}"><span class="gcn">${esc(c.name)}<span class="chev" aria-hidden="true">›</span></span>${g?`<span class="gsub">${esc(g.name)}</span>`:""}</button></div>`
         : `<div class="gc"><a href="#cat/${esc(c.id)}">${esc(c.name)}</a>${g?`<span class="gsub">${esc(g.name)}</span>`:""}</div>`;
       if(!xs.length) return cl+`<div class="gs"><span>${ck.length?`Comparison to check: ${ck.map(p=>`<a href="${pLink("cat",p)}" data-pid="${esc(p.id)}">${esc(p.name)}</a>`).join(", ")}`:c.compsChecked?"No competitor prices online":"No market prices yet"}</span></div>`;
       const pn = gPanel(c, xs, ck);
-      if(!up && !dn) return cl+`<div class="gs">All in line with the market</div>`+pn;
-      return cl+gSide(dn,"gb")+gSide(up,"ga")+pn; }).join("")).join("");
-  const gapHtml = `<section class="hsec" aria-labelledby="gapH"><div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px"><h2 id="gapH">Biggest gaps by category</h2><span class="small">Click a category to see all its products.</span></div>
+      if(!up && !dn && !up1 && !dn1) return cl+`<div class="gs">All in line with the market</div>`+pn;
+      return cl+gSide(dn,"gb",dn1)+gSide(up,"ga",up1)+pn; }).join("")).join("");
+  const gapHtml = `<div class="hsec"><p class="small">Click a category to see all its products. The biggest gap only counts products with 2 or more competitor prices.</p>
     <div class="gx"><div class="gg"><div class="gh gh0">Category</div><div class="gh b">Most below market</div><div class="gh a">Most above market</div>${gRows}</div></div>
-    <p class="small">Our ${esc(LL("LIST"))} against the competitors' average online price. Within ${band()}% is not shown.</p></section>`;
+    <p class="small">Our ${esc(LL("LIST"))} against the competitors' average online price. Within ${band()}% is not shown.</p></div>`;
   /* Home as blocks (Paula, 30 Nov 2026): one number per block; the list opens in a pop-out. */
   const PP = {};
   const chev = `<svg class="bch" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
@@ -2036,7 +2041,7 @@ function renderHome(){
   /* Home, option A "cockpit" (Paula, 30 Nov 2026): quick start in the band, then Work to do (team), Category health and Highlights. */
   const allCats = S.cats.filter(c=>c.type!=="list");
   PP.gaps = {title:"Biggest gaps by category", html: gapHtml};
-  const sw = swotHome();
+  const sw = S.team ? swotPop() : "";
   if(sw) PP.swot = {title:"SWOT progress", html: sw};
   const tileB = (key, label, value, sub, extra) => `<button type="button" class="blk hwt" data-pop="${key}" aria-haspopup="dialog"><span class="bl">${label}${chev}</span><span class="bv">${value}</span><span class="bs">${sub}</span>${extra||""}</button>`;
   const bar = (n, of) => `<span class="hbar" aria-hidden="true"><i style="width:${of ? Math.round(n/of*100) : 0}%"></i></span>`;
@@ -2076,14 +2081,14 @@ function renderHome(){
     <div class="htab${showSw?" sw":""}${showW?" wb":""}"><div class="hhd" aria-hidden="true"><span>Category</span><span>Price position</span>${showSw?"<span>SWOT</span>":""}${showW?"<span>Why people buy</span>":""}</div>${health}</div></section>`;
   /* Highlights: where we win, biggest gaps, this week. */
   const wins = vis("why_buy") ? live.map(p=>({p, w:winLose(p)})).filter(x=>x.w.win.length) : [];
-  const gapsAll = live.map(p=>({p, i:info(p)})).filter(x=>x.i.gap!=null && !x.p.compFlag);
+  const gapsAll = live.map(p=>({p, i:info(p)})).filter(x=>x.i.gap!=null && !x.p.compFlag && x.i.m.n>=2);
   const upG = gapsAll.filter(x=>x.i.st==="above").sort((a,b)=>b.i.gap-a.i.gap).slice(0,3), dnG = gapsAll.filter(x=>x.i.st==="below").sort((a,b)=>a.i.gap-b.i.gap).slice(0,3);
   const gLine = (x, cls) => `<a class="hgl ${cls}" href="${pLink("cat",x.p)}" data-pid="${esc(x.p.id)}"><span>${esc(x.p.name)}<span class="small"> · ${esc((catOf(x.p.cat)||{}).name||"")}</span></span><b>${Math.round(Math.abs(x.i.gap))}%</b></a>`;
   const chg = S.team && vis("price_changes") ? live.flatMap(p=>recentChanges(p).map(c=>({p, c}))) : null;
   const coming = live.filter(p=>/launch/i.test(p.status||""));
   const hl = `<aside class="hhl" aria-label="Highlights">
-    ${wins.length ? `<section class="hwin" aria-labelledby="hwH"><div class="bsh"><h2 id="hwH">Where we win</h2><b class="hwn">${wins.length}</b></div><span>${wins.length===1?"product":"products"} with a proven win against a competitor</span>${wins.slice(0,3).map(x=>`<a class="hwi" href="${pLink("cat",x.p)}" data-pid="${esc(x.p.id)}"><b>${esc(x.p.name)}</b><span>${esc(x.w.win[0].r.title)}</span></a>`).join("")}</section>` : ""}
-    ${upG.length || dnG.length ? `<section class="hcard" aria-labelledby="bgH"><h2 id="bgH">Biggest price gaps</h2>${upG.length?`<span class="hgk above">↑ Furthest above market</span>${upG.map(x=>gLine(x,"above")).join("")}`:""}${dnG.length?`<span class="hgk below">↓ Furthest below market</span>${dnG.map(x=>gLine(x,"below")).join("")}`:""}<button type="button" class="linkbtn" data-pop="gaps" aria-haspopup="dialog">Every category</button></section>` : ""}
+    ${wins.length ? `<section class="hwin" aria-labelledby="hwH"><div class="bsh"><h2 id="hwH">Where we win</h2><b class="hwn">${wins.length}</b></div><span>${wins.length===1?"product":"products"} with a win against a competitor</span>${wins.slice(0,3).map(x=>`<a class="hwi" href="${pLink("cat",x.p)}" data-pid="${esc(x.p.id)}"><b>${esc(x.p.name)}</b><span>${esc(x.w.win[0].r.title)}</span></a>`).join("")}</section>` : ""}
+    ${upG.length || dnG.length ? `<section class="hcard" aria-labelledby="bgH"><h2 id="bgH">Biggest price gaps</h2><span class="small">Products with 2 or more competitor prices.</span>${upG.length?`<span class="hgk above">↑ Furthest above market</span>${upG.map(x=>gLine(x,"above")).join("")}`:""}${dnG.length?`<span class="hgk below">↓ Furthest below market</span>${dnG.map(x=>gLine(x,"below")).join("")}`:""}<button type="button" class="linkbtn" data-pop="gaps" aria-haspopup="dialog">Every category</button></section>` : ""}
     ${chg || coming.length ? `<section class="hcard" aria-labelledby="twH"><h2 id="twH">This week</h2>${chg ? (chg.length ? chg.slice(0,4).map(x=>`<a class="hgl" href="${pLink("cat",x.p)}" data-pid="${esc(x.p.id)}"><span>${esc(x.p.name)}<span class="small"> · ${esc(x.c.type)}${x.c.site?", "+esc(x.c.site):""}</span></span></a>`).join("") : `<span class="small">No competitor price changes found in the last 8 days.</span>`) : ""}${coming.map(p=>`<span class="small">Coming: <a href="${pLink("cat",p)}" data-pid="${esc(p.id)}">${esc(p.name)}</a>, ${esc(p.status)}.</span>`).join("")}</section>` : ""}
     ${sw && !S.team ? `<button type="button" class="blk" data-pop="swot" aria-haspopup="dialog"><span class="bl">SWOT progress${chev}</span><span class="bs">Reviewed categories</span></button>` : ""}
   </aside>`;
@@ -3172,19 +3177,17 @@ document.addEventListener("change", async e=>{
   sel.disabled = false;
 });
 /* Home: SWOT progress for the team (Not started, Draft, Ready for review, Reviewed), and what waits for Paula or Luke. */
-function swotHome(){
-  if(!S.team) return "";
+/* Home SWOT pop-out (Paula, 30 Nov 2026): one line per SWOT waiting for review or still a draft, so the team can open it. */
+function swotPop(){
   const cats = S.cats.filter(c=>c.type!=="list"), prods = cats.flatMap(c=>prodsIn(c.id)).filter(p=>!isLeave(p));
   const stOf = o => o.swot ? o.swot.status : "none";
-  const cnt = list => { const n = {none:0, draft:0, review:0, reviewed:0}; list.forEach(o=>n[stOf(o)]++); return n; };
-  const nc = cnt(cats), np = cnt(prods);
-  const waiting = cats.filter(c=>stOf(c)==="review").map(c=>({h:"#cat/"+c.id, name:c.name+" (category)", by:c.swot.updatedBy, cv:true, id:c.id}))
-    .concat(prods.filter(p=>stOf(p)==="review").map(p=>({h:"#cat/"+p.cat+"/"+p.id, name:p.name, by:p.swot.updatedBy})));
-  const box = (n, k, cls) => `<div class="qcard ${cls}"><span class="qk">${k}</span><span class="qv">${n.none+n.draft+n.review+n.reviewed?Math.round(n.reviewed/(n.none+n.draft+n.review+n.reviewed)*100):0}%</span><span class="qs">${n.reviewed} of ${n.none+n.draft+n.review+n.reviewed} reviewed${n.review?`, ${n.review} ready for review`:""}</span></div>`;
-  const rv = !!ROLE().swot_reviewer;
-  return `<section class="hsec" aria-labelledby="swH"><div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px"><h2 id="swH">SWOT progress</h2><span class="small">Team only</span></div>
-    <div class="qcards swq">${box(nc,"Categories","all")}${box(np,"Products","all")}</div>
-    ${waiting.length?`<div class="swwait"><b>${rv?"Waiting for your review":"Waiting for Paula or Luke"} (${waiting.length})</b><ul>${waiting.map(w=>`<li><a href="${esc(w.h)}" ${w.cv?`data-swcv="${esc(w.id)}"`:""}>${esc(w.name)}</a>${w.by?`<span class="small"> sent by ${esc(w.by)}</span>`:""}</li>`).join("")}</ul></div>`:""}</section>`;
+  const row = (o, cat) => ({st:stOf(o), name:o.name, by:o.swot && o.swot.updatedBy, h: cat ? "#cat/"+o.id : pLink("cat",o), cv: cat ? o.id : "", pid: cat ? "" : o.id, sub: cat ? "Category SWOT" : ((catOf(o.cat)||{}).name||"")});
+  const rows = cats.map(c=>row(c, true)).concat(prods.map(p=>row(p, false)));
+  const nRc = cats.filter(c=>stOf(c)==="reviewed").length, nRp = prods.filter(p=>stOf(p)==="reviewed").length;
+  const list = (st, label) => { const xs = rows.filter(r=>r.st===st); return xs.length ? `<h4 class="poph4">${label} (${xs.length})</h4><div class="rrows">${xs.map(r=>`<a class="prow" href="${esc(r.h)}"${r.pid?` data-pid="${esc(r.pid)}"`:""}${r.cv?` data-swcv="${esc(r.cv)}"`:""}><span class="pnm">${esc(r.name)}<span class="small">${esc(r.sub)}${r.by ? (/^draft by /i.test(r.by) ? ` · ${esc(r.by)}, for you to check` : ` · saved by ${esc(r.by)}`) : ""}</span></span></a>`).join("")}</div>` : ""; };
+  const any = rows.some(r=>r.st==="draft" || r.st==="review");
+  return `<p class="small">Reviewed: ${nRc} of ${cats.length} categories and ${nRp} of ${prods.length} products.</p>
+    ${list("review", ROLE().swot_reviewer ? "Waiting for your review" : "Waiting for Paula or Luke")}${list("draft", "Drafts to finish and send for review")}${any ? "" : `<p class="small">No drafts and nothing waiting for review.</p>`}`;
 }
 document.addEventListener("click", e=>{ const a = e.target.closest && e.target.closest("[data-swcv]"); if(a){ S.cv = "swot"; } }, true);
 /* Product detail: jump menu to each section (design refresh, 27 Nov 2026). */
