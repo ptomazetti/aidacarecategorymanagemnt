@@ -476,7 +476,8 @@ details.addc summary{cursor:pointer;font-weight:600;color:var(--teal);min-height
 .ck{display:inline-block;margin-top:3px;padding:0 6px;border:2px solid var(--lime);border-radius:6px;font-size:11px;font-weight:700;color:var(--coal)}
 
 /* slots */
-.slots{display:flex;flex-direction:column;gap:36px}
+.slots{display:flex;flex-direction:column;gap:12px}
+details.gbbsec > summary .chev{margin-left:auto;font-weight:700;font-size:20px;color:var(--ink);transition:transform .15s}
 .scat{display:flex;flex-direction:column;gap:12px}
 .slwrap{border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .slt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
@@ -484,8 +485,6 @@ details.addc summary{cursor:pointer;font-weight:600;color:var(--teal);min-height
 .slt tr > :first-child{border-left:0}
 .slt thead th{border-top:0;background:var(--sunk);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:none;color:var(--ink);box-shadow:inset 0 4px 0 var(--c,transparent)}
 .slt tbody th{font-weight:700;color:var(--ink)}
-.slt td.empty{background:var(--sunk)}
-.slt .es{display:inline-block;padding:3px 10px;border:2px dashed var(--coal);border-radius:8px;font-weight:700;font-size:12px;color:var(--coal)}
 .slt .sp{display:flex;gap:8px;align-items:center;padding:4px 0;text-decoration:none;color:inherit}
 .slt .sp .thumb{width:40px;height:40px}
 .slt .sp .nm{display:block;font-weight:700;color:var(--ink)}
@@ -522,9 +521,6 @@ details.addc summary{cursor:pointer;font-weight:600;color:var(--teal);min-height
 .rvtag{display:block;border-left:3px solid var(--dkgreen);padding:2px 0 2px 8px;font-size:12px;color:var(--ink)}
 .prvt td{vertical-align:top;font-size:13px}
 @media (max-width:640px){ .prv .prr{grid-template-columns:1fr} }
-.rvbox{border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
-.rvgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.rvgrid textarea{resize:vertical}
 @media (max-width:800px){
   .slt,.slt tbody,.slt tr,.slt th,.slt td{display:block;width:auto}
   .slt thead{display:none}
@@ -533,7 +529,6 @@ details.addc summary{cursor:pointer;font-weight:600;color:var(--teal);min-height
   .slt tbody th{background:var(--sunk);border-top:0}
   .slt th,.slt td{border-left:0}
   .slt td::before{content:attr(data-t);display:block;margin-bottom:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:none;color:var(--ink)}
-  .rvgrid{grid-template-columns:1fr}
 }
 @media (max-width:700px){ .catcard{flex-wrap:wrap} .catcard .own{flex-basis:100%} }
 /* Header menu folds into the Menu button below 1320 px, so the search and "Category team login" always fit. */
@@ -1567,7 +1562,7 @@ function renderCat(cid){
   const seg = (nA && nO) ? `<div class="vtabs" role="group" aria-label="Brand">${[["","All brands",live.length],["aspire","Aspire",nA],["other","Other brands",nO]].map(([k,l,n])=>`<button type="button" class="vtab" data-ours="${k}" aria-pressed="${(S.ours||"")===k}">${l} (${n})</button>`).join("")}</div>` : "";
   if(!(nA && nO)) S.ours = null;
   const head = `<div class="ph"><div>${backBtn()}<h1>${esc(cat.name)}</h1>${cat.note?`<p class="sub">${esc(cat.note)}</p>`:""}${cat.pricesPending && !lc ? "" : `<p class="sub">${esc(!lc && cat.compsChecked ? "No competitor prices online, checked "+fmtDate(cat.compsChecked) : checkedTxt(lc))}</p>`}</div><div class="row"><span class="small" id="catMsg" aria-live="polite"></span>${cv==="gbb" ? `<span class="small" id="gbbMsg" aria-live="polite"></span>`+(S.dl?`<button type="button" class="btn primary" id="dlGbb">Export GBB to Excel</button>`:`<button type="button" class="btn" id="copyGbb" data-cat="${esc(cid)}">Copy for Excel</button>`) : `<button type="button" class="btn primary" id="dlCat" data-cat="${esc(cid)}">${S.dl?"Export to Excel":"Copy for Excel"}</button>`}</div></div>${(tabs||seg)?`<div class="row" style="gap:12px;flex-wrap:wrap">${tabs}${seg}</div>`:""}`;
-  if(cv==="gbb") return head + gbbTable(cat, "cat") + (catMgr(cat)==="paula" ? reviewBox(cat) : "");
+  if(cv==="gbb") return head + gbbTable(cat, "cat");
   if(cv==="actions") return head + `<div class="dsec" id="sec-catact">${catActions(cid)}</div>`;
   if(cv==="swot") return head + `<div class="dsec" id="sec-catswot">${swotBox(swT("c:"+cid))}</div>`;
   if(cv==="position") return head + posChart(reportRows().filter(x=>x.p.cat===cid && brandOk(x.p)), "cat", false);
@@ -2763,7 +2758,7 @@ function gbbRows(c){
         .concat(s.extra.map(x=>x.name+(x.note?" ("+x.note+")":"")));
       const comps = s.ours.flatMap(p=>compsOf(p)).filter((cp,ix,arr)=>arr.findIndex(y=>y.name===cp.name)===ix).map(cp=>{ const v=cp.sites.map(x=>num(x.p)).filter(x=>x!=null); return cp.name+(v.length?" ("+money0(v.reduce((a2,b2)=>a2+b2,0)/v.length)+")":" (no price online)"); })
         .concat(s.more.map(x=>x.name+" ("+(x.note||"no price online")+")"));
-      r.push(s.empty ? "Empty" : ours.join("; "), comps.length ? comps.join("; ") : "None listed");
+      r.push(s.empty ? "" : ours.join("; "), comps.length ? comps.join("; ") : (s.empty ? "" : "None listed"));
     });
     rows.push(r);
   });
@@ -3075,7 +3070,6 @@ function reportData(){
 }
 
 /* ---------- slots ---------- */
-const RVF = [["gaps","Gaps"],["other","Other products"],["f6","Where to focus, next 6 months"],["f12","Where to focus, next 12 months"]];
 function slotCats(){ return S.cats.filter(c=>c.type!=="list" && catMgr(c)==="paula"); }
 function slotOf(c, need, tier){
   const ours = prodsIn(c.id).filter(p=>p.placements.some(pl=>pl.need===need && pl.tier===tier));
@@ -3090,25 +3084,18 @@ function slotCell(c, need, tier, view){
     + (fb ? [] : s.extra).map(x=>`<span class="sp"><span><span class="nm">${esc(x.name)}</span><span class="small">${esc(x.note||"")}</span></span></span>`).join("");
   const has = s.comps.length||s.more.length;
   const comps = has ? `<ul>${s.comps.map(n=>`<li>${esc(n)}</li>`).join("")}${s.more.map(x=>`<li>${esc(x.name)}${x.note && !/not priced yet/i.test(x.note)?` <span class="small">(${esc(x.note)})</span>`:""}</li>`).join("")}</ul>` : "";
-  return `<td class="${s.empty?"empty":""}" data-t="${tier}">${s.empty?`<span class="es">Empty</span>`:(hid?`<span class="small">${S.ours==="aspire"?"No Aspire product":"Aspire only"}</span>`:ours)}${has?`<div class="sc"><span class="lb">Competitors</span>${comps}</div>`:""}</td>`;
+  return `<td data-t="${tier}">${s.empty?"":(hid?`<span class="small">${S.ours==="aspire"?"No Aspire product":"Aspire only"}</span>`:ours)}${has?`<div class="sc"><span class="lb">Competitors</span>${comps}</div>`:""}</td>`;
 }
 function gbbTable(c, view){
   const needs = c.needs||[];
   return needs.length ? `<div class="slwrap"><table class="slt"><colgroup><col style="width:170px"><col><col><col></colgroup><thead><tr><th scope="col">Need</th>${TIERS.map(([t,col])=>`<th scope="col" style="--c:var(${col})">${t}</th>`).join("")}</tr></thead><tbody>${needs.map(nd=>`<tr><th scope="row">${esc(nd)}</th>${TIERS.map(([t])=>slotCell(c,nd,t,view)).join("")}</tr>`).join("")}</tbody></table></div>` : `<p class="msg">No Good, Better, Best set for this category yet.</p>`;
 }
-function reviewBox(c){
-  const saved = c.review || {}, d = (S.rvd && S.rvd[c.id]) || saved, ro = !S.db || !S.canWrite, id = esc(c.id);
-  if(ro && !RVF.some(([k])=>saved[k])) return "";
-  return `<form class="rvbox" data-rv="${id}" novalidate><div class="row" style="justify-content:space-between;align-items:baseline"><h3>David's points, competitor review 27 Nov 2026</h3><span class="small">${saved.date?"Saved "+esc(fmtDate(saved.date)):"Nothing recorded yet"}</span></div>
-    <div class="rvgrid">${RVF.map(([k,l])=>`<div class="fld"><label for="rv-${id}-${k}">${l}</label><textarea id="rv-${id}-${k}" data-rvf="${k}" rows="2"${ro?" readonly":""}>${esc(d[k]||"")}</textarea></div>`).join("")}</div>
-    ${ro?"":`<div class="row"><button type="submit" class="btn primary">Save</button><span class="small" data-rvmsg aria-live="polite"></span></div>`}</form>`;
-}
 function renderSlots(){
   const cats = slotCats();
-  const sec = c => { const needs = c.needs||[];
-    const n = needs.reduce((a,nd)=>a+TIERS.filter(([t])=>slotOf(c,nd,t).empty).length, 0);
-    const table = gbbTable(c, "slots");
-    return `<section class="scat" aria-labelledby="sl-${esc(c.id)}"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 id="sl-${esc(c.id)}">${esc(c.name)}</h2><span class="small">${n} of ${needs.length*3} empty</span></div>${c.slotNote?`<p class="small">${esc(c.slotNote)}</p>`:""}${table}${reviewBox(c)}</section>`; };
+  /* Each category is collapsed until the user opens it (Paula, 30 Nov 2026). The page remembers which ones are open. */
+  S.fold = S.fold || {};
+  const sec = c => { const k = "gbb-"+c.id;
+    return `<details class="rsec gbbsec" data-fold="${esc(k)}" ${S.fold[k]?"open":""}><summary><h2 id="sl-${esc(c.id)}">${esc(c.name)}</h2><span class="chev" aria-hidden="true">›</span></summary><div class="scat">${c.slotNote?`<p class="small">${esc(c.slotNote)}</p>`:""}${gbbTable(c, "slots")}</div></details>`; };
   return `<div class="ph"><div>${backBtn()}<h1>Good, Better, Best</h1></div><div class="row"><span class="small" id="gbbMsg" aria-live="polite"></span>${S.dl ? `<button type="button" class="btn primary" id="dlGbb">Export to Excel</button>` : `<button type="button" class="btn" id="copyGbb">Copy for Excel</button>`}</div></div>
   <div class="slots">${cats.map(sec).join("")}</div>`;
 }
@@ -3499,17 +3486,7 @@ async function saveQuick(pid, clear){
   try{ await S.db.doc("products/"+pid).set(body); S.qd = null; const m=$("#qMsg"); if(m) m.textContent = clear ? "Decision cleared." : "Saved. It's on the Decisions page."; const sb=document.querySelector("[data-qd] button[type=submit]"); if(sb) sb.focus({preventScroll:true}); }
   catch(e){ btns.forEach(b=>b.disabled=false); msg.textContent = (e&&e.code==="invalid_argument") ? "You can view this page but not change it." : "Not saved, try again."; }
 }
-async function saveReview(id){
-  const c = catOf(id), sel = `[data-rv="${CSS.escape(id)}"]`, f = document.querySelector(sel); if(!c || !S.db || !f) return;
-  const msg = f.querySelector("[data-rvmsg]"), btn = f.querySelector("button[type=submit]");
-  const rv = {}; RVF.forEach(([k])=>{ const el=f.querySelector(`[data-rvf="${k}"]`); rv[k] = el ? el.value.trim() : ""; });
-  rv.date = today(); rv.updated = new Date().toISOString();
-  const body = JSON.parse(JSON.stringify(c)); delete body.id; body.review = rv;
-  if(btn) btn.disabled = true; if(msg) msg.textContent = "Saving…";
-  try{ await S.db.doc("categories/"+id).set(body); if(S.rvd) delete S.rvd[id]; const m=document.querySelector(sel+" [data-rvmsg]"); if(m) m.textContent = "Saved."; const b=document.querySelector(sel+" button[type=submit]"); if(b) b.disabled = false; }
-  catch(e){ const b=document.querySelector(sel+" button[type=submit]"), m=document.querySelector(sel+" [data-rvmsg]"); if(b) b.disabled = false; if(m) m.textContent = (e&&e.code==="invalid_argument") ? "You can view this page but not change it." : "Not saved, try again."; }
-}
-document.addEventListener("submit", e=>{ const pr=e.target.closest && e.target.closest("[data-prv]"); if(pr){ e.preventDefault(); clearTimeout(PRV_T[pr.dataset.prv]); delete PRV_T[pr.dataset.prv]; saveProdReview(pr.dataset.prv); return; } const r=e.target.closest && e.target.closest("[data-rv]"); if(r){ e.preventDefault(); saveReview(r.dataset.rv); return; } const f=e.target.closest && e.target.closest("[data-qd]"); if(f){ e.preventDefault(); saveQuick(f.dataset.qd, false); } });
+document.addEventListener("submit", e=>{ const pr=e.target.closest && e.target.closest("[data-prv]"); if(pr){ e.preventDefault(); clearTimeout(PRV_T[pr.dataset.prv]); delete PRV_T[pr.dataset.prv]; saveProdReview(pr.dataset.prv); return; } const f=e.target.closest && e.target.closest("[data-qd]"); if(f){ e.preventDefault(); saveQuick(f.dataset.qd, false); } });
 document.addEventListener("toggle", e=>{ const d=e.target; if(d && d.dataset && d.dataset.fold){ S.fold = S.fold || {}; S.fold[d.dataset.fold] = d.open; } }, true);
 document.addEventListener("click", e=>{
   const t = e.target;
@@ -3612,7 +3589,6 @@ document.addEventListener("input", e=>{
   if(e.target.dataset && (e.target.dataset.prn!=null || e.target.dataset.prf)){ const f=e.target.closest("[data-prv]"), p=f&&S.prods.get(f.dataset.prv); if(p){ S.prv=S.prv||{}; const r=prvDraft(p); S.prv[p.id]=r;
       if(e.target.dataset.prf) r[e.target.dataset.prf]=e.target.value; else { const c=compsOf(p)[+e.target.dataset.prn]; if(c) prvComp(r,c.name).note=e.target.value; }
       prvBump(p.id); prvMsg(p.id, "Typing…"); prvQueue(p.id, 1200); } return; }
-  if(e.target.dataset && e.target.dataset.rvf){ const f=e.target.closest("[data-rv]"); if(f){ const id=f.dataset.rv, c=catOf(id); S.rvd = S.rvd || {}; const cur = S.rvd[id] || Object.assign({}, (c&&c.review)||{}); cur[e.target.dataset.rvf] = e.target.value; S.rvd[id] = cur; const m=f.querySelector("[data-rvmsg]"); if(m) m.textContent=""; } return; }
   if(e.target.id==="qNote" || e.target.id==="qProp"){ const f=e.target.closest("[data-qd]"); if(f){ const pid=f.dataset.qd, cur=S.qd&&S.qd.pid===pid?S.qd:{pid, k:(S.prods.get(pid).action||{}).pick||""}; cur.note=$("#qNote").value; cur.prop=num(($("#qProp")||{}).value); S.qd=cur; } return; }
   const t = e.target;
   if(t.id==="q"){ S.q=t.value; render(); }
