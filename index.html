@@ -2116,13 +2116,17 @@ function renderHome(){
     ${sw && !S.team ? `<button type="button" class="blk" data-pop="swot" aria-haspopup="dialog"><span class="bl">SWOT progress${chev}</span><span class="bs">Reviewed categories</span></button>` : ""}
   </aside>`;
   /* Products compared and Price by state (Paula, 1 Dec 2026): two blocks under the band, each opens its detail. */
-  const cmpN = live.length - T.none;
-  PP.cmp = {title:"Products compared", html:`<p class="small">${cmpN} of ${live.length} current products have competitor prices. Our ${esc(LL("LIST"))} against the market average, within ${band()}% is in line.</p>${legend}<div class="rrows">${allCats.map(c=>({c, ps:prodsIn(c.id)})).filter(x=>x.ps.length).map(x=>{ const n = posCount(x.ps); return `<a class="prow" href="#cat/${esc(x.c.id)}"><span class="pnm">${esc(x.c.name)}${posBar(n)}</span><span class="pv">${x.ps.length-n.none} of ${x.ps.length}</span></a>`; }).join("")}</div>`};
-  const cmpBlk = `<button type="button" class="blk hkb" data-pop="cmp" aria-haspopup="dialog"><span class="bl">Products compared${chev}</span><span class="hkv"><span class="bv">${cmpN}</span><span class="bs">of ${live.length} current products have competitor prices</span></span>${posBar(T)}${posWords(T)}</button>`;
+  /* Products marked "Check comparison" are left out of the position, as in Biggest price gaps (Paula, 1 Dec 2026), and counted on their own. */
+  const isChk = p => p.compFlag && info(p).gap!=null;
+  const cmpOf = ps => ({n:posCount(ps.filter(p=>!isChk(p))), chk:ps.filter(isChk)});
+  const CT = cmpOf(live), cmpN = CT.n.below + CT.n.inline + CT.n.above;
+  const chkWord = k => `${plural(k,"product")} with a comparison to check`;
+  PP.cmp = {title:"Products compared", html:`<p class="small">${cmpN} of ${live.length} current products compared with the market. Our ${esc(LL("LIST"))} against the market average, within ${band()}% is in line.${CT.chk.length?" "+chkWord(CT.chk.length)+" left out: "+CT.chk.map(p=>`<a href="${pLink("cat",p)}" data-pid="${esc(p.id)}">${esc(p.name)}</a>`).join(", ")+".":""}</p>${posWords(CT.n)}<div class="rrows">${allCats.map(c=>({c, ps:prodsIn(c.id)})).filter(x=>x.ps.length).map(x=>{ const k = cmpOf(x.ps), m = k.n.below+k.n.inline+k.n.above; return `<a class="prow" href="#cat/${esc(x.c.id)}"><span class="pnm">${esc(x.c.name)}${posBar(k.n)}${k.chk.length?`<span class="small">${chkWord(k.chk.length)}</span>`:""}</span><span class="pv">${m} of ${x.ps.length}</span></a>`; }).join("")}</div>`};
+  const cmpBlk = `<button type="button" class="blk hkb" data-pop="cmp" aria-haspopup="dialog"><span class="bl">Products compared${chev}</span><span class="hkv"><span class="bv">${cmpN}</span><span class="bs">of ${live.length} current products compared with the market</span></span>${posBar(CT.n)}${posWords(CT.n)}${CT.chk.length?`<span class="bs small">${chkWord(CT.chk.length)}</span>`:""}</button>`;
   /* Price by state: our LIST against the average competitor product price in each state from the latest weekly search, both before freight
      (Paula, 1 Dec 2026); freight is shown on its own. Each competitor counts once, only websites on the board. */
   const stOn = vis("competitor_prices");
-  const stP = stOn ? live.map(p=>{ const i = info(p); if(i.listC==null) return null; const g = {}, rows = stateLatest(p).filter(x=>x.found && x.price!=null && onBoard(p, x));
+  const stP = stOn ? live.map(p=>{ const i = info(p); if(i.listC==null || p.compFlag) return null; const g = {}, rows = stateLatest(p).filter(x=>x.found && x.price!=null && onBoard(p, x));
     ST_SHOW.forEach(s=>{ const by = new Map(); rows.filter(x=>x.state===s).forEach(x=>{ if(!by.has(x.comp)) by.set(x.comp, []); by.get(x.comp).push(x.price); });
       if(!by.size) return; const per = [...by.values()].map(v=>v.reduce((a,b)=>a+b,0)/v.length); g[s] = gapOf(i.listC, per.reduce((a,b)=>a+b,0)/per.length); });
     return Object.keys(g).length ? {p, g, d:rows.map(x=>x.date).sort().pop(), fr:rows.filter(x=>x.freight!=null).map(x=>({s:x.state, f:x.freight}))} : null; }).filter(Boolean) : [];
