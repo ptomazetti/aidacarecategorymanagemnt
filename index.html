@@ -330,7 +330,7 @@ table.pt{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;fon
 .sumt tbody th{font-weight:700;color:var(--ink);min-width:150px}
 .sumt tbody th .small{display:block;font-weight:400}
 .sumt tr.dg th{background:var(--surface);padding-top:14px;border-top:1px solid var(--line)} .sumt tr.dg th .small{display:inline;font-weight:400}
-.sumwrap{border:1px solid var(--line);border-radius:12px;overflow:auto}
+.sumwrap{border:1px solid var(--line);border-radius:12px;overflow:auto;background:var(--panel)}
 .gx{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
 .gx .gg{display:grid;grid-template-columns:minmax(110px,240px) minmax(0,1fr) minmax(0,1fr)}
 .gx .gh{padding:10px 12px;font-size:12px;font-weight:700;color:var(--ink)} .gx .gh.b{color:var(--teal);text-align:right;border-right:1px solid var(--field)}
@@ -452,7 +452,7 @@ details.rsec > :not(summary){margin:0 16px 14px}
 .cname{margin:12px 0 4px}
 .cname:first-child{margin-top:0}
 details.addc{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
-details.addc summary{cursor:pointer;font-weight:600;color:var(--teal);min-height:32px;display:flex;align-items:center}
+details.addc summary{cursor:pointer;font-weight:600;color:var(--teal-ink);min-height:32px;display:flex;align-items:center}
 .ft .saved{margin-right:auto;color:var(--text);font-size:12px}
 .ro .fld input,.ro .fld textarea,.ro .srow input{pointer-events:none;opacity:.8}
 
@@ -2392,7 +2392,7 @@ function priceSec(p, i){
     <p class="small">${szr.length>1 ? "The market average uses competitor prices for the same "+kind+"." : "The market average counts each competitor once."}</p><button type="button" class="linkbtn" data-pop="price" aria-haspopup="dialog">How it is worked out</button></aside>`;
   return `<section class="psec" aria-labelledby="bh-price"><div class="pmain"><h3 id="bh-price">${showC?"Pricing overview":"Our price"}${showC?teamTag("competitor_prices"):""}</h3>${showC ? (nComp ? list : `<p class="small">No competitor prices yet.</p>`)+foot : ""}</div>${side}</section>`;
 }
-/* Pricing by state (Paula, 30 Nov 2026): the top websites a customer finds in NSW, VIC and QLD, cheapest delivered price
+/* Pricing by state (Paula, 30 Nov 2026): the top websites a customer finds in NSW, VIC and QLD, cheapest product price (before freight)
    first, from the latest weekly search. A website that is not on the board yet comes in as an "Add website" suggestion:
    the team sees it tagged, visitors do not, and it is left out of averages until Paula approves it. */
 const ST_SHOW = ["NSW","VIC","QLD"], ST_PC = {NSW:"Sydney 2001", VIC:"Melbourne 3001", QLD:"Brisbane 4001"};
@@ -2403,12 +2403,12 @@ function stateSec(p, i){
   const title = `<h3 id="bh-state">Pricing by state${teamTag("competitor_prices")}</h3>`;
   if(!rows.length) return `<section class="ssec" aria-labelledby="bh-state">${title}<p class="small">No prices by state yet. The weekly search adds the top websites a customer finds in NSW, VIC and QLD, with freight to Sydney 2001, Melbourne 3001 and Brisbane 4001.</p></section>`;
   const used = ST_SHOW.concat(STATES.filter(s=>!ST_SHOW.includes(s) && rows.some(x=>x.state===s)));
-  const key = x => x.found && x.delivered!=null ? x.delivered : Infinity;
+  const key = x => x.found && x.price!=null ? x.price : Infinity;
   const col = s => { const r = rows.filter(x=>x.state===s).sort((a,b)=>key(a)-key(b)), top = r.slice(0,5);
     return `<div class="stc"><h4>${s}${ST_PC[s]?`<span class="small">${ST_PC[s]}</span>`:""}</h4>${top.length ? `<ol class="stl">${top.map(x=>{ const fr = x.freight==null ? "freight not found" : x.freight===0 ? "free freight" : money0(x.freight)+" freight";
-        return `<li><span class="stn"><b>${safeUrl(x.url)?`<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.site)}</a>`:esc(x.site)}</b><span class="small">${esc(x.comp)}</span>${onBoard(p, x)?"":`<span class="tag sno">New website, waiting for Paula</span>`}</span><span class="stp">${!x.found || x.price==null ? "Not found" : x.delivered!=null ? money0(x.delivered)+`<span class="small">${money0(x.price)} + ${fr}</span>` : money0(x.price)+`<span class="small">Freight not found</span>`}</span></li>`; }).join("")}</ol>${r.length>5?`<span class="small">${r.length-5} more on the detail page</span>`:""}` : `<p class="small">Not searched yet.</p>`}</div>`; };
+        return `<li><span class="stn"><b>${safeUrl(x.url)?`<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.site)}</a>`:esc(x.site)}</b><span class="small">${esc(x.comp)}</span>${onBoard(p, x)?"":`<span class="tag sno">New website, waiting for Paula</span>`}</span><span class="stp">${!x.found || x.price==null ? "Not found" : money0(x.price)+`<span class="small">+ ${fr}</span>`}</span></li>`; }).join("")}</ol>${r.length>5?`<span class="small">${r.length-5} more on the detail page</span>`:""}` : `<p class="small">Not searched yet.</p>`}</div>`; };
   const date = rows.map(x=>x.date).filter(Boolean).sort().pop();
-  return `<section class="ssec" aria-labelledby="bh-state"><div class="bsh">${title}<span class="small">Delivered price is the product price plus freight, cheapest first${date?". Checked "+esc(fmtDate(date)):""}.</span></div>
+  return `<section class="ssec" aria-labelledby="bh-state"><div class="bsh">${title}<span class="small">Product price before freight, cheapest first. Freight is shown under each price${date?". Checked "+esc(fmtDate(date)):""}.</span></div>
     <div class="stg">${used.map(col).join("")}</div>
     <div class="row" style="justify-content:space-between;gap:8px"><span class="small">${esc(i.sz ? basisWord(i) : "Our LIST")} ${i.listC!=null?money0(i.listC):"not set"}, before freight.</span><a class="linkbtn" href="#detail/${esc(p.id)}" data-detail="${esc(p.id)}">All prices by state and history</a></div></section>`;
 }
@@ -2792,11 +2792,12 @@ function stateLatest(p){
   (p.stateHist||[]).forEach(x=>{ const k = x.comp+"|"+x.site+"|"+x.state, o = m.get(k); if(!o || x.date > o.date) m.set(k, x); });
   return [...m.values()];
 }
-/* National average delivered price: each competitor product counts once (its websites and states averaged first). */
+/* National average product price by state, before freight (Paula, 1 Dec 2026, was delivered price): each competitor product
+   counts once (its websites and states averaged first). Freight is shown on its own. */
 function deliveredAvg(p){
-  const rows = stateLatest(p).filter(x=>x.found && x.delivered!=null && onBoard(p, x)); if(!rows.length) return null;
-  const by = new Map(); rows.forEach(x=>{ if(!by.has(x.comp)) by.set(x.comp, []); by.get(x.comp).push(x.delivered); });
-  const per = [...by.values()].map(v=>v.reduce((a,b)=>a+b,0)/v.length), vals = rows.map(x=>x.delivered);
+  const rows = stateLatest(p).filter(x=>x.found && x.price!=null && onBoard(p, x)); if(!rows.length) return null;
+  const by = new Map(); rows.forEach(x=>{ if(!by.has(x.comp)) by.set(x.comp, []); by.get(x.comp).push(x.price); });
+  const per = [...by.values()].map(v=>v.reduce((a,b)=>a+b,0)/v.length), vals = rows.map(x=>x.price);
   return {avg: per.reduce((a,b)=>a+b,0)/per.length, comps: per.length, n: rows.length, low: Math.min(...vals), high: Math.max(...vals),
     date: rows.map(x=>x.date).sort().pop(), states: STATES.filter(s=>rows.some(x=>x.state===s))};
 }
@@ -2821,13 +2822,13 @@ function changeBox(p){
 function deliveredLine(p){
   const d = deliveredAvg(p);
   if(!d) return "";
-  return `<div class="row" style="justify-content:space-between;gap:8px;align-items:baseline"><span class="small">${d ? `National average delivered ${money0(d.avg)}: ${plural(d.comps,"competitor")}, ${plural(d.n,"state price")} (${esc(d.states.join(", "))}), checked ${esc(fmtDate(d.date))}` : "No delivered prices by state yet"}</span><button type="button" class="linkbtn" data-detail="${esc(p.id)}">Detail</button></div>`;
+  return `<div class="row" style="justify-content:space-between;gap:8px;align-items:baseline"><span class="small">National average product price by state ${money0(d.avg)}, before freight: ${plural(d.comps,"competitor")}, ${plural(d.n,"state price")} (${esc(d.states.join(", "))}), checked ${esc(fmtDate(d.date))}</span><button type="button" class="linkbtn" data-detail="${esc(p.id)}">Detail</button></div>`;
 }
 function renderDetail(pid){
   const p = S.prods.get(pid);
   if(!p) return `<div class="ph"><div>${backBtn()}<h1>Price detail</h1></div></div><p class="msg">This product is not on the board.</p>`;
   const open = `<a href="${isLeave(p) ? "#discontinued/p/"+esc(p.id) : "#cat/"+esc(p.cat)+"/"+esc(p.id)}">Open the product</a>`;
-  const head = `<div class="ph"><div>${backBtn()}<h1>${esc(p.name)}: prices by state</h1><p class="sub">Delivered price is the product price plus freight, GST-free, from the weekly price check. Postcodes: Sydney 2001, Melbourne 3001, Brisbane 4001. ${open}</p></div></div>`;
+  const head = `<div class="ph"><div>${backBtn()}<h1>${esc(p.name)}: prices by state</h1><p class="sub">Product prices before freight, GST-free, from the weekly price check. Freight and the delivered price (product price plus freight) are shown under each price. Postcodes: Sydney 2001, Melbourne 3001, Brisbane 4001. ${open}</p></div></div>`;
   if(!vis("competitor_prices")) return head + `<p class="msg">Competitor prices are not visible to sales.</p>`;
   const rows = stateLatest(p).filter(x=>S.team || onBoard(p, x));
   if(!rows.length) return head + `<p class="msg">No prices by state yet. The weekly price search adds them here, one row per product, competitor, website and state.</p>`;
@@ -2835,10 +2836,10 @@ function renderDetail(pid){
   const used = STATES.filter(s=>rows.some(x=>x.state===s));
   const keys = [...new Set(rows.map(x=>x.comp+"|"+x.site))];
   const cell = x => !x ? `<span class="small">Not checked</span>` : !x.found ? `<span class="small">Not found</span>` :
-    `${x.delivered!=null?`<b>${money(x.delivered)}</b>`:`<span class="small">No delivered price</span>`}<span class="small">${x.price!=null?money(x.price):"Price not found"} + ${x.freight!=null?(x.freight===0?"free freight":money(x.freight)+" freight"):"freight not found"}</span><span class="small">${esc(fmtDate(x.date))}</span>`;
+    `${x.price!=null?`<b>${money(x.price)}</b>`:`<span class="small">Price not found</span>`}<span class="small">+ ${x.freight!=null?(x.freight===0?"free freight":money(x.freight)+" freight"):"freight not found"}${x.delivered!=null?", "+money(x.delivered)+" delivered":""}</span><span class="small">${esc(fmtDate(x.date))}</span>`;
   const tiles = `<div class="stats" style="max-width:720px">
-    <div><span class="k">National average delivered</span><span class="v">${d?money0(d.avg):"n/a"}</span><span class="s">${d?`${plural(d.comps,"competitor")}, each counted once. ${plural(d.n,"state price")}, ${money(d.low)} to ${money(d.high)}`:"No delivered prices"}</span></div>
-    <div><span class="k">${LL(i.sz ? basisWord(i) : "Our LIST")}</span><span class="v">${i.listC!=null?money0(i.listC):"Not set"}</span><span class="s">${d && i.listC!=null ? Math.abs(gapOf(i.listC, d.avg)).toFixed(1)+"% "+(gapOf(i.listC, d.avg)<0?"below":"above")+" the delivered average" : ""}</span></div></div>`;
+    <div><span class="k">National average product price</span><span class="v">${d?money0(d.avg):"n/a"}</span><span class="s">${d?`Before freight. ${plural(d.comps,"competitor")}, each counted once. ${plural(d.n,"state price")}, ${money(d.low)} to ${money(d.high)}`:"No product prices by state"}</span></div>
+    <div><span class="k">${LL(i.sz ? basisWord(i) : "Our LIST")}</span><span class="v">${i.listC!=null?money0(i.listC):"Not set"}</span><span class="s">${d && i.listC!=null ? Math.abs(gapOf(i.listC, d.avg)).toFixed(1)+"% "+(gapOf(i.listC, d.avg)<0?"below":"above")+" the national average" : ""}</span></div></div>`;
   const table = `<div class="sumwrap"><table class="szt"><thead><tr><th scope="col">Competitor product</th><th scope="col">Website</th>${used.map(s=>`<th scope="col">${s}</th>`).join("")}</tr></thead><tbody>
     ${keys.map(k=>{ const [comp, site] = k.split("|"), any = rows.find(x=>x.comp===comp && x.site===site);
       return `<tr><th scope="row">${esc(comp)}</th><td>${safeUrl(any.url)?`<a href="${esc(safeUrl(any.url))}" target="_blank" rel="noopener">${esc(site)}</a>`:esc(site)}</td>${used.map(s=>`<td>${cell(rows.find(x=>x.comp===comp && x.site===site && x.state===s))}</td>`).join("")}</tr>`; }).join("")}</tbody></table></div>`;
