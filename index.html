@@ -1398,12 +1398,25 @@ body.pop-open{overflow:hidden}
 .hs,.hw{font-size:13px;color:var(--text)}
 .hs.on{font-weight:600;color:var(--ink)}
 .hhl{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:20px}
-.hwin{background:var(--dkgreen);color:var(--on-dark);border-radius:var(--panel-r);padding:20px;display:flex;flex-direction:column;gap:10px}
-.hwin h2{color:var(--on-dark)}
-.hwn{font:800 26px/1 var(--display)}
-.hwi{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--on-dark) 55%,transparent);border-radius:12px;color:var(--on-dark);text-decoration:none;font-size:14px}
-.hwi:hover{box-shadow:inset 0 0 0 1px var(--on-dark)}
-.hwi b{font:700 15px/1.3 var(--display)}
+.hwn{font:800 26px/1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+.hwcs{display:flex;flex-direction:column;gap:8px}
+.hwc{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:var(--tile-r);background:var(--panel);color:var(--ink);font:600 14px/1.25 var(--body);text-align:left;cursor:pointer}
+.hwc:hover{border-color:var(--panel-line-hover);background:var(--hover-tint);color:var(--ink)}
+.hwc b{flex:none;display:inline-flex;align-items:center;gap:2px;font:800 15px/1 var(--display);font-variant-numeric:tabular-nums}
+.hwc .bch{width:16px;height:16px}
+.hkeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.blk.hkb{min-height:0;gap:10px}
+.hkv{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px}
+.hkb .pbar{height:10px;margin:0;border-radius:999px}
+.hkb .pw{margin:0;font-size:13px;color:var(--text)}
+.hsts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hst{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px 12px;border-radius:var(--tile-r);background:var(--photo-tile)}
+.hsn{font:700 13px/1.2 var(--display);color:var(--ink)}
+.hsv{display:inline-flex;align-items:center;gap:4px;font:800 20px/1.1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+.hsv svg{width:14px;height:14px;flex:none}
+.hst .small{font-size:12px;color:var(--text)}
+.blk.hkb .bs.small{font-size:13px;color:var(--text)}
+.band .hlinks a{text-decoration:none}
 .hcard{padding:20px;display:flex;flex-direction:column;gap:8px}
 .hgk{font-size:12px;font-weight:700;color:var(--ink);padding-top:4px}
 .hgk.below{color:var(--teal-ink)}
@@ -1422,6 +1435,15 @@ body.pop-open{overflow:hidden}
   .hrow .hs{grid-column:1} .hrow .hw{grid-column:2;text-align:right}
   .hrow .hn{grid-column:1/-1}
   .hsrch{font-size:15px}
+  .hkeys{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .blk.hkb{padding:14px;gap:8px}
+  .hkv{flex-direction:column;align-items:flex-start}
+  .hkb .bs{font-size:12px}
+  .hsts{grid-template-columns:1fr;gap:2px}
+  .hst{flex-direction:row;justify-content:space-between;align-items:center;padding:3px 0;background:none}
+  .hst .small{display:none}
+  .hsv{font-size:15px}
+  .blk.hkb:not(.none) > .bs.small{display:none}
 }
 
 /* Home blocks */
@@ -1878,11 +1900,9 @@ function bandify(r){
   band.className = "band";
   if(r.v==="home"){
     const hd = app.querySelector("section.hsec > .row"); if(!hd) return;
-    const live = S.cats.filter(c=>c.type!=="list").flatMap(c=>prodsIn(c.id)), nCats = S.cats.filter(c=>c.type!=="list").length;
+    /* No product, category and manager counts here: Products compared and Price by state sit under the band (Paula, 1 Dec 2026). */
     hd.className = "ph"; hd.removeAttribute("style");
     const t = document.createElement("div"); t.append(...hd.childNodes); hd.append(t);
-    const keys = bkeys([[live.length, live.length===1?"current product":"current products"],[nCats, nCats===1?"category":"categories"],[MGRS.length, MGRS.length===1?"category manager":"category managers"]]);
-    const h2 = t.querySelector("h2"); if(h2) h2.insertAdjacentHTML("afterend", keys); else t.insertAdjacentHTML("beforeend", keys);
     const sec = hd.parentElement;
     band.append(hd);
     if(sec && sec.classList.contains("hstart") && !sec.children.length) sec.remove();
@@ -1898,7 +1918,7 @@ function bandify(r){
   const sr = app.querySelector(":scope > h1.sr"); if(sr) sr.after(band); else app.prepend(band);
   /* the band's bottom is overlapped only when a panel comes next */
   const nx2 = band.nextElementSibling;
-  if(nx2 && nx2.matches(".hwork,.hcols,.hsec:has(> .qcards:first-child),.layout,.cats,.slwrap,.chart,.gx,.qcards,.dsec,.sumwrap,.tablewrap,.leave,.rtl,.acts,.qcards")) band.classList.add("ov");
+  if(nx2 && nx2.matches(".hkeys,.hwork,.hcols,.hsec:has(> .qcards:first-child),.layout,.cats,.slwrap,.chart,.gx,.qcards,.dsec,.sumwrap,.tablewrap,.leave,.rtl,.acts,.qcards")) band.classList.add("ov");
 }
 function salesSum(list){
   const t={u:0,p:0,rev:0,gp:0,n:0};
@@ -2081,17 +2101,45 @@ function renderHome(){
     <div class="htab${showSw?" sw":""}${showW?" wb":""}"><div class="hhd" aria-hidden="true"><span>Category</span><span>Price position</span>${showSw?"<span>SWOT</span>":""}${showW?"<span>Why people buy</span>":""}</div>${health}</div></section>`;
   /* Highlights: where we win, biggest gaps, this week. */
   const wins = vis("why_buy") ? live.map(p=>({p, w:winLose(p)})).filter(x=>x.w.win.length) : [];
+  /* Where we win, grouped by category (Paula, 1 Dec 2026): one row per category, the products open in a pop-out. */
+  const winCats = allCats.map(c=>({c, xs:wins.filter(x=>x.p.cat===c.id)})).filter(x=>x.xs.length).sort((a,b)=>b.xs.length-a.xs.length || a.c.name.localeCompare(b.c.name));
+  const winRow = x => `<button type="button" class="hwc" data-pop="win-${esc(x.c.id)}" aria-haspopup="dialog"><span>${esc(x.c.name)}</span><b>${x.xs.length}${chev}</b></button>`;
+  winCats.forEach(x=>{ PP["win-"+x.c.id] = {title:"Where we win: "+x.c.name, html:`<p class="small">${plural(x.xs.length,"product")} with a win against a competitor.</p><div class="rrows">${x.xs.map(y=>`<a class="prow" href="${pLink("cat",y.p)}" data-pid="${esc(y.p.id)}">${y.p.img?`<span class="pim"><img src="${esc(y.p.img)}" alt="" loading="lazy"></span>`:`<span class="pim"></span>`}<span class="pnm">${esc(y.p.name)}<span class="small">${esc([...new Set(y.w.win.map(z=>z.r.title))].join("; "))}</span></span></a>`).join("")}</div>`}; });
+  if(winCats.length > 5) PP.winall = {title:"Where we win", html:`<p class="small">${plural(wins.length,"product")} with a win against a competitor, by category.</p><div class="hwcs">${winCats.map(winRow).join("")}</div>`};
   const gapsAll = live.map(p=>({p, i:info(p)})).filter(x=>x.i.gap!=null && !x.p.compFlag && x.i.m.n>=2);
   const upG = gapsAll.filter(x=>x.i.st==="above").sort((a,b)=>b.i.gap-a.i.gap).slice(0,3), dnG = gapsAll.filter(x=>x.i.st==="below").sort((a,b)=>a.i.gap-b.i.gap).slice(0,3);
   const gLine = (x, cls) => `<a class="hgl ${cls}" href="${pLink("cat",x.p)}" data-pid="${esc(x.p.id)}"><span>${esc(x.p.name)}<span class="small"> · ${esc((catOf(x.p.cat)||{}).name||"")}</span></span><b>${Math.round(Math.abs(x.i.gap))}%</b></a>`;
   const chg = S.team && vis("price_changes") ? live.flatMap(p=>recentChanges(p).map(c=>({p, c}))) : null;
   const coming = live.filter(p=>/launch/i.test(p.status||""));
   const hl = `<aside class="hhl" aria-label="Highlights">
-    ${wins.length ? `<section class="hwin" aria-labelledby="hwH"><div class="bsh"><h2 id="hwH">Where we win</h2><b class="hwn">${wins.length}</b></div><span>${wins.length===1?"product":"products"} with a win against a competitor</span>${wins.slice(0,3).map(x=>`<a class="hwi" href="${pLink("cat",x.p)}" data-pid="${esc(x.p.id)}"><b>${esc(x.p.name)}</b><span>${esc(x.w.win[0].r.title)}</span></a>`).join("")}</section>` : ""}
+    ${winCats.length ? `<section class="hcard" aria-labelledby="hwH"><div class="bsh"><h2 id="hwH">Where we win</h2><b class="hwn">${wins.length}</b></div><span class="small">${wins.length===1?"Product":"Products"} with a win against a competitor, by category.</span><div class="hwcs">${winCats.slice(0,5).map(winRow).join("")}</div>${winCats.length>5?`<button type="button" class="linkbtn" data-pop="winall" aria-haspopup="dialog">All ${winCats.length} categories</button>`:""}</section>` : ""}
     ${upG.length || dnG.length ? `<section class="hcard" aria-labelledby="bgH"><h2 id="bgH">Biggest price gaps</h2><span class="small">Products with 2 or more competitor prices.</span>${upG.length?`<span class="hgk above">↑ Furthest above market</span>${upG.map(x=>gLine(x,"above")).join("")}`:""}${dnG.length?`<span class="hgk below">↓ Furthest below market</span>${dnG.map(x=>gLine(x,"below")).join("")}`:""}<button type="button" class="linkbtn" data-pop="gaps" aria-haspopup="dialog">Every category</button></section>` : ""}
     ${chg || coming.length ? `<section class="hcard" aria-labelledby="twH"><h2 id="twH">This week</h2>${chg ? (chg.length ? chg.slice(0,4).map(x=>`<a class="hgl" href="${pLink("cat",x.p)}" data-pid="${esc(x.p.id)}"><span>${esc(x.p.name)}<span class="small"> · ${esc(x.c.type)}${x.c.site?", "+esc(x.c.site):""}</span></span></a>`).join("") : `<span class="small">No competitor price changes found in the last 8 days.</span>`) : ""}${coming.map(p=>`<span class="small">Coming: <a href="${pLink("cat",p)}" data-pid="${esc(p.id)}">${esc(p.name)}</a>, ${esc(p.status)}.</span>`).join("")}</section>` : ""}
     ${sw && !S.team ? `<button type="button" class="blk" data-pop="swot" aria-haspopup="dialog"><span class="bl">SWOT progress${chev}</span><span class="bs">Reviewed categories</span></button>` : ""}
   </aside>`;
+  /* Products compared and Price by state (Paula, 1 Dec 2026): two blocks under the band, each opens its detail. */
+  const cmpN = live.length - T.none;
+  PP.cmp = {title:"Products compared", html:`<p class="small">${cmpN} of ${live.length} current products have competitor prices. Our ${esc(LL("LIST"))} against the market average, within ${band()}% is in line.</p>${legend}<div class="rrows">${allCats.map(c=>({c, ps:prodsIn(c.id)})).filter(x=>x.ps.length).map(x=>{ const n = posCount(x.ps); return `<a class="prow" href="#cat/${esc(x.c.id)}"><span class="pnm">${esc(x.c.name)}${posBar(n)}</span><span class="pv">${x.ps.length-n.none} of ${x.ps.length}</span></a>`; }).join("")}</div>`};
+  const cmpBlk = `<button type="button" class="blk hkb" data-pop="cmp" aria-haspopup="dialog"><span class="bl">Products compared${chev}</span><span class="hkv"><span class="bv">${cmpN}</span><span class="bs">of ${live.length} current products have competitor prices</span></span>${posBar(T)}${posWords(T)}</button>`;
+  /* Price by state: our LIST against the average delivered price in each state from the latest weekly search; each competitor counts once, only websites on the board. */
+  const stOn = vis("competitor_prices");
+  const stP = stOn ? live.map(p=>{ const i = info(p); if(i.listC==null) return null; const g = {}, rows = stateLatest(p).filter(x=>x.found && x.delivered!=null && onBoard(p, x));
+    ST_SHOW.forEach(s=>{ const by = new Map(); rows.filter(x=>x.state===s).forEach(x=>{ if(!by.has(x.comp)) by.set(x.comp, []); by.get(x.comp).push(x.delivered); });
+      if(!by.size) return; const per = [...by.values()].map(v=>v.reduce((a,b)=>a+b,0)/v.length); g[s] = gapOf(i.listC, per.reduce((a,b)=>a+b,0)/per.length); });
+    return Object.keys(g).length ? {p, g, d:rows.map(x=>x.date).sort().pop()} : null; }).filter(Boolean) : [];
+  const stDate = stP.map(x=>x.d).filter(Boolean).sort().pop();
+  const stWord = c => c==="inline" ? "in line" : c==="below" ? "below market" : "above market";
+  const stCell = s => { const gs = stP.map(x=>x.g[s]).filter(v=>v!=null);
+    if(!gs.length) return `<span class="hst"><span class="hsn">${s}</span><span class="hsv" aria-hidden="true">–</span><span class="small">Not searched yet</span></span>`;
+    const a = gs.reduce((x,y)=>x+y,0)/gs.length, c = gapClass(a);
+    return `<span class="hst"><span class="hsn">${s}</span><span class="hsv">${posIco(c)}${Math.round(Math.abs(a))}%</span><span class="small">${stWord(c)}, ${plural(gs.length,"product")}</span></span>`; };
+  const gCell = g => { if(g==null) return `<td class="small">Not found</td>`; const c = gapClass(g); return `<td><span class="gt ${c}">${posIco(c)}${Math.round(Math.abs(g))}%</span> <span class="small">${stWord(c)}</span></td>`; };
+  if(stOn) PP.states = {title:"Price by state", html: stP.length
+    ? `<p class="small">Our ${esc(LL("LIST"))}, before freight, against the average delivered price (product price plus freight) in each state from the latest weekly search${stDate?", checked "+esc(fmtDate(stDate)):""}. Each competitor counts once. Websites waiting for Paula are left out.</p>
+      <div class="sumwrap"><table class="szt"><thead><tr><th scope="col">Product</th>${ST_SHOW.map(s=>`<th scope="col">${s}</th>`).join("")}</tr></thead><tbody>${stP.slice().sort((a,b)=>((catOf(a.p.cat)||{}).name||"").localeCompare((catOf(b.p.cat)||{}).name||"") || a.p.name.localeCompare(b.p.name)).map(x=>`<tr><th scope="row"><a href="${pLink("cat",x.p)}" data-pid="${esc(x.p.id)}">${esc(x.p.name)}</a><span class="small"> · ${esc((catOf(x.p.cat)||{}).name||"")}</span></th>${ST_SHOW.map(s=>gCell(x.g[s])).join("")}</tr>`).join("")}</tbody></table></div>`
+    : `<p class="small">No prices by state yet. The weekly search adds the top websites a customer finds in NSW, VIC and QLD, with freight to Sydney 2001, Melbourne 3001 and Brisbane 4001.</p>`};
+  const stBlk = stOn ? `<button type="button" class="blk hkb${stP.length?"":" none"}" data-pop="states" aria-haspopup="dialog"><span class="bl">Price by state${chev}</span><span class="hsts">${ST_SHOW.map(stCell).join("")}</span><span class="bs small">${stP.length ? `Our ${esc(LL("LIST"))} against the average delivered price${stDate?", checked "+esc(fmtDate(stDate)):""}` : "No prices by state yet"}</span></button>` : "";
+  const keysSec = `<section class="hkeys" aria-label="Prices at a glance">${cmpBlk}${stBlk}</section>`;
   S.pagePopHtml = PP;
   const nLeave = [...S.prods.values()].filter(isLeave).length;
   const quick = `<div class="hquick"><button type="button" class="hsrch" data-hsearch="1"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search ${live.length} products, codes or websites</button>
@@ -2099,6 +2147,7 @@ function renderHome(){
   const greet = S.team && ROLE().name ? (()=>{ const h = new Date().getHours(); return (h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", "+String(ROLE().name).split(" ")[0]; })() : "";
   return `<h1 class="sr">Aidacare Category Management</h1>
   <section class="hsec hstart"><div class="row"><h2>${greet?`<span class="hgreet">${esc(greet)}</span>`:""}Category Management</h2>${quick}</div></section>
+  ${keysSec}
   ${work}
   <div class="hcols">${healthSec}${hl}</div>
   ${S.team?`<p class="foot">${S.canWrite && window.CPB && CPB.isAdmin && CPB.isAdmin() ? `<button type="button" class="linkbtn" data-settings="logins">Team logins</button> · ` : ""}<button type="button" class="linkbtn" data-settings="visible">Visible to sales</button> · <button type="button" class="linkbtn" data-settings="settings">Price settings</button></p>`:""}`;
