@@ -1414,7 +1414,8 @@ body.pop-open{overflow:hidden}
 .hsn{font:700 13px/1.2 var(--display);color:var(--ink)}
 .hsv{display:inline-flex;align-items:center;gap:4px;font:800 20px/1.1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
 .hsv svg{width:14px;height:14px;flex:none}
-.hst .small{font-size:12px;color:var(--text)}
+.hst .small,.hsw{font-size:12px;color:var(--text)}
+.hsw{font-weight:600;color:var(--ink)}
 .blk.hkb .bs.small{font-size:13px;color:var(--text)}
 .band .hlinks a{text-decoration:none}
 .hcard{padding:20px;display:flex;flex-direction:column;gap:8px}
@@ -1435,15 +1436,12 @@ body.pop-open{overflow:hidden}
   .hrow .hs{grid-column:1} .hrow .hw{grid-column:2;text-align:right}
   .hrow .hn{grid-column:1/-1}
   .hsrch{font-size:15px}
-  .hkeys{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .blk.hkb{padding:14px;gap:8px}
-  .hkv{flex-direction:column;align-items:flex-start}
-  .hkb .bs{font-size:12px}
-  .hsts{grid-template-columns:1fr;gap:2px}
-  .hst{flex-direction:row;justify-content:space-between;align-items:center;padding:3px 0;background:none}
-  .hst .small{display:none}
-  .hsv{font-size:15px}
-  .blk.hkb:not(.none) > .bs.small{display:none}
+  .hkeys{grid-template-columns:1fr;gap:10px}
+  .blk.hkb{padding:14px 16px;gap:8px}
+  .hkb .bs{font-size:13px}
+  .hsts{gap:6px}
+  .hst{padding:8px 10px}
+  .hsv{font-size:17px}
 }
 
 /* Home blocks */
@@ -2121,24 +2119,26 @@ function renderHome(){
   const cmpN = live.length - T.none;
   PP.cmp = {title:"Products compared", html:`<p class="small">${cmpN} of ${live.length} current products have competitor prices. Our ${esc(LL("LIST"))} against the market average, within ${band()}% is in line.</p>${legend}<div class="rrows">${allCats.map(c=>({c, ps:prodsIn(c.id)})).filter(x=>x.ps.length).map(x=>{ const n = posCount(x.ps); return `<a class="prow" href="#cat/${esc(x.c.id)}"><span class="pnm">${esc(x.c.name)}${posBar(n)}</span><span class="pv">${x.ps.length-n.none} of ${x.ps.length}</span></a>`; }).join("")}</div>`};
   const cmpBlk = `<button type="button" class="blk hkb" data-pop="cmp" aria-haspopup="dialog"><span class="bl">Products compared${chev}</span><span class="hkv"><span class="bv">${cmpN}</span><span class="bs">of ${live.length} current products have competitor prices</span></span>${posBar(T)}${posWords(T)}</button>`;
-  /* Price by state: our LIST against the average delivered price in each state from the latest weekly search; each competitor counts once, only websites on the board. */
+  /* Price by state: our LIST against the average competitor product price in each state from the latest weekly search, both before freight
+     (Paula, 1 Dec 2026); freight is shown on its own. Each competitor counts once, only websites on the board. */
   const stOn = vis("competitor_prices");
-  const stP = stOn ? live.map(p=>{ const i = info(p); if(i.listC==null) return null; const g = {}, rows = stateLatest(p).filter(x=>x.found && x.delivered!=null && onBoard(p, x));
-    ST_SHOW.forEach(s=>{ const by = new Map(); rows.filter(x=>x.state===s).forEach(x=>{ if(!by.has(x.comp)) by.set(x.comp, []); by.get(x.comp).push(x.delivered); });
+  const stP = stOn ? live.map(p=>{ const i = info(p); if(i.listC==null) return null; const g = {}, rows = stateLatest(p).filter(x=>x.found && x.price!=null && onBoard(p, x));
+    ST_SHOW.forEach(s=>{ const by = new Map(); rows.filter(x=>x.state===s).forEach(x=>{ if(!by.has(x.comp)) by.set(x.comp, []); by.get(x.comp).push(x.price); });
       if(!by.size) return; const per = [...by.values()].map(v=>v.reduce((a,b)=>a+b,0)/v.length); g[s] = gapOf(i.listC, per.reduce((a,b)=>a+b,0)/per.length); });
-    return Object.keys(g).length ? {p, g, d:rows.map(x=>x.date).sort().pop()} : null; }).filter(Boolean) : [];
+    return Object.keys(g).length ? {p, g, d:rows.map(x=>x.date).sort().pop(), fr:rows.filter(x=>x.freight!=null).map(x=>({s:x.state, f:x.freight}))} : null; }).filter(Boolean) : [];
+  const frAvg = s => { const v = stP.flatMap(x=>x.fr.filter(y=>y.s===s).map(y=>y.f)); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; };
   const stDate = stP.map(x=>x.d).filter(Boolean).sort().pop();
   const stWord = c => c==="inline" ? "in line" : c==="below" ? "below market" : "above market";
   const stCell = s => { const gs = stP.map(x=>x.g[s]).filter(v=>v!=null);
     if(!gs.length) return `<span class="hst"><span class="hsn">${s}</span><span class="hsv" aria-hidden="true">–</span><span class="small">Not searched yet</span></span>`;
     const a = gs.reduce((x,y)=>x+y,0)/gs.length, c = gapClass(a);
-    return `<span class="hst"><span class="hsn">${s}</span><span class="hsv">${posIco(c)}${Math.round(Math.abs(a))}%</span><span class="small">${stWord(c)}, ${plural(gs.length,"product")}</span></span>`; };
+    return `<span class="hst"><span class="hsn">${s}</span><span class="hsv">${posIco(c)}${Math.round(Math.abs(a))}%</span><span class="hsw">${stWord(c)}</span><span class="small">${plural(gs.length,"product")}</span></span>`; };
   const gCell = g => { if(g==null) return `<td class="small">Not found</td>`; const c = gapClass(g); return `<td><span class="gt ${c}">${posIco(c)}${Math.round(Math.abs(g))}%</span> <span class="small">${stWord(c)}</span></td>`; };
   if(stOn) PP.states = {title:"Price by state", html: stP.length
-    ? `<p class="small">Our ${esc(LL("LIST"))}, before freight, against the average delivered price (product price plus freight) in each state from the latest weekly search${stDate?", checked "+esc(fmtDate(stDate)):""}. Each competitor counts once. Websites waiting for Paula are left out.</p>
-      <div class="sumwrap"><table class="szt"><thead><tr><th scope="col">Product</th>${ST_SHOW.map(s=>`<th scope="col">${s}</th>`).join("")}</tr></thead><tbody>${stP.slice().sort((a,b)=>((catOf(a.p.cat)||{}).name||"").localeCompare((catOf(b.p.cat)||{}).name||"") || a.p.name.localeCompare(b.p.name)).map(x=>`<tr><th scope="row"><a href="${pLink("cat",x.p)}" data-pid="${esc(x.p.id)}">${esc(x.p.name)}</a><span class="small"> · ${esc((catOf(x.p.cat)||{}).name||"")}</span></th>${ST_SHOW.map(s=>gCell(x.g[s])).join("")}</tr>`).join("")}</tbody></table></div>`
+    ? `<p class="small">Our ${esc(LL("LIST"))} against the average competitor product price in each state, both before freight, from the latest weekly search${stDate?", checked "+esc(fmtDate(stDate)):""}. Each competitor counts once. Websites waiting for Paula are left out. Freight is shown on its own below.</p>
+      <div class="sumwrap"><table class="szt"><thead><tr><th scope="col">Product</th>${ST_SHOW.map(s=>`<th scope="col">${s}</th>`).join("")}</tr></thead><tbody>${stP.slice().sort((a,b)=>((catOf(a.p.cat)||{}).name||"").localeCompare((catOf(b.p.cat)||{}).name||"") || a.p.name.localeCompare(b.p.name)).map(x=>`<tr><th scope="row"><a href="${pLink("cat",x.p)}" data-pid="${esc(x.p.id)}">${esc(x.p.name)}</a><br><span class="small">${esc((catOf(x.p.cat)||{}).name||"")}</span></th>${ST_SHOW.map(s=>gCell(x.g[s])).join("")}</tr>`).join("")}</tbody><tfoot><tr><th scope="row">Average freight</th>${ST_SHOW.map(s=>{ const f = frAvg(s); return `<td>${f==null ? `<span class="small">Not found</span>` : f===0 ? "Free" : money0(f)}</td>`; }).join("")}</tr></tfoot></table></div>`
     : `<p class="small">No prices by state yet. The weekly search adds the top websites a customer finds in NSW, VIC and QLD, with freight to Sydney 2001, Melbourne 3001 and Brisbane 4001.</p>`};
-  const stBlk = stOn ? `<button type="button" class="blk hkb${stP.length?"":" none"}" data-pop="states" aria-haspopup="dialog"><span class="bl">Price by state${chev}</span><span class="hsts">${ST_SHOW.map(stCell).join("")}</span><span class="bs small">${stP.length ? `Our ${esc(LL("LIST"))} against the average delivered price${stDate?", checked "+esc(fmtDate(stDate)):""}` : "No prices by state yet"}</span></button>` : "";
+  const stBlk = stOn ? `<button type="button" class="blk hkb" data-pop="states" aria-haspopup="dialog"><span class="bl">Price by state${chev}</span>${stP.length ? `<span class="hsts">${ST_SHOW.map(stCell).join("")}</span><span class="bs small">Our ${esc(LL("LIST"))} against competitor product prices, before freight${stDate?", checked "+esc(fmtDate(stDate)):""}</span>` : `<span class="bs">No prices by state yet. The weekly search runs on Fridays at 7:46 am Sydney time and adds NSW, VIC and QLD prices here.</span>`}</button>` : "";
   const keysSec = `<section class="hkeys" aria-label="Prices at a glance">${cmpBlk}${stBlk}</section>`;
   S.pagePopHtml = PP;
   const nLeave = [...S.prods.values()].filter(isLeave).length;
