@@ -1291,6 +1291,10 @@ body.pop-open{overflow:hidden}
 .abc{flex:1 1 240px;display:flex;flex-direction:column;gap:8px;color:var(--ink)}
 .abc ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
 .abc p{margin:0}
+.edusec .eduh{flex:1 1 100%;display:flex;flex-direction:column;gap:6px}
+.edusec .abc h4{font:700 16px/1.25 var(--display);color:var(--ink);margin:0}
+.edusec .abc p{font-size:14px;line-height:1.45}
+.edusec .abc p.small{font-size:12px}
 .ctsec{display:flex;flex-direction:column;gap:12px;padding:20px 20px 12px}
 .ctwrap{overflow-x:auto}
 .ctab{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;color:var(--ink)}
@@ -2366,6 +2370,21 @@ function wlBox(p){
   return `<div class="wlbox"><div class="wlc win"><h4>Where we win</h4>${wlList(w.win, null, "No clear win proven yet.")}</div><div class="wlc lose"><h4>Where they win</h4>${wlList(w.lose, null, "None found so far.")}</div>
     ${w.open?`<p class="small wlf">${w.open} not proven yet.</p>`:""}</div>`;
 }
+/* Product education (Paula, 17 Dec 2026): three short texts Sales and Customer Service can read in a minute and repeat to a customer.
+   Visitors see only Confirmed texts while the "education" section is on, and never an empty card. The team sees every card, with
+   "To write" where a text is missing. Discontinued products have none. */
+const EDU = [["why","Why we make it"],["how","How we help people"],["diff","What makes us different"]];
+function eduSec(p){
+  if(isLeave(p) || !vis("education")) return "";
+  const e = p.edu || null;
+  if(!S.team && (!e || e.status !== "Confirmed")) return "";
+  const cards = EDU.map(([k, t]) => { const v = e ? e[k] : "";
+    if(!v && !S.team) return "";
+    return `<div class="abc"><h4>${t}</h4>${v ? `<p>${esc(v)}</p>` : `<p class="small">To write</p>`}</div>`; }).join("");
+  if(!cards) return "";
+  /* A white panel like Pricing overview, because it is the first thing on the page and sits over the green band. */
+  return `<section class="absec edusec" aria-labelledby="bh-edu"><div class="eduh"><div class="bsh"><h3 id="bh-edu">Product education${teamTag("education")}</h3>${S.team ? `<span class="small">${e && e.status==="Confirmed" ? "Confirmed" : "Proposed until the category manager confirms"}</span>` : ""}</div>${lastEdited(p,"education")}</div>${cards}</section>`;
+}
 /* Pricing overview (Paula, 30 Nov 2026, product page option A; renamed from "Our price against the market"): every competitor price as a dot on one
    line, lowest first, with our LIST and the market average marked. Prices not used in the average say so. */
 function priceSec(p, i){
@@ -3360,6 +3379,7 @@ function detail(p){
   const tabs = cmpT ? `<div class="dtabs" role="tablist" aria-label="Product views"><button type="button" role="tab" class="dtab" id="dt-overview" data-dtab="overview" aria-selected="${tab==="overview"}" aria-controls="dpanel" tabindex="${tab==="overview"?0:-1}">Overview</button><button type="button" role="tab" class="dtab" id="dt-compare" data-dtab="compare" aria-selected="${tab==="compare"}" aria-controls="dpanel" tabindex="${tab==="compare"?0:-1}">${cmpT.n ? "Compare ("+cmpT.n+" competitor"+(cmpT.n>1?"s":"")+")" : "Compare"}</button></div>` : "";
   return `<div class="dhead${S.dMin?" min":""}"><span class="dtile${p.img?"":" none"}">${p.img?`<img src="${esc(p.img)}" alt="">`:"No photo yet"}</span><h2 id="dName" tabindex="-1">${esc(p.name)}</h2><div class="dkeys"><span class="dk"><small>${LL(i.sz ? basisWord(i) : "Our LIST")}</small><b>${i.listC!=null?money0(i.listC):"Not set"}</b></span><span class="dk"><small>Market average</small><b>${i.m.n?money0(i.m.avg):"n/a"}</b></span>${i.gap!=null ? `<span class="dpos">${gapPill(i.gap)}</span>` : ""}</div><div class="dacts"><span class="small" id="dMsg" aria-live="polite">${S.peSaved && S.peSaved.pid===p.id && Date.now()<S.peSaved.until ? "Saved. It's live now." : ""}</span><button type="button" class="btn" data-export="${esc(p.id)}">${S.dl?"Export to Excel":"Copy for Excel"}</button>${editBtns(p)}</div><button type="button" class="xbtn" id="dClose" aria-label="Close details"><span class="xi" aria-hidden="true">×</span><svg class="bi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>${tabs}</div>
   <div class="blocks" id="dpanel"${cmpT?` role="tabpanel" aria-labelledby="dt-${tab}"`:""}>${tab==="compare" ? cmpT.html : `
+    ${eduSec(p)}
     ${priceSec(p, i)}
     ${stateSec(p, i)}
     ${wlSec}
@@ -3879,7 +3899,8 @@ function peModel(p){
     overview:{name:p.name||"", flag:p.flag||"", status:p.status||"", replacement:p.instead||"", specs:(p.spec||[]).slice(), codes:(p.codes||[]).slice(),
       sizes:sz, sizesNote:(p.sizes&&p.sizes.note)||"", points:(p.reasons||[]).slice(), flyers:(p.flyers||[]).slice()},
     why:{reasons:((p.wpb&&p.wpb.reasons)||[]).slice().sort((a,b)=>a.no-b.no).map(r=>({id:r.id, title:r.title, feature:r.feature, say:r.say, need:r.need, measure:r.measure, status:r.status||"Proposed",
-      comps:r.comps.map(c=>({id:c.id, comp:c.comp, ours:c.ours, theirs:c.theirs, result:c.result, note:c.note, ourUrl:c.ourUrl, ourType:c.ourType, url:c.url, type:c.type}))}))}
+      comps:r.comps.map(c=>({id:c.id, comp:c.comp, ours:c.ours, theirs:c.theirs, result:c.result, note:c.note, ourUrl:c.ourUrl, ourType:c.ourType, url:c.url, type:c.type}))}))},
+    edu:{why:(p.edu&&p.edu.why)||"", how:(p.edu&&p.edu.how)||"", diff:(p.edu&&p.edu.diff)||"", status:(p.edu&&p.edu.status)||"Proposed"}
   };
 }
 const peLines = v => String(v||"").split("\n").map(x=>x.trim()).filter(Boolean);
@@ -3916,6 +3937,10 @@ function peHtml(){
       ${reasons || `<p class="small">No reasons yet.</p>`}
       ${m.why.reasons.length < 3 ? `<button type="button" class="btn" data-peradd>Add a reason</button>` : ""}
     </div>
+    ${isLeave(p) ? "" : `<div class="sec"><h3>3. Product education</h3><p class="small">Two or three short sentences each, that Sales and Customer Service can say to a customer. 500 characters at most. Visitors see it only when Confirmed and switched on in Visible to sales.</p>
+      <div class="ours-grid">${peSel("peEst", "Status", m.edu.status, ["Proposed","Confirmed"])}</div>
+      <div class="ours-grid">${peTa("peEw", "Why we make it", m.edu.why, 3, "The gap in the range or the customer it was made for")}${peTa("peEh", "How we help people", m.edu.how, 3, "What changes for the user, the carer or the clinician")}${peTa("peEd", "What makes us different", m.edu.diff, 3, "Only where we are better against a competitor on the board, with a source")}</div>
+    </div>`}
     <div class="ft">${ask}<span class="saved" id="peMsg" aria-live="polite">${esc(PE.msg||"")}</span>
       <button class="btn" type="button" id="peCancel">Cancel</button><button class="btn primary" type="button" id="peSave">Save</button></div>`;
 }
@@ -3926,6 +3951,7 @@ function peRead(){
   o.name = v("peNm").trim(); o.flag = v("peFl").trim(); o.status = v("peSt").trim(); o.replacement = v("peRp").trim();
   o.specs = peLines(v("peSp")); o.codes = v("peCd").split(/[\n,]+/).map(x=>x.trim()).filter(Boolean); o.points = peLines(v("pePt")); o.flyers = peLines(v("peFy"));
   o.sizes.forEach((z,i)=>{ z.codes = v("peSz"+i).trim(); }); if(o.sizes.length) o.sizesNote = v("peSzN").trim();
+  if(document.getElementById("peEw")){ const e = PE.m.edu; e.why = v("peEw").trim(); e.how = v("peEh").trim(); e.diff = v("peEd").trim(); e.status = v("peEst") || "Proposed"; }
   PE.m.why.reasons.forEach((r,ri)=>{
     r.title = v(`peR${ri}t`).trim(); r.status = v(`peR${ri}st`) || "Proposed"; r.feature = v(`peR${ri}f`).trim(); r.say = v(`peR${ri}s`).trim(); r.need = v(`peR${ri}n`).trim(); r.measure = v(`peR${ri}m`).trim();
     r.comps.forEach((c,ci)=>{ const k = `peC${ri}_${ci}`;
@@ -3960,6 +3986,9 @@ function peCheck(){
   if(!o.name) return bad("peNm", "The product needs a name.");
   const url = u => /^https?:\/\/[^\s<>"]+$/i.test(u);
   if(o.flyers.some(u=>!url(u))) return bad("peFy", "Each flyer link must start with https:// and have no spaces.");
+  for(const [id, k, lb] of [["peEw","why","Why we make it"],["peEh","how","How we help people"],["peEd","diff","What makes us different"]]){
+    if(PE.m.edu[k].replace(/\s+/g," ").length > 500) return bad(id, `${lb} is too long (500 characters at most).`);
+  }
   for(const [ri, r] of PE.m.why.reasons.entries()){
     if(!r.title) return bad(`peR${ri}t`, `Reason ${ri+1} needs a title.`);
     for(const [ci, c] of r.comps.entries()){
@@ -3978,8 +4007,8 @@ async function saveProdEditor(){
   const err = peCheck();
   if(err){ msg(err.t); const el = document.getElementById(err.id); if(el){ el.setAttribute("aria-invalid","true"); el.focus(); } return; }
   const orig = JSON.parse(PE.orig), o = PE.m.overview, w = PE.m.why, pid = PE.pid, p = S.prods.get(pid);
-  const ovChanged = peJson(o) !== peJson(orig.overview), whyChanged = peJson(w) !== peJson(orig.why);
-  if(!ovChanged && !whyChanged){ msg("Nothing to save."); return; }
+  const ovChanged = peJson(o) !== peJson(orig.overview), whyChanged = peJson(w) !== peJson(orig.why), eduChanged = peJson(PE.m.edu) !== peJson(orig.edu), ed = PE.m.edu;
+  if(!ovChanged && !whyChanged && !eduChanged){ msg("Nothing to save."); return; }
   const btn = $("#peSave"); if(btn) btn.disabled = true; msg("Saving…");
   try{
     if(ovChanged){
@@ -3991,6 +4020,9 @@ async function saveProdEditor(){
       await CPB.saveProductInfo(pid, "why_buy", {reasons:w.reasons.map(r=>({id:r.id||null, reason_title:r.title, feature:r.feature, what_people_say:r.say, real_need:r.need, measure:r.measure, status:r.status,
         comps:r.comps.map(c=>({id:c.id||null, competitor_product:c.comp, our_value:c.ours, competitor_value:c.theirs, result:c.result, note:c.note,
           our_source_url:c.ourUrl, our_source_type:c.ourType, source_url:c.url, source_type:c.type}))}))});
+    }
+    if(eduChanged){
+      await CPB.saveProductInfo(pid, "education", {why_we_make_it:ed.why, how_we_help:ed.how, what_makes_us_different:ed.diff, status:ed.status});
     }
     if(S.hist) delete S.hist[pid];
     S.peSaved = {pid, until:Date.now()+10000};
@@ -4009,7 +4041,8 @@ const H_LBL = {name:"Name", flag:"Flag", status:"Status note", replacement:"Repl
   category_id:"Category", kind:"Kind", reference_size:"Reference size", size_type:"Sizes by", is_aspire:"Aspire", image_path:"Photo", sort_order:"Order",
   reason_title:"title", feature:"feature", what_people_say:"what people say", real_need:"real need", measure:"measure", status_r:"status",
   competitor_product:"competitor product", our_value:"our value", competitor_value:"competitor value", result:"result", note:"note", our_source_url:"our source link", our_source_type:"our source type", source_url:"competitor source link", source_type:"competitor source type",
-  item_codes:"item codes", uses_product_list:"uses product LIST"};
+  item_codes:"item codes", uses_product_list:"uses product LIST",
+  why_we_make_it:"Why we make it", how_we_help:"How we help people", what_makes_us_different:"What makes us different"};
 const hv = v => { const t = v==null || v==="" ? "empty" : String(v); return t.length > 90 ? t.slice(0,87)+"…" : t; };
 function histLines(h){
   const o = h.old || {}, n = h.new || {}, r = h.action==="delete" ? o : n, out = [];
@@ -4034,6 +4067,12 @@ function histLines(h){
     if(h.action==="insert") out.push(`Reason ${r.reason_no} added: ${hv(r.reason_title)}`);
     else if(h.action==="delete") out.push(`Reason ${r.reason_no} removed: ${hv(r.reason_title)}`);
     else diff(["date_checked","product","category","category_manager","product_id","reason_id"], k=>k==="reason_no" ? `Reason ${o.reason_no} number` : `Reason ${n.reason_no} ${k==="status"?"status":(H_LBL[k]||k)}`);
+    return out; }
+  if(h.table==="product_education"){
+    const keys = ["why_we_make_it","how_we_help","what_makes_us_different"];
+    if(h.action==="delete") out.push("Product education removed");
+    else { keys.filter(k=>String(o[k]??"")!==String(n[k]??"")).forEach(k=>out.push(`Product education, ${H_LBL[k]}: ${hv(o[k])} to ${hv(n[k])}`));
+      if(String(o.status??"")!==String(n.status??"")) out.push(`Product education status: ${h.action==="insert" ? "" : hv(o.status)+" to "}${hv(n.status)}`); }
     return out; }
   if(h.table==="why_people_buy_comparison"){
     if(h.action==="insert") out.push(`Reason ${r.reason_no} comparison added: ${hv(r.competitor_product)}`);

@@ -38,7 +38,7 @@
   const PUBLIC = ["managers","manager_categories_to_add","category_groups","categories","category_needs","category_main_competitors",
     "category_gbb_competitors","category_range_extras","products","product_specs","product_placements","product_codes","product_sizes",
     "product_selling_points","product_flyers","product_competitors","competitor_prices","retailers","retailer_store_states","settings",
-    "why_people_buy","why_people_buy_comparison","open_checks","why_people_buy_progress","competitor_price_history","product_section_edits"];
+    "why_people_buy","why_people_buy_comparison","open_checks","why_people_buy_progress","competitor_price_history","product_section_edits","product_education"];
   const TEAM = ["data_uploads","sales_by_sku","gp_item_prices","gp_price_levels","average_sell_prices","competitor_reviews","product_review_status","suggestions","product_costs","product_sales","product_internal","online_prices","product_reviews","product_review_competitors",
     "category_reviews","retailer_sales_info","retailer_codes","retailer_net_prices","price_changes","swot_entries","swot_points","swot_competitors","actions"];
   const KEYS = {
@@ -50,7 +50,7 @@
     product_selling_points:["product_id","sort_order"], product_flyers:["product_id","sort_order"], product_competitors:["product_id","competitor_no"],
     competitor_prices:["product_id","competitor_no","site_no"], retailers:["website"], retailer_store_states:["website","state"], settings:["settings_id"],
     why_people_buy:["product_id","reason_no"], why_people_buy_comparison:["product_id","reason_no","comparison_id"],
-    open_checks:["product_id","check_id"], why_people_buy_progress:["product_id"], product_section_edits:["product_id","section"],
+    open_checks:["product_id","check_id"], why_people_buy_progress:["product_id"], product_section_edits:["product_id","section"], product_education:["product_id"],
     product_costs:["product_id"], product_sales:["product_id"], product_internal:["product_id"], online_prices:["product_id","site_no"],
     product_reviews:["product_id"], product_review_competitors:["product_id","sort_order"], category_reviews:["category_id"],
     retailer_sales_info:["info_id"], retailer_codes:["website","sort_order"], retailer_net_prices:["website","product_id"], price_changes:["change_id"],
@@ -84,13 +84,15 @@
     why_people_buy_progress:"why_buy", product_competitors:"competitor_prices", competitor_prices:"competitor_prices", competitor_price_history:"competitor_prices", product_flyers:"flyers",
     online_prices:"online_prices", product_internal:"decisions", price_changes:"price_changes", product_reviews:"review",
     product_review_competitors:"review", category_reviews:"review", competitor_reviews:"review", product_review_status:"review", suggestions:"review",
-    swot_entries:"swot", swot_points:"swot", swot_competitors:"swot", actions:"actions"};
+    swot_entries:"swot", swot_points:"swot", swot_competitors:"swot", actions:"actions", product_education:"education"};
   async function loadAll(){
     const secRows = await fetchAll("sections");
     const on = new Set(secRows.filter(x => x.visible_to_sales).map(x => x.section_id));
     const wanted = t => team || (SECTION_OF[t] ? on.has(SECTION_OF[t]) : PUBLIC.includes(t));
     const all = PUBLIC.concat(TEAM);
-    const rows = await Promise.all(all.map(t => wanted(t) ? fetchAll(t) : Promise.resolve([])));
+    /* Product education is an extra: if it can't be read, the rest of the page still loads without it. */
+    const optional = new Set(["product_education"]);
+    const rows = await Promise.all(all.map(t => !wanted(t) ? Promise.resolve([]) : optional.has(t) ? fetchAll(t).catch(() => []) : fetchAll(t)));
     const T = {sections: secRows}; all.forEach((t, i) => { T[t] = rows[i]; });
     return build(T);
   }
@@ -118,6 +120,7 @@
     const wpbR = group(T.why_people_buy, "product_id"), wpbC = group(T.why_people_buy_comparison, "reason_id"),
       wpbK = group(T.open_checks, "product_id"), wpbP = new Map(T.why_people_buy_progress.map(r => [r.product_id, r]));
     const one = (t, k) => new Map(T[t].map(r => [r[k], r]));
+    const edu = one("product_education","product_id");
     const costs = one("product_costs","product_id"), sales = one("product_sales","product_id"), internal = one("product_internal","product_id"),
       reviews = one("product_reviews","product_id"), catReviews = one("category_reviews","category_id");
 
@@ -171,6 +174,8 @@
       /* SWOT for this product (draft, review or reviewed). Visitors only receive reviewed ones. */
       /* Last edited by, per section (Edit product, Paula 30 Nov 2026). */
       p.edits = {}; (G.product_section_edits.get(id)||[]).forEach(x => { p.edits[x.section] = {by:s(x.edited_by), at:s(x.edited_at)}; });
+      /* Product education (Paula, 17 Dec 2026). Visitors only receive Confirmed texts, and only while the section is on. */
+      if(edu.has(id)){ const e = edu.get(id); p.edu = {why:s(e.why_we_make_it), how:s(e.how_we_help), diff:s(e.what_makes_us_different), status:s(e.status) || "Proposed"}; }
       p.swot = swotOf("product", id);
       p.actions = actOf("product", id);
       /* Step 6: every weekly check by state, oldest first. Never overwritten. */
@@ -331,7 +336,7 @@
     return r.data || {};
   }
   /* History for one product (team only): every change to its product information, newest first, with names instead of emails. */
-  const HIST_TABLES = ["products","product_specs","product_codes","product_sizes","product_selling_points","product_flyers","why_people_buy","why_people_buy_comparison"];
+  const HIST_TABLES = ["products","product_specs","product_codes","product_sizes","product_selling_points","product_flyers","why_people_buy","why_people_buy_comparison","product_education"];
   async function productHistory(pid){
     if(!team) return [];
     const safe = String(pid).replace(/[^a-z0-9-]/gi, "");
@@ -343,7 +348,7 @@
     const names = new Map((m.data||[]).map(x => [String(x.email||"").toLowerCase(), x.name]));
     const js = v => { try{ return v ? JSON.parse(v) : null; }catch(_){ return null; } };
     return (h.data||[]).map(x => ({id:x.history_id, table:x.table_name, action:x.action, at:x.changed_at, old:js(x.old_values), new:js(x.new_values),
-      by: x.changed_by === "system" ? "Data load" : (names.get(String(x.changed_by||"").toLowerCase()) || "Team")}));
+      by: x.changed_by === "system" ? "Data load" : (names.get(String(x.changed_by||"").toLowerCase()) || (/@/.test(String(x.changed_by||"")) ? "Team" : String(x.changed_by||"") || "Team"))}));
   }
   async function wpbSave(table, id, values){
     if(!team || !admin) throw mkErr("invalid_argument", "You can view this page but not change it.");
