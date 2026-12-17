@@ -1276,7 +1276,7 @@ alter function public.my_email() set search_path = public;
 -- "Last edited by" for each product section. Written only by save_product_info. Names, never emails.
 create table if not exists public.product_section_edits (
   product_id  text not null references public.products on delete cascade,
-  section     text not null check (section in ('overview','why_buy')),
+  section     text not null check (section in ('overview','why_buy','education')),
   edited_by   text not null,
   edited_at   timestamptz not null default now(),
   primary key (product_id, section)
@@ -1360,10 +1360,11 @@ begin
 end $$;
 revoke all on function public.clean_url(text, text) from public, anon, authenticated;
 
--- The one save for Edit product. p_section is 'overview' or 'why_buy'. Only the keys sent are changed.
+-- The one save for Edit product. p_section is 'overview', 'why_buy' or 'education'. Only the keys sent are changed.
 -- overview: name, status, replacement, flag, specs[], codes[], points[], flyers[], sizes_note, sizes[{sort_order, item_codes}]
 -- why_buy:  reasons[{id, reason_title, feature, what_people_say, real_need, measure, status,
 --             comps[{id, competitor_product, our_value, competitor_value, result, note, our_source_url, our_source_type, source_url, source_type}]}]
+-- education: why_we_make_it, how_we_help, what_makes_us_different, status (Proposed or Confirmed); 500 characters each
 create or replace function public.save_product_info(p_product_id text, p_section text, p_data jsonb)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
@@ -1373,6 +1374,7 @@ declare
   keep bigint[] := '{}'; kept_c bigint[]; rid bigint; cid bigint; k int; no int;
   r_old public.why_people_buy%rowtype; c_old public.why_people_buy_comparison%rowtype;
   rt text; ft text; sy text; nd text; ms text; st text;
+  e_why text; e_how text; e_diff text; e_st text; e_new boolean;
   cp text; ov text; cv text; rs text; nt text; ou text; ot text; su text; sty text;
   at timestamptz := now();
 begin
@@ -1562,6 +1564,31 @@ begin
       on conflict (product_id) do update set status = 'Done', reason_if_skipped = null, date = current_date
         where why_people_buy_progress.status <> 'Done';
     end if;
+  elsif p_section = 'education' then
+    -- Product education (Paula, 17 Dec 2026): three short texts and a status. Only the keys sent are changed.
+    if prod.discontinued then raise exception 'Discontinued products have no product education.'; end if;
+    select why_we_make_it, how_we_help, what_makes_us_different, status into e_why, e_how, e_diff, e_st
+      from public.product_education where product_id = p_product_id;
+    e_new := not found;
+    if d ? 'why_we_make_it' then e_why := public.clean_text(d->>'why_we_make_it', 500, 'Why we make it'); end if;
+    if d ? 'how_we_help' then e_how := public.clean_text(d->>'how_we_help', 500, 'How we help people'); end if;
+    if d ? 'what_makes_us_different' then e_diff := public.clean_text(d->>'what_makes_us_different', 500, 'What makes us different'); end if;
+    if d ? 'status' then e_st := public.clean_text(d->>'status', 20, 'Status'); end if;
+    e_st := coalesce(e_st, 'Proposed');
+    if e_st not in ('Proposed','Confirmed') then raise exception 'Status must be Proposed or Confirmed.'; end if;
+    if e_new then
+      if e_why is not null or e_how is not null or e_diff is not null or e_st <> 'Proposed' then
+        insert into public.product_education (product_id, why_we_make_it, how_we_help, what_makes_us_different, status, updated_at, updated_by)
+        values (p_product_id, e_why, e_how, e_diff, e_st, at, who);
+        n := n + 1;
+      end if;
+    else
+      update public.product_education set why_we_make_it = e_why, how_we_help = e_how, what_makes_us_different = e_diff, status = e_st,
+             updated_at = at, updated_by = who
+       where product_id = p_product_id
+         and (why_we_make_it, how_we_help, what_makes_us_different, status) is distinct from (e_why, e_how, e_diff, e_st);
+      get diagnostics c = row_count; n := n + c;
+    end if;
   else
     raise exception 'Unknown section %', p_section;
   end if;
@@ -1666,3 +1693,53 @@ begin
 end $$;
 revoke all on function public.decide_suggestion(jsonb) from public, anon;
 grant execute on function public.decide_suggestion(jsonb) to authenticated;
+
+-- ---------- Product education (Paula, 17 Dec 2026) ----------
+-- A short explanation of each product that Sales and Customer Service can read in one minute and repeat to a customer:
+-- why we make it, how we help people, what makes us different. One row per product. Applied as migration product_education.
+-- Read: the team always; visitors only a Confirmed row while the "education" section is switched on (starts off).
+-- Writes only through save_product_info with p_section 'education' (Paula or the category manager who owns the product).
+create table if not exists public.product_education (
+  product_id               text primary key references public.products on delete cascade,
+  why_we_make_it           text,
+  how_we_help              text,
+  what_makes_us_different  text,
+  status                   text not null default 'Proposed' check (status in ('Proposed','Confirmed')),
+  updated_at               timestamptz not null default now(),
+  updated_by               text
+);
+alter table public.product_education enable row level security;
+revoke all on public.product_education from anon, authenticated;
+drop policy if exists product_education_read on public.product_education;
+create policy product_education_read on public.product_education for select to anon, authenticated
+  using ((select public.is_team()) or (status = 'Confirmed' and (select public.section_visible('education'))));
+grant select on public.product_education to anon, authenticated;
+drop trigger if exists product_education_history on public.product_education;
+create trigger product_education_history after insert or update or delete on public.product_education
+  for each row execute function public.log_change();
+
+insert into public.sections (section_id, name, description, table_names, sort_order, visible_to_sales, updated_at, updated_by)
+select 'education', 'Product education', 'Why we make it, how we help people and what makes us different, for each product. Only Confirmed texts show.',
+       'product_education', coalesce(max(sort_order), 0) + 1, false, now(), 'setup'
+  from public.sections
+on conflict (section_id) do nothing;
+
+-- "Last edited by" now also covers Product education. Visitors see it only while that section is on.
+do $$ declare c text; begin
+  for c in select conname from pg_constraint where conrelid = 'public.product_section_edits'::regclass and contype = 'c' loop
+    execute format('alter table public.product_section_edits drop constraint %I', c);
+  end loop;
+end $$;
+alter table public.product_section_edits add constraint product_section_edits_section_check
+  check (section in ('overview','why_buy','education'));
+drop policy if exists product_section_edits_read on public.product_section_edits;
+create policy product_section_edits_read on public.product_section_edits for select to anon, authenticated
+  using (section = 'overview' or (select public.is_team())
+         or (section = 'why_buy' and (select public.section_visible('why_buy')))
+         or (section = 'education' and (select public.section_visible('education'))));
+
+do $$ begin
+  execute 'alter publication supabase_realtime add table public.product_education';
+exception when duplicate_object then null; when undefined_object then null;
+end $$;
+-- save_product_info (above) takes p_section 'education'; the migration also replaced that function.
